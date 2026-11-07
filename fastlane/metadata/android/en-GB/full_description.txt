@@ -15,6 +15,8 @@
 
 <p><b>Please note</b></p>
 <ul>
+<li>SwOp is largely written with AI coding tools and may contain bugs. Use it at your own risk.</li>
+<li>No warranty and no support. Bug reports may not be read or acted on for a long time.</li>
 <li>SwOp uses hidden Android APIs. They can change between Android versions and phone makers, so a system update may break it.</li>
 <li>SwOp has no internet access, no analytics, no ads and no tracking.</li>
 <li>SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.</li>

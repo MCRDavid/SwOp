@@ -4,6 +4,11 @@
 
 SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.
 
+> [!WARNING]
+> **AI-generated code.** SwOp is largely written with AI coding tools ("vibe coded") and only lightly reviewed by a human. It may contain bugs, security problems or wrong assumptions about Android and phone maker behaviour. Read the code before you trust it, and use it at your own risk.
+>
+> **No warranty and no support.** SwOp is provided as is, without warranty of any kind, as set out in the [GPL-3.0 licence](LICENSE) (sections 15 and 16). There is no support. Issues and pull requests may not be read or acted on for a long time, or at all.
+
 ## What it does
 
 Some multi-network SIMs (for example Flexifone in the UK) can roam on several networks but have no preferred network list. The phone sticks to whatever network it registered on first, even when the signal is weak or congested. The usual fix is a slow trip through Settings: turn off "Select automatically", wait for a network scan, pick a network, then turn automatic back on.
@@ -61,7 +66,11 @@ SwOp uses only Kotlin, AndroidX and the Shizuku API from Maven Central or Google
 
 ## Contributing
 
-Bug reports are welcome, especially from phones other than Samsung. Please include your phone model, Android and One UI (or other skin) version, and what happened.
+Bug reports are welcome, especially from phones other than Samsung. Please include your phone model, Android and One UI (or other skin) version, and what happened. As above, there is no support and replies may take a long time or never come.
+
+## Security
+
+Please do not report security problems in public issues. See [SECURITY.md](SECURITY.md) for how to report them privately.
 
 ## Licence
 
