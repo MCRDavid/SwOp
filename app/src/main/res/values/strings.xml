@@ -9,6 +9,8 @@
     <string name="network_heading">Current network</string>
     <string name="refresh">Refresh</string>
     <string name="hop_o2">Hop to O2 (23410)</string>
+    <string name="hop_ee">Hop to EE (23430)</string>
+    <string name="hop_three">Hop to Three (23420)</string>
     <string name="back_auto">Back to automatic</string>
     <string name="log_heading">Log</string>
     <string name="copy_log">Copy log</string>
