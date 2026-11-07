@@ -1,5 +1,9 @@
 package uk.daviduk.swop.core
 
+import android.os.Build
+import android.os.IBinder
+import android.os.Messenger
+import android.telephony.NetworkScanRequest
 import com.android.internal.telephony.CellNetworkScanResult
 import com.android.internal.telephony.ITelephony
 import com.android.internal.telephony.OperatorInfo
@@ -48,6 +52,22 @@ object PhoneService {
      */
     fun scanNetworks(subId: Int): CellNetworkScanResult? =
         telephony().getCellNetworkScanResults(subId, SHELL_PACKAGE, null)
+
+    /**
+     * Starts an incremental scan. Results arrive on [messenger] as Messages:
+     * what 1 or 4 = results (Bundle key "scanResult", CellInfo[]), 2 = error (arg1),
+     * 3 = complete (TelephonyScanManager.CALLBACK_*). [token] lets the phone process
+     * stop the scan if SwOp dies. Returns the scan id, or -1 when refused softly.
+     * The signature changed in Android 13.
+     */
+    fun startLiveScan(subId: Int, request: NetworkScanRequest, messenger: Messenger, token: IBinder): Int =
+        if (Build.VERSION.SDK_INT >= 33) {
+            telephony().requestNetworkScan(subId, false, request, messenger, token, SHELL_PACKAGE, null)
+        } else {
+            telephony().requestNetworkScan(subId, request, messenger, token, SHELL_PACKAGE, null)
+        }
+
+    fun stopLiveScan(subId: Int, scanId: Int) = telephony().stopNetworkScan(subId, scanId)
 
     const val SHELL_PACKAGE = "com.android.shell"
 

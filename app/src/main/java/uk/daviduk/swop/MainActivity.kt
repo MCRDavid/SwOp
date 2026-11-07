@@ -269,7 +269,9 @@ class MainActivity : Activity() {
             val text = Sims.describe(it)
             if (it.subscriptionId == suggested?.subscriptionId) getString(R.string.sim_suggested, text) else text
         }
-        simPicker.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        simPicker.adapter = ArrayAdapter(this, R.layout.spinner_selected, labels).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
         val chosen = Sims.chosen(this)
         simPicker.setSelection(list.indexOfFirst { it.subscriptionId == chosen?.subscriptionId }.coerceAtLeast(0))
         list.forEach { log("Found SIM: ${Sims.describe(it)}") }

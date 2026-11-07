@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.telephony.SubscriptionInfo
 import android.util.TypedValue
 import android.view.View
@@ -21,6 +22,7 @@ import uk.daviduk.swop.core.CountryNetworks
 import uk.daviduk.swop.core.Discovery
 import uk.daviduk.swop.core.FoundNetwork
 import uk.daviduk.swop.core.HopEngine
+import uk.daviduk.swop.core.LiveNetworkScan
 import uk.daviduk.swop.core.NetworkScanner
 import uk.daviduk.swop.core.OperatorStore
 import uk.daviduk.swop.core.ScanFailure
@@ -50,7 +52,14 @@ class DiscoverController(
     private val worker = Executors.newSingleThreadExecutor()
     private val scanning = AtomicBoolean(false)
 
-    fun shutdown() = worker.shutdown()
+    /** The live scan in progress, so it can be stopped if the screen closes. */
+    @Volatile
+    private var activeLive: LiveNetworkScan? = null
+
+    fun shutdown() {
+        worker.shutdown()
+        activeLive?.let { scan -> Thread { scan.stop() }.start() }
+    }
 
     // Discover
 
@@ -70,43 +79,140 @@ class DiscoverController(
         if (!scanning.compareAndSet(false, true)) return
 
         val subId = sim.subscriptionId
+        val startedAt = SystemClock.elapsedRealtime()
+        val status = TextView(activity).apply { setPadding(0, dp(8), 0, 0) }
+        val body = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), dp(8))
+            addView(ProgressBar(activity).apply { isIndeterminate = true })
+            addView(status)
+        }
+        var live: LiveNetworkScan? = null
+        var found: List<FoundNetwork> = emptyList()
+        var liveMode = true
         val progress = AlertDialog.Builder(activity)
             .setTitle(R.string.discover_progress_title)
             .setMessage(activity.getString(R.string.discover_progress_message, sim.displayName))
-            .setView(ProgressBar(activity).apply { isIndeterminate = true; setPadding(0, dp(16), 0, dp(16)) })
+            .setView(body)
+            .setPositiveButton(R.string.discover_stop, null)
             .setNegativeButton(R.string.discover_hide, null)
             .setCancelable(true)
-            .show()
+            .create()
+
+        fun seconds() = ((SystemClock.elapsedRealtime() - startedAt) / 1000).toInt()
+
+        fun updateStatus() {
+            status.text = when {
+                !liveMode -> activity.getString(R.string.discover_status_blocking, seconds())
+                found.isEmpty() -> activity.getString(R.string.discover_status_none_yet, seconds())
+                else -> activity.resources.getQuantityString(
+                    R.plurals.discover_status_found, found.size, seconds(), found.size,
+                    found.joinToString { it.name },
+                )
+            }
+        }
+
+        val ticker = object : Runnable {
+            override fun run() {
+                if (!scanning.get()) return
+                updateStatus()
+                if (liveMode && seconds() >= LiveNetworkScan.GIVE_UP_SECONDS) {
+                    onLog("Search still running after ${LiveNetworkScan.GIVE_UP_SECONDS} s, stopping it.")
+                    live?.let { scan -> worker.execute { scan.stop() }; scan.finishNow() }
+                    return
+                }
+                main.postDelayed(this, 1000)
+            }
+        }
+
+        fun done(outcome: ScanOutcome) {
+            scanning.set(false)
+            activeLive = null
+            main.removeCallbacks(ticker)
+            if (progress.isShowing) progress.dismiss()
+            if (activity.isFinishing || activity.isDestroyed) return
+            showScanOutcome(outcome)
+        }
+
+        fun runBlocking(reason: String) {
+            onLog("Using the one step search instead ($reason).")
+            liveMode = false
+            progress.getButton(AlertDialog.BUTTON_POSITIVE)?.visibility = View.GONE
+            updateStatus()
+            worker.execute {
+                val outcome = NetworkScanner.scan(subId)
+                main.post { done(outcome) }
+            }
+        }
+
+        val listener = object : LiveNetworkScan.Listener {
+            override fun onUpdate(networks: List<FoundNetwork>) {
+                found = named(networks)
+                updateStatus()
+            }
+
+            override fun onFinished(networks: List<FoundNetwork>, error: Int?) {
+                val millis = SystemClock.elapsedRealtime() - startedAt
+                if (error != null && networks.isEmpty()) {
+                    runBlocking("live search error $error after $millis ms")
+                } else {
+                    if (error != null) onLog("Live search ended with error $error; showing what it found.")
+                    done(ScanOutcome.Found(networks, millis))
+                }
+            }
+        }
+
+        progress.show()
+        // Replace the default click so Stop does not just close the dialog.
+        progress.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            onLog("Stopped by the user.")
+            live?.let { scan -> worker.execute { scan.stop() }; scan.finishNow() }
+        }
+        updateStatus()
+        main.postDelayed(ticker, 1000)
         onLog("Searching for networks on ${Sims.describe(sim)}...")
 
         worker.execute {
-            val outcome = NetworkScanner.scan(subId)
+            val scan = LiveNetworkScan(subId, listener)
+            val started = try {
+                scan.start()
+            } catch (e: Throwable) {
+                main.post { runBlocking("live search refused: $e") }
+                return@execute
+            }
             main.post {
-                scanning.set(false)
-                if (progress.isShowing) progress.dismiss()
-                if (activity.isFinishing || activity.isDestroyed) return@post
-                showScanOutcome(outcome)
+                if (started) {
+                    live = scan
+                    activeLive = scan
+                    onLog("Live search started (scan id ${scan.scanId}).")
+                } else {
+                    runBlocking("live search refused softly, scan id ${scan.scanId}")
+                }
             }
         }
     }
 
+    private fun named(networks: List<FoundNetwork>): List<FoundNetwork> =
+        Discovery.fillNames(networks) { CountryNetworks.nameFor(activity, it) }
+
     private fun showScanOutcome(outcome: ScanOutcome) {
         when (outcome) {
             is ScanOutcome.Found -> {
-                val seconds = (outcome.millis / 1000).toInt()
+                val result = outcome.copy(networks = named(outcome.networks))
+                val seconds = (result.millis / 1000).toInt()
                 onLog(
-                    "Search finished in ${outcome.millis} ms: " +
-                        outcome.networks.joinToString { "${it.name} (${it.numeric}, ${it.state})" }.ifEmpty { "nothing found" }
+                    "Search finished in ${result.millis} ms: " +
+                        result.networks.joinToString { "${it.name} (${it.numeric}, ${it.state})" }.ifEmpty { "nothing found" }
                 )
-                if (outcome.networks.isEmpty()) {
+                if (result.networks.isEmpty()) {
                     message(R.string.discover_none_title, activity.getString(R.string.discover_none_message))
                 } else {
                     showPicker(
                         title = activity.getString(R.string.discover_results_title),
-                        intro = activity.getString(R.string.discover_results_intro, outcome.networks.size, seconds),
+                        intro = activity.getString(R.string.discover_results_intro, result.networks.size, seconds),
                         countries = null,
                         initialCountry = 0,
-                        initialNetworks = outcome.networks,
+                        initialNetworks = result.networks,
                     )
                 }
             }
@@ -194,7 +300,9 @@ class DiscoverController(
             val spinner = Spinner(activity).apply {
                 minimumHeight = dp(48)
                 contentDescription = activity.getString(R.string.country_picker_description)
-                adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, countries.map { it.name })
+                adapter = ArrayAdapter(activity, R.layout.spinner_selected, countries.map { it.name }).apply {
+                    setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                }
                 setSelection(initialCountry)
             }
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
