@@ -51,6 +51,11 @@ jobs:
       - name: Set up Gradle
         if: steps.wrapper.outputs.present == 'true'
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Lets setup-gradle save and restore Gradle's configuration cache
+          # between runs. Without this secret the cache still works within a
+          # run but is not carried over.
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       # Sign every debug build with one fixed key, so a new APK always installs
       # over the previous one, whichever branch built it. The key lives in the
