@@ -18,6 +18,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # contents: write updates the rolling latest-debug release on main.
+    # pull-requests: write posts the download link on pull requests.
+    permissions:
+      contents: write
+      pull-requests: write
     # A clean debug build should take under 10 minutes; fail fast if it hangs.
     timeout-minutes: 20
 
@@ -102,6 +107,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload debug APK
+        id: artifact
         if: steps.wrapper.outputs.present == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -109,6 +115,51 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Post (or update) one comment on the pull request with a direct link.
+      # Artifact downloads need a GitHub login. Dependabot and fork PRs get a
+      # read-only token, so a failure here never fails the build.
+      - name: Comment download link on pull request
+        if: github.event_name == 'pull_request' && steps.wrapper.outputs.present == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.artifact.outputs.artifact-url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="<!-- swop-debug-apk -->
+          **Test APK for ${SHA:0:7}:** [download swop-debug-apk]($URL) (zip with the APK inside, needs a GitHub login, kept 30 days).
+
+          [Run details](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- swop-debug-apk -->")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
+          echo "Posted link to PR #$PR"
+
+      # Keep a rolling pre-release for the latest main build. Its APK has a
+      # fixed URL and is a plain APK, not a zip. While the repo is private it
+      # needs a GitHub login; once public, anyone can download it:
+      # https://github.com/MCRDavid/SwOp/releases/download/latest-debug/swop-debug.apk
+      - name: Publish latest-debug pre-release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.wrapper.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk swop-debug.apk
+          gh release delete latest-debug --cleanup-tag --yes 2>/dev/null || true
+          gh release create latest-debug swop-debug.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Latest debug build" \
+            --notes "Debug build of main at ${GITHUB_SHA:0:7}, built $(date -u '+%d %B %Y %H:%M') UTC. For testing only. Replaced on every push to main."
+          {
+            echo ""
+            echo "Direct download: https://github.com/${GITHUB_REPOSITORY}/releases/download/latest-debug/swop-debug.apk"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # On failure, keep Gradle's lint and test reports for troubleshooting.
       - name: Upload build reports
