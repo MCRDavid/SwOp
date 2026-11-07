@@ -1,9 +1,9 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: cause found by bisecting on the phone, November 2026. The fix still needs
-confirming with a fresh install (see "Result" below).
+Status: still open, November 2026. The trigger arrived with PR #13, but removing the
+API modeling stubs (below) did not clear it. Bisecting continues.
 
-## Most likely cause (bisected)
+## First suspect (disproven as the full cause)
 
 The Android Gradle Plugin 9 upgrade (PR #13) turned on D8 "API modeling" stubs in
 debug builds. They add an extra `classes.dex` with about 460 empty, synthetic copies
@@ -36,7 +36,20 @@ The signing key is not the cause: the old code with today's key passed.
 
 ## Result
 
-Pending: install the first build with the fix and record the verdict here.
+- Build of PR #31 with the stubs removed: still "Harmful app blocked". The stubs are
+  gone (CI checks this) but they were not the trigger, or not the only one.
+- Remaining PR #13 suspects: compileSdk 37, the Kotlin 2.4 standard library, other
+  Kotlin 2.4 or AGP 9 code generation. Local test builds: 13 (compileSdk 36),
+  14 (Kotlin stdlib 2.2.21), 15 (both). Results to be added.
+
+## Web research (November 2026)
+
+No report links Shizuku, HiddenApiBypass, AGP 9, Kotlin 2.4 or compileSdk 37 to this
+warning. Many open source projects hit "Harmful app blocked" in 2026, usually blamed on
+sensitive permissions (install packages) or an unknown signing key, and some blocks
+persisted after the suspected permission was removed (mihon-nooir issue 33). One forum
+report says a new signing key turned "harmful" into an "unknown developer" warning. The
+sanctioned route is Google's Play Protect appeal for developers.
 
 ## Earlier notes
 
