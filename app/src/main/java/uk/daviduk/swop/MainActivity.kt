@@ -9,50 +9,76 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.telephony.PhoneStateListener
+import android.telephony.ServiceState
+import android.telephony.SignalStrength
 import android.telephony.SubscriptionInfo
-import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.SeekBar
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import rikka.shizuku.Shizuku
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.Operator
-import uk.daviduk.swop.core.Operators
 import uk.daviduk.swop.core.PhoneService
+import uk.daviduk.swop.core.Prefs
+import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.ui.OperatorListController
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Milestone 1 test screen. Deliberately plain: its only job is to show whether
- * the Shizuku network selection calls work on a given phone, and to produce a
- * log that can be copied into a test report.
+ * Main screen: Shizuku status, SIM picker, current network, the operator list
+ * (tick, reorder, test, add custom codes) and hop settings. Every hop goes through
+ * the shared [HopEngine], as the tile and widget do.
  */
 class MainActivity : Activity() {
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("swop", MODE_PRIVATE) }
+    private val prefs by lazy { Prefs(this) }
 
     private lateinit var shizukuStatus: TextView
     private lateinit var grantShizuku: Button
     private lateinit var grantPhone: Button
     private lateinit var simPicker: Spinner
     private lateinit var networkStatus: TextView
-    private lateinit var hopButtons: List<Button>
+    private lateinit var hopNext: Button
     private lateinit var backAuto: Button
+    private lateinit var timeoutLabel: TextView
+    private lateinit var timeoutSeek: SeekBar
+    private lateinit var returnAuto: Switch
     private lateinit var logView: TextView
+    private lateinit var operatorList: OperatorListController
 
     private var sims: List<SubscriptionInfo> = emptyList()
     private var busy = false
+    private var runningTo: String? = null
+
+    /** Listens to the chosen SIM only, to refresh the network line when it changes. */
+    private var watchedSubId = -1
+    private var watchedTm: TelephonyManager? = null
+
+    @Suppress("DEPRECATION")
+    private val phoneListener = object : PhoneStateListener() {
+        // Created on the main thread, so callbacks arrive on the main thread.
+        // Used only as a trigger: the ServiceState given to apps without location
+        // permission may have the operator fields blanked, so the screen reads the
+        // network from TelephonyManager instead.
+        override fun onServiceStateChanged(serviceState: ServiceState?) = refreshNetwork(checkMode = false)
+        override fun onSignalStrengthsChanged(signalStrength: SignalStrength?) = refreshNetwork(checkMode = false)
+    }
 
     private val binderReceived = Shizuku.OnBinderReceivedListener { main.post { refreshAll() } }
     private val binderDead = Shizuku.OnBinderDeadListener { main.post { refreshAll() } }
@@ -73,29 +99,43 @@ class MainActivity : Activity() {
         grantPhone = findViewById(R.id.grantPhone)
         simPicker = findViewById(R.id.simPicker)
         networkStatus = findViewById(R.id.networkStatus)
+        hopNext = findViewById(R.id.hopNext)
         backAuto = findViewById(R.id.backAuto)
+        timeoutLabel = findViewById(R.id.timeoutLabel)
+        timeoutSeek = findViewById(R.id.timeoutSeek)
+        returnAuto = findViewById(R.id.returnAuto)
         logView = findViewById(R.id.log)
+
+        operatorList = OperatorListController(
+            context = this,
+            container = findViewById<LinearLayout>(R.id.operatorList),
+            onTest = { hop(it) },
+            onLog = { log(it) },
+        )
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
         findViewById<Button>(R.id.refresh).setOnClickListener { refreshAll() }
-        hopButtons = TEST_OPERATORS.map { (id, numeric) ->
-            findViewById<Button>(id).apply {
-                setOnClickListener { hop(Operators.DEFAULTS.first { it.numeric == numeric }) }
-            }
-        } + findViewById<Button>(R.id.hopNext).apply { setOnClickListener { hop(null) } }
+        hopNext.setOnClickListener { hop(null) }
         backAuto.setOnClickListener { backToAutomatic() }
+        findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
+        findViewById<Button>(R.id.resetOperators).setOnClickListener { operatorList.confirmReset() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
+
+        setUpSettings()
 
         simPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val sub = sims.getOrNull(position) ?: return
-                if (prefs.getInt(PREF_SUB_ID, -1) != sub.subscriptionId) {
-                    prefs.edit().putInt(PREF_SUB_ID, sub.subscriptionId).apply()
-                    log("Chose SIM: ${describe(sub)}")
+                // Only save a real choice. While nothing is saved, Sims.chosen keeps
+                // following the suggestion, which matters if the SIMs change.
+                if (Sims.chosen(this@MainActivity)?.subscriptionId != sub.subscriptionId) {
+                    prefs.subId = sub.subscriptionId
+                    log("Chose SIM: ${Sims.describe(sub)}")
                 }
+                watchSim(sub.subscriptionId)
                 refreshNetwork()
             }
 
@@ -108,12 +148,20 @@ class MainActivity : Activity() {
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionResult)
         HopEngine.addListener(hopListener)
+        (HopEngine.state as? HopState.Running)?.takeIf { HopEngine.isRunning }?.let { runningTo = it.target.numeric }
         busy = HopEngine.isRunning
     }
 
     override fun onResume() {
         super.onResume()
+        // The list may have changed elsewhere (a future settings import, for example).
+        operatorList.reload()
         refreshAll()
+    }
+
+    override fun onPause() {
+        watchSim(-1)
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -130,20 +178,40 @@ class MainActivity : Activity() {
         if (requestCode == REQUEST_PHONE) refreshAll()
     }
 
-    // Status
+    // Settings
 
-    private fun shizukuRunning(): Boolean = try {
-        Shizuku.pingBinder()
-    } catch (e: Throwable) {
-        false
+    private fun setUpSettings() {
+        // The bar moves in 5 second steps from the minimum to the maximum timeout.
+        val steps = (Prefs.MAX_TIMEOUT_SECONDS - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP
+        timeoutSeek.max = steps
+        timeoutSeek.progress = (prefs.registrationTimeoutSeconds - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP
+        showTimeout(prefs.registrationTimeoutSeconds)
+        timeoutSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                val seconds = Prefs.MIN_TIMEOUT_SECONDS + progress * TIMEOUT_STEP
+                showTimeout(seconds)
+                if (fromUser) prefs.registrationTimeoutSeconds = seconds
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStopTrackingTouch(bar: SeekBar) = Unit
+        })
+
+        returnAuto.isChecked = prefs.returnToAutomatic
+        returnAuto.setOnCheckedChangeListener { _, checked ->
+            prefs.returnToAutomatic = checked
+            log(if (checked) "Will return to automatic after a hop" else "Will stay in manual mode after a successful hop")
+        }
     }
 
-    private fun shizukuGranted(): Boolean =
-        shizukuRunning() && !Shizuku.isPreV11() &&
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    private fun showTimeout(seconds: Int) {
+        val text = getString(R.string.settings_timeout, seconds)
+        timeoutLabel.text = text
+        // Without this TalkBack reads the bar as a meaningless percentage.
+        timeoutSeek.stateDescription = getString(R.string.settings_timeout_state, seconds)
+    }
 
-    private fun phoneGranted(): Boolean =
-        checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+    // Status
 
     private fun refreshAll() {
         refreshShizuku()
@@ -153,96 +221,138 @@ class MainActivity : Activity() {
     }
 
     private fun refreshShizuku() {
-        val running = shizukuRunning()
-        grantShizuku.visibility = if (running && !shizukuGranted()) View.VISIBLE else View.GONE
-        shizukuStatus.text = when {
-            !running -> "Not running. Open the Shizuku app and start it with wireless debugging, then come back here."
-            Shizuku.isPreV11() -> "This Shizuku version is too old. Please update Shizuku."
-            !shizukuGranted() -> "Running, but SwOp does not have permission yet."
-            else -> {
-                val uid = Shizuku.getUid()
-                val who = when (uid) {
+        val state = ShizukuState.current()
+        grantShizuku.visibility = if (state == ShizukuState.NO_PERMISSION) View.VISIBLE else View.GONE
+        shizukuStatus.text = when (state) {
+            ShizukuState.NOT_RUNNING -> getString(R.string.shizuku_not_running)
+            ShizukuState.TOO_OLD -> getString(R.string.shizuku_too_old)
+            ShizukuState.NO_PERMISSION -> getString(R.string.shizuku_no_permission)
+            ShizukuState.READY -> {
+                val who = when (val uid = Shizuku.getUid()) {
                     0 -> "root"
                     2000 -> "shell (ADB)"
                     else -> "uid $uid"
                 }
-                "Running as $who, permission granted."
+                getString(R.string.shizuku_ready, who)
             }
         }
     }
 
     private fun refreshSims() {
-        grantPhone.visibility = if (phoneGranted()) View.GONE else View.VISIBLE
-        if (!phoneGranted()) {
-            sims = emptyList()
-            simPicker.adapter = null
-            return
-        }
-        val sm = getSystemService(SubscriptionManager::class.java)
-        val list = try {
-            sm.activeSubscriptionInfoList.orEmpty().sortedBy { it.simSlotIndex }
-        } catch (e: SecurityException) {
-            log("Could not list SIMs: $e")
-            emptyList()
-        }
+        val permitted = Sims.hasPermission(this)
+        grantPhone.visibility = if (permitted) View.GONE else View.VISIBLE
+        val list = Sims.active(this)
         val changed = list.map { it.subscriptionId } != sims.map { it.subscriptionId }
         sims = list
+        if (list.isEmpty()) {
+            simPicker.adapter = null
+            watchSim(-1)
+            return
+        }
         if (!changed && simPicker.adapter != null) return
 
-        simPicker.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, list.map { describe(it) })
-        if (list.isEmpty()) return
-
-        // Use the saved choice if it is still active, otherwise suggest a SIM whose
-        // name contains "Flexi", otherwise the first SIM.
-        val saved = prefs.getInt(PREF_SUB_ID, -1)
-        val index = list.indexOfFirst { it.subscriptionId == saved }.takeIf { it >= 0 }
-            ?: list.indexOfFirst { name(it).contains("flexi", ignoreCase = true) }.takeIf { it >= 0 }
-            ?: 0
-        simPicker.setSelection(index)
-        list.forEach { log("Found SIM: ${describe(it)}") }
+        val suggested = Sims.suggested(list)
+        val labels = list.map {
+            val text = Sims.describe(it)
+            if (it.subscriptionId == suggested?.subscriptionId) getString(R.string.sim_suggested, text) else text
+        }
+        simPicker.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        val chosen = Sims.chosen(this)
+        simPicker.setSelection(list.indexOfFirst { it.subscriptionId == chosen?.subscriptionId }.coerceAtLeast(0))
+        list.forEach { log("Found SIM: ${Sims.describe(it)}") }
     }
 
-    private fun refreshNetwork() {
+    private fun refreshNetwork(checkMode: Boolean = true) {
         val sub = selectedSim()
         if (sub == null) {
-            networkStatus.text = if (phoneGranted()) "No active SIM found." else "Allow SwOp to see your SIMs first."
+            networkStatus.text = getString(if (Sims.hasPermission(this)) R.string.sim_none else R.string.sim_needs_permission)
+            operatorList.setCurrent(null)
             return
         }
-        val tm = telephonyFor(sub)
-        val signal = tm.signalStrength?.level?.let { "$it of 4" } ?: "unknown"
-        val base = "Network: ${tm.networkOperatorName.ifEmpty { "none" }} (${tm.networkOperator.ifEmpty { "no code" }})\nSignal: $signal"
-        networkStatus.text = "$base\nSelection mode: checking..."
+        val tm = Sims.telephony(this, sub.subscriptionId)
+        val numeric = tm.networkOperator.orEmpty()
+        operatorList.setCurrent(numeric)
+        if (!checkMode && lastMode != null && lastModeSubId == sub.subscriptionId) {
+            networkStatus.text = statusText(tm, lastMode!!)
+            return
+        }
 
-        if (!shizukuGranted()) {
-            networkStatus.text = "$base\nSelection mode: needs Shizuku"
+        if (ShizukuState.current() != ShizukuState.READY) {
+            setMode(sub.subscriptionId, getString(R.string.mode_needs_shizuku), tm)
             return
         }
+        networkStatus.text = statusText(tm, getString(R.string.mode_checking))
         io.execute {
             val mode = try {
-                when (PhoneService.selectionMode(sub.subscriptionId)) {
-                    1 -> "automatic"
-                    2 -> "manual"
-                    else -> "unknown"
-                }
+                getString(
+                    when (PhoneService.selectionMode(sub.subscriptionId)) {
+                        TelephonyManager.NETWORK_SELECTION_MODE_AUTO -> R.string.mode_automatic
+                        TelephonyManager.NETWORK_SELECTION_MODE_MANUAL -> R.string.mode_manual
+                        else -> R.string.mode_unknown
+                    }
+                )
             } catch (e: Throwable) {
-                "error, see log"
-                    .also { main.post { log("getNetworkSelectionMode failed: $e") } }
+                main.post { log("getNetworkSelectionMode failed: $e") }
+                getString(R.string.mode_error)
             }
-            main.post { networkStatus.text = "$base\nSelection mode: $mode" }
+            main.post { if (!isDestroyed) setMode(sub.subscriptionId, mode, tm) }
+        }
+    }
+
+    private var lastMode: String? = null
+    private var lastModeSubId = -1
+
+    private fun setMode(subId: Int, mode: String, tm: TelephonyManager) {
+        lastMode = mode
+        lastModeSubId = subId
+        networkStatus.text = statusText(tm, mode)
+    }
+
+    private fun statusText(tm: TelephonyManager, mode: String): String {
+        val name = tm.networkOperatorName.orEmpty().ifEmpty { getString(R.string.network_none) }
+        val code = tm.networkOperator.orEmpty().ifEmpty { getString(R.string.network_no_code) }
+        val level = tm.signalStrength?.level
+        val signal = if (level == null) getString(R.string.signal_unknown) else getString(R.string.signal_level, level)
+        return listOf(
+            getString(R.string.network_line, name, code),
+            getString(R.string.signal_line, signal),
+            getString(R.string.mode_line, mode),
+        ).joinToString("\n")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun watchSim(subId: Int) {
+        if (subId == watchedSubId) return
+        watchedTm?.listen(phoneListener, PhoneStateListener.LISTEN_NONE)
+        watchedTm = null
+        watchedSubId = -1
+        if (subId < 0 || isFinishing) return
+        try {
+            val tm = Sims.telephony(this, subId)
+            tm.listen(phoneListener, PhoneStateListener.LISTEN_SERVICE_STATE or PhoneStateListener.LISTEN_SIGNAL_STRENGTHS)
+            watchedTm = tm
+            watchedSubId = subId
+        } catch (e: SecurityException) {
+            log("Could not watch the network for changes: $e")
         }
     }
 
     private fun updateButtons() {
-        val ready = shizukuGranted() && selectedSim() != null && !busy
-        hopButtons.forEach { it.isEnabled = ready }
+        val ready = ShizukuState.current() == ShizukuState.READY && selectedSim() != null && !busy
+        hopNext.isEnabled = ready
         backAuto.isEnabled = ready
+        operatorList.setHopState(canTest = ready, runningTo = if (busy) runningTo else null)
     }
 
-    // Actions (all hops go through the shared HopEngine, as the tile and widget will)
+    // Actions
 
     private val hopListener = HopEngine.Listener { state ->
         when (state) {
-            is HopState.Running -> log("Hopping to ${state.target.name} (${state.target.numeric}) on subId ${state.subId}...")
+            is HopState.Running -> {
+                runningTo = state.target.numeric
+                setBusy(true)
+                log("Hopping to ${state.target.name} (${state.target.numeric}) on subId ${state.subId}...")
+            }
             is HopState.Done -> {
                 val r = state.result
                 log(
@@ -256,6 +366,8 @@ class MainActivity : Activity() {
                         r.detail?.let { append(" Detail: $it") }
                     }
                 )
+                Toast.makeText(this, r.message, Toast.LENGTH_SHORT).show()
+                runningTo = null
                 setBusy(false)
                 refreshNetwork()
             }
@@ -265,17 +377,22 @@ class MainActivity : Activity() {
 
     private fun hop(target: Operator?) {
         val sub = selectedSim() ?: return
-        val before = telephonyFor(sub).networkOperator
-        if (target != null && before == target.numeric) {
-            log("Already on ${target.numeric}, so this hop will not prove a network change.")
+        if (target != null && Sims.telephony(this, sub.subscriptionId).networkOperator == target.numeric) {
+            log("Already on ${target.name} (${target.numeric}), so this test will not change network.")
         }
         val started = if (target == null) HopEngine.hopNext(this) else HopEngine.hopTo(this, target)
-        if (started) setBusy(true) else log("Ignored: a hop is already running.")
+        if (started) {
+            runningTo = target?.numeric
+            setBusy(true)
+        } else {
+            log("Ignored: a hop is already running.")
+        }
     }
 
     private fun backToAutomatic() {
         val sub = selectedSim() ?: return
-        log("Back to automatic on subId ${sub.subscriptionId}, slot ${Sims.slotLabel(sub)}. Before: ${telephonyFor(sub).networkOperatorName} (${telephonyFor(sub).networkOperator})")
+        val tm = Sims.telephony(this, sub.subscriptionId)
+        log("Back to automatic on subId ${sub.subscriptionId}, slot ${Sims.slotLabel(sub)}. Before: ${tm.networkOperatorName} (${tm.networkOperator})")
         val started = HopEngine.returnToAutomatic(this) { error ->
             log(if (error == null) "Returned to automatic." else "setNetworkSelectionModeAutomatic threw: $error")
             setBusy(false)
@@ -293,15 +410,6 @@ class MainActivity : Activity() {
 
     private fun selectedSim(): SubscriptionInfo? = sims.getOrNull(simPicker.selectedItemPosition)
 
-    private fun telephonyFor(sub: SubscriptionInfo): TelephonyManager =
-        getSystemService(TelephonyManager::class.java).createForSubscriptionId(sub.subscriptionId)
-
-    private fun name(sub: SubscriptionInfo): String = "${sub.displayName} ${sub.carrierName}"
-
-    private fun describe(sub: SubscriptionInfo): String = Sims.describe(sub)
-
-    private fun post(message: String) = main.post { log(message) }
-
     private fun log(message: String) {
         val time = SimpleDateFormat("HH:mm:ss", Locale.UK).format(Date())
         logView.append("$time $message\n")
@@ -316,12 +424,6 @@ class MainActivity : Activity() {
     private companion object {
         const val REQUEST_SHIZUKU = 1
         const val REQUEST_PHONE = 2
-        const val PREF_SUB_ID = "sub_id"
-        // Test buttons: view id and MCC+MNC. The operator list screen replaces these.
-        val TEST_OPERATORS = listOf(
-            R.id.hopO2 to "23410",
-            R.id.hopEE to "23430",
-            R.id.hopThree to "23420",
-        )
+        const val TIMEOUT_STEP = 5
     }
 }
