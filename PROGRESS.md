@@ -27,6 +27,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - Milestone 1 is confirmed on the target phone (test 2 below).
 - Milestone 2 step 1, shared core, is in review (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
 
+- Home screen widget (package `uk.daviduk.swop.widget`), in review. See "Home screen widget" below.
+
 ## Next
 
 - Milestone 2: after the shared core merges, three parallel pieces on top of it: the operator list UI (with settings), the Quick Settings tile, and the home screen widget (moved up from "later" at the maintainer's request).
@@ -55,6 +57,21 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 
 - A hop from the widget runs in a broadcast receiver with `goAsync`, which covers about 9 seconds. A slow hop could outlive that. If the process is killed mid-hop, the phone could be left in manual mode. A short foreground service would fix it if testing shows a problem.
 - The tile is bound while the Quick Settings panel is open. If the panel is closed mid-hop the engine keeps running in the app process, but the same caveat applies.
+
+## Home screen widget
+
+- `HopWidget` (AppWidgetProvider, 2 by 1, resizable): SIM name, network label, signal (0 to 4), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
+- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `MobileNetworksActivity`, an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
+- The widget redraws on every hop state change from anywhere in the app (listener installed in `SwOpApp`), when Shizuku's binder arrives or dies, on refresh and every 30 minutes. It does not watch the network in the background, so a change the phone makes on its own appears on the next redraw.
+- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder before hopping, and it holds `goAsync` for up to 50 s. Widget clicks are background broadcasts, and the AOSP limit for those is 60 s, so a full 30 s timeout fits. Unverified on Samsung. No foreground service yet.
+
+Widget test plan (on the phone):
+
+1. Long press the home screen, Widgets, SwOp, add "SwOp hop".
+2. Check it shows the Flexifone SIM and its network. Tap it: the hint should say "Hopping to ..." with a spinner, then the network and "Last hop" line should update.
+3. Force stop SwOp in Settings, then tap the widget (cold start). It should still hop, not say Shizuku is not running.
+4. Stop Shizuku, tap refresh, then tap the widget: a message should appear and Mobile networks should open.
+5. Tap twice quickly: only one hop should run.
 
 ## Milestone 1 test plan
 
