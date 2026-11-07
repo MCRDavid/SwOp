@@ -2,6 +2,7 @@ package uk.daviduk.swop.ui
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -47,6 +48,9 @@ class DiscoverController(
 ) {
 
     private val store = OperatorStore(activity)
+
+    /** Remembers which live scan settings the modem accepted, so the next search starts with them. */
+    private val scanPrefs = activity.getSharedPreferences("swop_scan", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
     /** Own thread, because a scan blocks for up to a couple of minutes. */
@@ -151,9 +155,11 @@ class DiscoverController(
             }
         }
 
+        val variants = LiveNetworkScan.ordered(scanPrefs.getString(KEY_LAST_VARIANT, null))
+
         fun attempt(index: Int) {
-            val variant = LiveNetworkScan.VARIANTS[index]
-            val hasNext = index + 1 < LiveNetworkScan.VARIANTS.size
+            val variant = variants[index]
+            val hasNext = index + 1 < variants.size
             val listener = object : LiveNetworkScan.Listener {
                 override fun onUpdate(networks: List<FoundNetwork>) {
                     found = named(networks)
@@ -188,6 +194,7 @@ class DiscoverController(
                     if (started) {
                         live = scan
                         activeLive = scan
+                        scanPrefs.edit().putString(KEY_LAST_VARIANT, variant.label).apply()
                         stopButton.visibility = View.VISIBLE
                         onLog("Live search started (${variant.label}, scan id ${scan.scanId}).")
                     } else {
@@ -380,4 +387,8 @@ class DiscoverController(
 
     private fun dp(value: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), activity.resources.displayMetrics).toInt()
+
+    private companion object {
+        const val KEY_LAST_VARIANT = "lastLiveScanVariant"
+    }
 }

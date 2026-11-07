@@ -131,11 +131,18 @@ class LiveNetworkScan(
 
         /** Tried in order until one is accepted. */
         val VARIANTS = listOf(
-            Variant("2G, 3G and 4G, 300 s", listOf(AccessNetworkType.GERAN, AccessNetworkType.UTRAN, AccessNetworkType.EUTRAN), 300),
-            Variant("4G and 5G, 300 s", listOf(AccessNetworkType.EUTRAN, AccessNetworkType.NGRAN), 300),
-            Variant("4G only, 300 s", listOf(AccessNetworkType.EUTRAN), 300),
+            // The test phone (One UI, Android 17) rejected every set with a 300 s limit and
+            // accepted "4G only, 120 s" (30 s scan, first results within 5 s). 300 s is the
+            // AOSP Settings value, kept last for other phones.
+            Variant("2G, 3G and 4G, 120 s", listOf(AccessNetworkType.GERAN, AccessNetworkType.UTRAN, AccessNetworkType.EUTRAN), 120),
             Variant("4G only, 120 s", listOf(AccessNetworkType.EUTRAN), 120),
+            Variant("4G and 5G, 120 s", listOf(AccessNetworkType.EUTRAN, AccessNetworkType.NGRAN), 120),
+            Variant("2G, 3G and 4G, 300 s", listOf(AccessNetworkType.GERAN, AccessNetworkType.UTRAN, AccessNetworkType.EUTRAN), 300),
         )
+
+        /** [VARIANTS] in the order to try, starting with the one that last worked. */
+        fun ordered(lastWorked: String?): List<Variant> =
+            VARIANTS.sortedBy { if (it.label == lastWorked) 0 else 1 }
 
         /** Modem errors that mean "try other settings" rather than "the scan broke". */
         fun isSettingsError(error: Int): Boolean = error == ERROR_INVALID_SCAN || error == ERROR_UNSUPPORTED
