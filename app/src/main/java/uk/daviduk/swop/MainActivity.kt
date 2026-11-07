@@ -9,8 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
-import android.telecom.TelecomManager
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
@@ -22,6 +20,12 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import rikka.shizuku.Shizuku
+import uk.daviduk.swop.core.HopEngine
+import uk.daviduk.swop.core.HopState
+import uk.daviduk.swop.core.Operator
+import uk.daviduk.swop.core.Operators
+import uk.daviduk.swop.core.PhoneService
+import uk.daviduk.swop.core.Sims
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,9 +81,11 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
         findViewById<Button>(R.id.refresh).setOnClickListener { refreshAll() }
-        hopButtons = TEST_OPERATORS.map { (id, numeric, label) ->
-            findViewById<Button>(id).apply { setOnClickListener { hop(numeric, label) } }
-        }
+        hopButtons = TEST_OPERATORS.map { (id, numeric) ->
+            findViewById<Button>(id).apply {
+                setOnClickListener { hop(Operators.DEFAULTS.first { it.numeric == numeric }) }
+            }
+        } + findViewById<Button>(R.id.hopNext).apply { setOnClickListener { hop(null) } }
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
 
@@ -101,6 +107,8 @@ class MainActivity : Activity() {
         Shizuku.addBinderReceivedListenerSticky(binderReceived)
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionResult)
+        HopEngine.addListener(hopListener)
+        busy = HopEngine.isRunning
     }
 
     override fun onResume() {
@@ -112,6 +120,7 @@ class MainActivity : Activity() {
         Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeBinderDeadListener(binderDead)
         Shizuku.removeRequestPermissionResultListener(permissionResult)
+        HopEngine.removeListener(hopListener)
         io.shutdown()
         super.onDestroy()
     }
@@ -229,80 +238,50 @@ class MainActivity : Activity() {
         backAuto.isEnabled = ready
     }
 
-    // Actions
+    // Actions (all hops go through the shared HopEngine, as the tile and widget will)
 
-    private fun hop(numeric: String, label: String) {
-        val sub = selectedSim() ?: return
-        if (busy) return
-        if (inCall()) {
-            log("Refused: a call is in progress.")
-            return
-        }
-        setBusy(true)
-        val subId = sub.subscriptionId
-        val tmBefore = telephonyFor(sub)
-        val before = tmBefore.networkOperator
-        log("Hop to $label ($numeric) on subId $subId, slot ${sub.simSlotIndex + 1}. Before: ${tmBefore.networkOperatorName} (${before.ifEmpty { "no code" }})")
-        if (before == numeric) log("Already on $numeric, so this hop will not prove a network change. Try a different network.")
-        io.execute {
-            val started = SystemClock.elapsedRealtime()
-            val ok = try {
-                PhoneService.selectManual(subId, numeric, label)
-            } catch (e: Throwable) {
-                post("setNetworkSelectionModeManual threw: $e")
-                null
-            }
-            val took = SystemClock.elapsedRealtime() - started
-            if (ok != null) post("setNetworkSelectionModeManual returned $ok after $took ms")
-
-            if (ok == true) {
-                // Watch for registration for up to 30 seconds.
-                val tm = telephonyFor(sub)
-                val deadline = SystemClock.elapsedRealtime() + REGISTRATION_TIMEOUT_MS
-                val pollStart = SystemClock.elapsedRealtime()
-                var now = tm.networkOperator
-                var last = now
-                while (now != numeric && SystemClock.elapsedRealtime() < deadline) {
-                    Thread.sleep(1000)
-                    now = tm.networkOperator
-                    if (now != last) {
-                        post("Network code changed to '${now.ifEmpty { "none" }}'")
-                        last = now
+    private val hopListener = HopEngine.Listener { state ->
+        when (state) {
+            is HopState.Running -> log("Hopping to ${state.target.name} (${state.target.numeric}) on subId ${state.subId}...")
+            is HopState.Done -> {
+                val r = state.result
+                log(
+                    buildString {
+                        append(if (r.success) "Hop succeeded" else "Hop failed (${r.failure})")
+                        append(": ${r.message} ")
+                        append("Before ${r.beforeName} (${r.beforeNumeric.ifEmpty { "none" }}), ")
+                        append("after ${r.afterName} (${r.afterNumeric.ifEmpty { "none" }}), ")
+                        append("${r.durationMillis} ms, ")
+                        append(if (r.returnedToAutomatic) "back to automatic." else "left in manual mode.")
+                        r.detail?.let { append(" Detail: $it") }
                     }
-                }
-                val waited = (SystemClock.elapsedRealtime() - pollStart) / 1000
-                post(
-                    if (now == numeric) "Registered on ${tm.networkOperatorName} ($now) after $waited s of waiting. Tap Back to automatic when done testing."
-                    else "Not registered on $numeric after ${REGISTRATION_TIMEOUT_MS / 1000} s, now on '$now'. Tap Back to automatic."
                 )
+                setBusy(false)
+                refreshNetwork()
             }
-            main.post { setBusy(false); refreshNetwork() }
+            HopState.Idle -> Unit
         }
+    }
+
+    private fun hop(target: Operator?) {
+        val sub = selectedSim() ?: return
+        val before = telephonyFor(sub).networkOperator
+        if (target != null && before == target.numeric) {
+            log("Already on ${target.numeric}, so this hop will not prove a network change.")
+        }
+        val started = if (target == null) HopEngine.hopNext(this) else HopEngine.hopTo(this, target)
+        if (started) setBusy(true) else log("Ignored: a hop is already running.")
     }
 
     private fun backToAutomatic() {
         val sub = selectedSim() ?: return
-        if (busy) return
-        setBusy(true)
-        val subId = sub.subscriptionId
-        log("Back to automatic on subId $subId, slot ${sub.simSlotIndex + 1}. Before: ${telephonyFor(sub).networkOperatorName} (${telephonyFor(sub).networkOperator})")
-        io.execute {
-            val started = SystemClock.elapsedRealtime()
-            try {
-                PhoneService.selectAutomatic(subId)
-                post("setNetworkSelectionModeAutomatic returned after ${SystemClock.elapsedRealtime() - started} ms")
-            } catch (e: Throwable) {
-                post("setNetworkSelectionModeAutomatic threw: $e")
-            }
-            main.post { setBusy(false); refreshNetwork() }
+        log("Back to automatic on subId ${sub.subscriptionId}, slot ${Sims.slotLabel(sub)}. Before: ${telephonyFor(sub).networkOperatorName} (${telephonyFor(sub).networkOperator})")
+        val started = HopEngine.returnToAutomatic(this) { error ->
+            log(if (error == null) "Returned to automatic." else "setNetworkSelectionModeAutomatic threw: $error")
+            setBusy(false)
+            refreshNetwork()
         }
-    }
-
-    private fun inCall(): Boolean = try {
-        getSystemService(TelecomManager::class.java).isInCall
-    } catch (e: SecurityException) {
-        log("Could not check for calls: $e")
-        false
+        if (started) setBusy(true) else log("Ignored: a hop is already running.")
     }
 
     // Helpers
@@ -319,8 +298,7 @@ class MainActivity : Activity() {
 
     private fun name(sub: SubscriptionInfo): String = "${sub.displayName} ${sub.carrierName}"
 
-    private fun describe(sub: SubscriptionInfo): String =
-        "${sub.displayName} (slot ${sub.simSlotIndex + 1}, subId ${sub.subscriptionId}, carrier ${sub.carrierName})"
+    private fun describe(sub: SubscriptionInfo): String = Sims.describe(sub)
 
     private fun post(message: String) = main.post { log(message) }
 
@@ -339,13 +317,11 @@ class MainActivity : Activity() {
         const val REQUEST_SHIZUKU = 1
         const val REQUEST_PHONE = 2
         const val PREF_SUB_ID = "sub_id"
-        // Test buttons: view id, MCC+MNC, label. Milestone 2 replaces these with
-        // the configurable operator list.
+        // Test buttons: view id and MCC+MNC. The operator list screen replaces these.
         val TEST_OPERATORS = listOf(
-            Triple(R.id.hopO2, "23410", "O2"),
-            Triple(R.id.hopEE, "23430", "EE"),
-            Triple(R.id.hopThree, "23420", "Three"),
+            R.id.hopO2 to "23410",
+            R.id.hopEE to "23430",
+            R.id.hopThree to "23420",
         )
-        const val REGISTRATION_TIMEOUT_MS = 30_000L
     }
 }

@@ -15,17 +15,63 @@ This file is the hand-over note between sessions. Update it after every working 
 - Dependabot alerts (58 on main, November 2026) all came from build tooling recorded by GitHub's automatic dependency submission (libraries pulled in by AGP, the Kotlin plugin and the Unified Test Platform), not from anything in the APK. `gradle/security-floors.settings.gradle.kts` raises Netty, gRPC, protobuf, Commons Compress, JDOM, Bouncy Castle and jose4j to patched versions in the same major line. `assembleDebug` checked after the change. Dependabot does not bump these floors; review them on every AGP upgrade.
 - Milestone 1 test screen (`MainActivity`): Shizuku status and permission, SIM picker (suggests a SIM whose name contains "Flexi", choice saved), current network, signal and selection mode, "Hop to O2 (23410)", "Back to automatic", and a copyable log.
 - CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug` with plain console output and stack traces, 20 minute job timeout, superseded runs cancelled) and uploads it as the artifact `swop-debug-apk` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
+- Easy test APKs: every push to `main` replaces the `latest-debug` pre-release, so the newest test APK is always at https://github.com/MCRDavid/SwOp/releases/download/latest-debug/swop-debug.apk (a plain APK, not a zip; while the repo is private it needs a GitHub login with access, and once public it needs none). Each pull request gets one bot comment with a direct artifact link, updated on every push (artifact links need a GitHub login). Note the GitHub downloads badge also counts these debug downloads.
+- Release workflow: `.github/workflows/release.yml` runs on a `v*` tag, checks the tag matches `versionName`, builds `assembleRelease`, signs it with `apksigner` using four `RELEASE_*` secrets, and attaches `swop-vX.Y.Z.apk` plus its SHA-256 to a GitHub Release. Not yet used: the release key does not exist yet.
+- README badges: CI status, GitHub release downloads (shields.io, counts release APK downloads only), licence. The CI and downloads badges only render once the repo is public. F-Droid has no official per-app download badge; add an F-Droid version badge once listed.
 - Dependabot: `.github/dependabot.yml` checks Gradle and GitHub Actions weekly, grouping minor and patch updates. It only runs once the file is on the default branch.
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
 - `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
 
 ## In progress
 
-- Waiting for the Milestone 1 on-device test (see test plan below).
+- Milestone 1 is confirmed on the target phone (test 2 below).
+- Milestone 2 step 1, shared core, is in review (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
+
+- Home screen widget (package `uk.daviduk.swop.widget`), in review. See "Home screen widget" below.
 
 ## Next
 
-- Milestone 2 (operator list UI, Quick Settings tile) only after Milestone 1 is confirmed working on One UI.
+- Milestone 2: after the shared core merges, three parallel pieces on top of it: the operator list UI (with settings), the Quick Settings tile, and the home screen widget (moved up from "later" at the maintainer's request).
+- Later milestones (design only, see `docs/ROADMAP.md`): Milestone 4 UI polish and history, Milestone 5 low-data network comparison (signal, latency, throughput with a strict data budget), and a "Tested with" table for other multi-network SIMs. Decide views or Compose at the start of Milestone 2.
+
+## Ideas for later milestones
+
+- UI polish once the core hop works.
+- In-app permissions explainer (for the app thread): a short screen or dialog before the first Shizuku and Phone requests saying what each is for, matching `docs/PERMISSIONS.md`.
+- Lightweight network comparison: measure latency and a small throughput sample on the current network, hop to the next one, measure again, and show the results against signal strength. It must use very little data (for example a capped download of a few hundred KB and a few small pings), run only when the user asks, and show the data used. Needs the internet permission, which SwOp does not have yet, so the privacy notes in README and store text must be updated when it is added.
+
+## Shared core (package `uk.daviduk.swop.core`)
+
+For the operator list UI, tile and widget work. Use these rather than calling ITelephony directly.
+
+- `Operator`, `Operators`: pure list logic. `DEFAULTS` (EE, O2, Three ticked, Vodafone unticked, all built in), `next(list, currentNumeric)` for the tile, `add` (validates 5 or 6 digit codes, British English error messages), `remove` (custom only), `setEnabled`, `move`, `normalise`. Unit tested in `OperatorsTest`.
+- `OperatorStore`: saves the list (order, ticks, custom codes) as JSON in SharedPreferences `swop`.
+- `Prefs`: chosen `subId` (-1 means suggest), `registrationTimeoutSeconds` (default 30, 5 to 120), `returnToAutomatic` (default true).
+- `Sims`: active SIMs, the Flexi suggestion, `chosen()`, per-SIM TelephonyManager. Always pass subId to ITelephony, never the slot index.
+- `ShizukuState.current()`: NOT_RUNNING, TOO_OLD, NO_PERMISSION or READY.
+- `NetworkStatus.current()`: chosen SIM's network code, label (our name if listed), signal level. For the tile label and widget text.
+- `HopEngine`: `hopNext()`, `hopTo(operator)`, `returnToAutomatic()`. Refuses during a call (or when it cannot tell), ignores requests while a hop runs, waits for registration up to the timeout, returns to automatic after success (setting) and always after failure. Reports `HopState.Running` and `HopState.Done(HopResult)` to listeners on the main thread. `HopResult` carries before and after networks, times and a `HopFailure` code, ready for a hop log.
+- `HopReceiver`: shared trigger for the widget and shortcuts. `HopReceiver.hopNextIntent(context)` and `hopToIntent(context, numeric)` give PendingIntents.
+
+Open questions for the tile and widget threads (unverified, test on the phone):
+
+- A hop from the widget runs in a broadcast receiver with `goAsync`, which covers about 9 seconds. A slow hop could outlive that. If the process is killed mid-hop, the phone could be left in manual mode. A short foreground service would fix it if testing shows a problem.
+- The tile is bound while the Quick Settings panel is open. If the panel is closed mid-hop the engine keeps running in the app process, but the same caveat applies.
+
+## Home screen widget
+
+- `HopWidget` (AppWidgetProvider, 2 by 1, resizable): SIM name, network label, signal (0 to 4), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
+- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `MobileNetworksActivity`, an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
+- The widget redraws on every hop state change from anywhere in the app (listener installed in `SwOpApp`), when Shizuku's binder arrives or dies, on refresh and every 30 minutes. It does not watch the network in the background, so a change the phone makes on its own appears on the next redraw.
+- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder before hopping, and it holds `goAsync` for up to 50 s. Widget clicks are background broadcasts, and the AOSP limit for those is 60 s, so a full 30 s timeout fits. Unverified on Samsung. No foreground service yet.
+
+Widget test plan (on the phone):
+
+1. Long press the home screen, Widgets, SwOp, add "SwOp hop".
+2. Check it shows the Flexifone SIM and its network. Tap it: the hint should say "Hopping to ..." with a spinner, then the network and "Last hop" line should update.
+3. Force stop SwOp in Settings, then tap the widget (cold start). It should still hop, not say Shizuku is not running.
+4. Stop Shizuku, tap refresh, then tap the widget: a message should appear and Mobile networks should open.
+5. Tap twice quickly: only one hop should run.
 
 ## Ideas for later milestones
 
@@ -45,7 +91,23 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Learned from testing on the phone
 
-- (nothing yet)
+Test 1, 7 November 2026, Galaxy S23 Ultra (SM-S918B), Android 17 (SDK 37), build CP2A.260605.016.S918BXXUAGZIF, Shizuku running as shell:
+
+- Shizuku permission, SIM listing and both hidden API calls work with no exceptions, so HiddenApiBypass and the stub signatures are fine on this build.
+- SIMs: Voxi is slot 1, subId 6. Flexifone is slot 2, subId 10.
+- The SIM was already on O2, so test 1 did not prove a real network change (hence test 2).
+- `setNetworkSelectionModeAutomatic` returns in under 40 ms (it does not wait for the modem).
+- The hop log said "slot 1" while the SIM list said "slot 2": a display bug (0-based versus 1-based). The correct subId was always used. Fixed in test build 2.
+- Android 17 reports SDK 37, newer than our targetSdk 36. No problems seen.
+
+Test 2, 7 November 2026, same phone and build, test build 2 (EE and Three buttons):
+
+- Milestone 1 confirmed. Real switches worked on the Flexifone SIM (subId 10, slot 2): O2 to EE, EE to Three, Three to O2. Each was followed by "Back to automatic".
+- `setNetworkSelectionModeManual` blocks until the modem has registered: real switches took 3.1 to 4.8 s, and the network code had already changed when the call returned. A call to the network it is already on returns in about 1 s.
+- After "Back to automatic" the phone stayed on the network just chosen (it did not hop straight back), so hop then automatic gives the behaviour we want.
+- The carrier name follows the network, for example "FlexiFone (EE)", "FlexiFone (3)". The Voxi SIM carrier name showed as "vodafone UK Backup Calling" in this run.
+- "Back to automatic" on the Voxi SIM (subId 6) by mistake was harmless.
+- Not yet tested: a hop to a network with no coverage (failure path), and a hop during a call.
 
 ## Notes and decisions
 
@@ -55,4 +117,4 @@ This file is the hand-over note between sessions. Update it after every working 
 - The app passes the subscription ID from `SubscriptionManager`, never the slot index, to ITelephony. The log shows both so any One UI mismatch is visible.
 - No AndroidX: the screen uses plain framework views to keep dependencies minimal for F-Droid.
 - Plain UI strings are in code for now (test screen only); move to resources in Milestone 2.
-- CI debug signing key is kept in the Actions cache so new builds install over old ones. GitHub drops caches unused for 7 days and caches are per branch until one exists on the default branch, so occasionally a build may need the old app uninstalled first.
+- CI debug builds are signed with one fixed debug key from the repository secret `DEBUG_KEYSTORE_BASE64` (base64 of a PKCS12 keystore, alias `androiddebugkey`, passwords `android`, the Android Gradle plugin defaults). It is never committed. Without the secret, CI falls back to a cached key per branch, which caused "App not installed" when updating between builds from different branches (found on the phone, 7 November 2026). Uninstall once after switching to the fixed key.
