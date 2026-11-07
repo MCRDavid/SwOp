@@ -55,7 +55,7 @@ This file is the hand-over note between sessions. Update it after every working 
 - `service/HopService`: runs one hop as a foreground service (type `shortService` on Android 14+, plain before), with a low-importance "Changing network" notification, so the process stays alive until the SIM is back on automatic. The widget can use `HopService.hopNext(context)` and `hopTo(context, numeric)` too. If Android refuses to start it from the background, it falls back to `HopEngine` directly and logs "Foreground service refused".
 - Strings are in `res/values/strings_tile.xml`; manifest gained `FOREGROUND_SERVICE`, a `<queries>` block for the settings screens, and the two services.
 
-Tile test plan (not yet run on the phone):
+Tile test plan (tests 1 to 3 passed on the phone, 7 November 2026; the rest still to run):
 
 1. Add "SwOp hop" to Quick Settings. Check the label shows the Flexifone network.
 2. Tap it. Expect "Hopping to ..." then the new network and "Hopped", and selection mode back on automatic.
@@ -136,6 +136,14 @@ Test 2, 7 November 2026, same phone and build, test build 2 (EE and Three button
 - The carrier name follows the network, for example "FlexiFone (EE)", "FlexiFone (3)". The Voxi SIM carrier name showed as "vodafone UK Backup Calling" in this run.
 - "Back to automatic" on the Voxi SIM (subId 6) by mistake was harmless.
 - Not yet tested: a hop to a network with no coverage (failure path), and a hop during a call.
+
+
+Test 3, 7 November 2026, same phone, build from main after PR #16 (tile and widget):
+
+- Tile taps cycled O2, Three, EE, O2 correctly; every hop returned to automatic. Hops took 2.8 to 5.7 s, one took 16.9 s (O2 from EE), well inside the 30 s timeout.
+- Long press on the tile opened App info (Android's default when no QS_TILE_PREFERENCES activity exists). Fixed: MainActivity now handles QS_TILE_PREFERENCES.
+- Asked for: the tile should say where a tap goes and what it switched to. Fixed: subtitle "Next: Three" and a toast "Now on Three (was O2)" after each tile hop.
+- Widget: "Signal 4 of 4" reads like "network 4 of 4", and the label is cut off at the default size (passed to the widget work).
 
 ## Notes and decisions
 

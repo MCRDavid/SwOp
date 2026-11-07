@@ -20,6 +20,8 @@ import uk.daviduk.swop.core.MobileNetworksActivity
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.NetworkStatus
+import uk.daviduk.swop.core.OperatorStore
+import uk.daviduk.swop.core.Operators
 import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.service.HopService
 
@@ -49,9 +51,6 @@ class HopTileService : TileService() {
         if (state is HopState.Done) {
             lastResult = state.result
             lastResultAt = SystemClock.elapsedRealtime()
-            if (!state.result.success) {
-                Toast.makeText(applicationContext, state.result.message, Toast.LENGTH_LONG).show()
-            }
             // Clear the result line once it has been on screen long enough.
             main.postDelayed(::render, RESULT_SHOW_MS + 100)
         }
@@ -121,6 +120,7 @@ class HopTileService : TileService() {
     private fun act(shizuku: ShizukuState) {
         when (shizuku) {
             ShizukuState.READY -> {
+                toastResultOfNextHop()
                 HopService.hopNext(this)
                 render()
             }
@@ -135,6 +135,29 @@ class HopTileService : TileService() {
                 )
             }
         }
+    }
+
+    /**
+     * Shows a toast with the outcome of the hop just started from the tile, even if the
+     * panel has been closed by then (the tile's own listener stops when it closes).
+     */
+    private fun toastResultOfNextHop() {
+        val app = applicationContext
+        lateinit var once: HopEngine.Listener
+        once = HopEngine.Listener { state ->
+            if (state !is HopState.Done) return@Listener
+            HopEngine.removeListener(once)
+            val r = state.result
+            val text = if (r.success && r.target != null) {
+                val was = Operators.nameFor(OperatorStore(app).load(), r.beforeNumeric) ?: r.beforeName
+                if (was.isNotEmpty()) app.getString(R.string.tile_toast_hopped_from, r.target.name, was)
+                else app.getString(R.string.tile_toast_hopped, r.target.name)
+            } else {
+                r.message
+            }
+            Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+        }
+        HopEngine.addListener(once)
     }
 
     /** Opens [intent] and closes the panel, using the API the running Android expects. */
@@ -196,14 +219,16 @@ class HopTileService : TileService() {
                 subtitle = getString(R.string.tile_no_sim)
                 state = Tile.STATE_INACTIVE
             }
-            recent != null -> {
+            recent != null && !recent.success -> {
                 label = status.label
-                subtitle = if (recent.success) getString(R.string.tile_done) else getString(R.string.tile_failed)
+                subtitle = getString(R.string.tile_failed)
                 state = Tile.STATE_ACTIVE
             }
             else -> {
+                // Say where a tap goes, so the tile is not a mystery cycle.
                 label = status.label
-                subtitle = getString(R.string.tile_tap_to_hop)
+                val next = Operators.next(OperatorStore(this).load(), status.numeric)
+                subtitle = if (next != null) getString(R.string.tile_next, next.name) else getString(R.string.tile_tap_to_hop)
                 state = Tile.STATE_ACTIVE
             }
         }
