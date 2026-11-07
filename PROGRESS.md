@@ -10,15 +10,27 @@ This file is the hand-over note between sessions. Update it after every working 
 - README expanded (planned features, starting Shizuku, privacy) and fastlane en-GB metadata added (title, short and full description, changelog for versionCode 1). The changelog file name must match the real versionCode in the app build.
 - Added AI-generated, no warranty and no support notices to README and store description, and SECURITY.md (private reporting via GitHub). Private vulnerability reporting must be switched on in the repo settings by the maintainer.
 - Rule: keep the maintainer's personal name out of all files, commits and PRs.
+- Gradle project (wrapper 8.14.3, AGP 8.13.2, Kotlin 2.2.21, compileSdk/targetSdk 36, minSdk 30, versionCode 1, versionName 0.1.0). Builds with `./gradlew assembleDebug` on JDK 17 or later.
+- `hidden-api` module: compile-only stubs for `com.android.internal.telephony.ITelephony` and `OperatorInfo`. Nothing from it ships in the APK (checked).
+- Milestone 1 test screen (`MainActivity`): Shizuku status and permission, SIM picker (suggests a SIM whose name contains "Flexi", choice saved), current network, signal and selection mode, "Hop to O2 (23410)", "Back to automatic", and a copyable log.
 
 ## In progress
 
-- Milestone 1: Gradle project, hidden API stubs module, one test screen, CI debug APK.
+- Waiting for the Milestone 1 on-device test (see test plan below).
 
 ## Next
 
-- Milestone 1 on-device test by the maintainer (see "Test plan" below once written).
-- Milestone 2 only after Milestone 1 is confirmed working on One UI.
+- Milestone 2 (operator list UI, Quick Settings tile) only after Milestone 1 is confirmed working on One UI.
+
+## Milestone 1 test plan
+
+1. Install the debug APK from the CI artifact.
+2. Start Shizuku with wireless debugging. Open SwOp, tap "Grant Shizuku permission" and "Allow SwOp to see your SIMs".
+3. Check the Shizuku line says "Running as shell (ADB)".
+4. Pick the Flexifone SIM. Note the network and selection mode shown.
+5. Tap "Hop to O2 (23410)". Wait up to 30 seconds for the log to say registered or not.
+6. Tap "Back to automatic". Check the selection mode returns to automatic.
+7. Tap "Copy log" and paste it into the report. Also note whether the Voxi SIM was affected at all.
 
 ## Learned from testing on the phone
 
@@ -26,4 +38,9 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Notes and decisions
 
-- Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)` and `setNetworkSelectionModeAutomatic(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until the maintainer reports back.
+- Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)`, `setNetworkSelectionModeAutomatic(int subId)` and `getNetworkSelectionMode(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until checked on a real device.
+- `OperatorInfo` is built with the `(String, String, String, String stateString)` constructor, which exists on every version from Android 11 to `main`.
+- Hidden API access uses `org.lsposed.hiddenapibypass` (Apache-2.0, Maven Central) so the framework classes can be reached on Android 11 and later.
+- The app passes the subscription ID from `SubscriptionManager`, never the slot index, to ITelephony. The log shows both so any One UI mismatch is visible.
+- No AndroidX: the screen uses plain framework views to keep dependencies minimal for F-Droid.
+- Plain UI strings are in code for now (test screen only); move to resources in Milestone 2.

@@ -62,7 +62,7 @@ SwOp has no internet permission, no analytics, no ads and no tracking. Settings 
 
 Every push to GitHub builds a debug APK in GitHub Actions. Open the workflow run and download the `swop-debug-apk` artifact.
 
-SwOp uses only Kotlin, AndroidX and the Shizuku API from Maven Central or Google's Maven, with no proprietary libraries, so it can be published on F-Droid. Store listing text lives in [`fastlane/metadata/android/en-GB`](fastlane/metadata/android/en-GB).
+SwOp is written in Kotlin and its only libraries are the Shizuku API and HiddenApiBypass, both from Maven Central. It has no proprietary libraries, so it can be published on F-Droid. Store listing text lives in [`fastlane/metadata/android/en-GB`](fastlane/metadata/android/en-GB).
 
 ## Contributing
 
