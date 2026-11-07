@@ -21,6 +21,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Shared hop trigger for the widget and shortcuts. Not exported: only our own
+             PendingIntents can reach it. -->
+        <receiver
+            android:name=".core.HopReceiver"
+            android:exported="false" />
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

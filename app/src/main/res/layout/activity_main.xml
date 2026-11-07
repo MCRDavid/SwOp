@@ -91,6 +91,12 @@
             android:text="@string/hop_three" />
 
         <Button
+            android:id="@+id/hopNext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hop_next" />
+
+        <Button
             android:id="@+id/backAuto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

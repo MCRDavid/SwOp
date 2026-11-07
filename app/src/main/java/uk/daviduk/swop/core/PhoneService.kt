@@ -1,4 +1,4 @@
-package uk.daviduk.swop
+package uk.daviduk.swop.core
 
 import com.android.internal.telephony.ITelephony
 import com.android.internal.telephony.OperatorInfo

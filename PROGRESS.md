@@ -21,11 +21,12 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## In progress
 
-- Milestone 1 is confirmed on the target phone (test 2 below). Milestone 2 next.
+- Milestone 1 is confirmed on the target phone (test 2 below).
+- Milestone 2 step 1, shared core, is in review (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
 
 ## Next
 
-- Milestone 2: shared hop engine first (operator store, hop with call check, timeout and return to automatic), then the operator list UI and the Quick Settings tile, which can be built in parallel on top of it.
+- Milestone 2: after the shared core merges, three parallel pieces on top of it: the operator list UI (with settings), the Quick Settings tile, and the home screen widget (moved up from "later" at the maintainer's request).
 - Later milestones (design only, see `docs/ROADMAP.md`): Milestone 4 UI polish and history, Milestone 5 low-data network comparison (signal, latency, throughput with a strict data budget), and a "Tested with" table for other multi-network SIMs. Decide views or Compose at the start of Milestone 2.
 
 ## Ideas for later milestones
@@ -33,6 +34,24 @@ This file is the hand-over note between sessions. Update it after every working 
 - UI polish once the core hop works.
 - In-app permissions explainer (for the app thread): a short screen or dialog before the first Shizuku and Phone requests saying what each is for, matching `docs/PERMISSIONS.md`.
 - Lightweight network comparison: measure latency and a small throughput sample on the current network, hop to the next one, measure again, and show the results against signal strength. It must use very little data (for example a capped download of a few hundred KB and a few small pings), run only when the user asks, and show the data used. Needs the internet permission, which SwOp does not have yet, so the privacy notes in README and store text must be updated when it is added.
+
+## Shared core (package `uk.daviduk.swop.core`)
+
+For the operator list UI, tile and widget work. Use these rather than calling ITelephony directly.
+
+- `Operator`, `Operators`: pure list logic. `DEFAULTS` (EE, O2, Three ticked, Vodafone unticked, all built in), `next(list, currentNumeric)` for the tile, `add` (validates 5 or 6 digit codes, British English error messages), `remove` (custom only), `setEnabled`, `move`, `normalise`. Unit tested in `OperatorsTest`.
+- `OperatorStore`: saves the list (order, ticks, custom codes) as JSON in SharedPreferences `swop`.
+- `Prefs`: chosen `subId` (-1 means suggest), `registrationTimeoutSeconds` (default 30, 5 to 120), `returnToAutomatic` (default true).
+- `Sims`: active SIMs, the Flexi suggestion, `chosen()`, per-SIM TelephonyManager. Always pass subId to ITelephony, never the slot index.
+- `ShizukuState.current()`: NOT_RUNNING, TOO_OLD, NO_PERMISSION or READY.
+- `NetworkStatus.current()`: chosen SIM's network code, label (our name if listed), signal level. For the tile label and widget text.
+- `HopEngine`: `hopNext()`, `hopTo(operator)`, `returnToAutomatic()`. Refuses during a call (or when it cannot tell), ignores requests while a hop runs, waits for registration up to the timeout, returns to automatic after success (setting) and always after failure. Reports `HopState.Running` and `HopState.Done(HopResult)` to listeners on the main thread. `HopResult` carries before and after networks, times and a `HopFailure` code, ready for a hop log.
+- `HopReceiver`: shared trigger for the widget and shortcuts. `HopReceiver.hopNextIntent(context)` and `hopToIntent(context, numeric)` give PendingIntents.
+
+Open questions for the tile and widget threads (unverified, test on the phone):
+
+- A hop from the widget runs in a broadcast receiver with `goAsync`, which covers about 9 seconds. A slow hop could outlive that. If the process is killed mid-hop, the phone could be left in manual mode. A short foreground service would fix it if testing shows a problem.
+- The tile is bound while the Quick Settings panel is open. If the panel is closed mid-hop the engine keeps running in the app process, but the same caveat applies.
 
 ## Milestone 1 test plan
 
