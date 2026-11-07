@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -81,11 +82,17 @@ class DiscoverController(
         val subId = sim.subscriptionId
         val startedAt = SystemClock.elapsedRealtime()
         val status = TextView(activity).apply { setPadding(0, dp(8), 0, 0) }
+        // Stop sits in the dialog body, not the button bar, so hiding it leaves no gap.
+        val stopButton = Button(activity).apply {
+            setText(R.string.discover_stop)
+            visibility = View.GONE
+        }
         val body = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), dp(8))
             addView(ProgressBar(activity).apply { isIndeterminate = true })
             addView(status)
+            addView(stopButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         var live: LiveNetworkScan? = null
         var found: List<FoundNetwork> = emptyList()
@@ -94,7 +101,6 @@ class DiscoverController(
             .setTitle(R.string.discover_progress_title)
             .setMessage(activity.getString(R.string.discover_progress_message, sim.displayName))
             .setView(body)
-            .setPositiveButton(R.string.discover_stop, null)
             .setNegativeButton(R.string.discover_hide, null)
             .setCancelable(true)
             .create()
@@ -137,7 +143,7 @@ class DiscoverController(
         fun runBlocking(reason: String) {
             onLog("Using the one step search instead ($reason).")
             liveMode = false
-            progress.getButton(AlertDialog.BUTTON_POSITIVE)?.visibility = View.GONE
+            stopButton.visibility = View.GONE
             updateStatus()
             worker.execute {
                 val outcome = NetworkScanner.scan(subId)
@@ -145,51 +151,61 @@ class DiscoverController(
             }
         }
 
-        val listener = object : LiveNetworkScan.Listener {
-            override fun onUpdate(networks: List<FoundNetwork>) {
-                found = named(networks)
-                updateStatus()
-            }
+        fun attempt(index: Int) {
+            val variant = LiveNetworkScan.VARIANTS[index]
+            val hasNext = index + 1 < LiveNetworkScan.VARIANTS.size
+            val listener = object : LiveNetworkScan.Listener {
+                override fun onUpdate(networks: List<FoundNetwork>) {
+                    found = named(networks)
+                    updateStatus()
+                }
 
-            override fun onFinished(networks: List<FoundNetwork>, error: Int?) {
-                val millis = SystemClock.elapsedRealtime() - startedAt
-                if (error != null && networks.isEmpty()) {
-                    runBlocking("live search error $error after $millis ms")
-                } else {
-                    if (error != null) onLog("Live search ended with error $error; showing what it found.")
-                    done(ScanOutcome.Found(networks, millis))
+                override fun onFinished(networks: List<FoundNetwork>, error: Int?) {
+                    val millis = SystemClock.elapsedRealtime() - startedAt
+                    when {
+                        error != null && networks.isEmpty() && hasNext && LiveNetworkScan.isSettingsError(error) -> {
+                            onLog("Live search (${variant.label}) rejected with error $error, trying other settings.")
+                            attempt(index + 1)
+                        }
+                        error != null && networks.isEmpty() ->
+                            runBlocking("live search (${variant.label}) error $error after $millis ms")
+                        else -> {
+                            if (error != null) onLog("Live search ended with error $error; showing what it found.")
+                            done(ScanOutcome.Found(networks, millis))
+                        }
+                    }
+                }
+            }
+            worker.execute {
+                val scan = LiveNetworkScan(subId, variant, listener)
+                val started = try {
+                    scan.start()
+                } catch (e: Throwable) {
+                    main.post { runBlocking("live search refused: $e") }
+                    return@execute
+                }
+                main.post {
+                    if (started) {
+                        live = scan
+                        activeLive = scan
+                        stopButton.visibility = View.VISIBLE
+                        onLog("Live search started (${variant.label}, scan id ${scan.scanId}).")
+                    } else {
+                        runBlocking("live search refused softly, scan id ${scan.scanId}")
+                    }
                 }
             }
         }
 
         progress.show()
-        // Replace the default click so Stop does not just close the dialog.
-        progress.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        stopButton.setOnClickListener {
             onLog("Stopped by the user.")
             live?.let { scan -> worker.execute { scan.stop() }; scan.finishNow() }
         }
         updateStatus()
         main.postDelayed(ticker, 1000)
         onLog("Searching for networks on ${Sims.describe(sim)}...")
-
-        worker.execute {
-            val scan = LiveNetworkScan(subId, listener)
-            val started = try {
-                scan.start()
-            } catch (e: Throwable) {
-                main.post { runBlocking("live search refused: $e") }
-                return@execute
-            }
-            main.post {
-                if (started) {
-                    live = scan
-                    activeLive = scan
-                    onLog("Live search started (scan id ${scan.scanId}).")
-                } else {
-                    runBlocking("live search refused softly, scan id ${scan.scanId}")
-                }
-            }
-        }
+        attempt(0)
     }
 
     private fun named(networks: List<FoundNetwork>): List<FoundNetwork> =
