@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit
 object Diagnostics {
 
     private const val LOG_LINES = 150
+    private const val LOG_LINES_READ = 3000
 
     fun build(context: Context): String {
         val app = context.applicationContext
@@ -113,7 +114,7 @@ object Diagnostics {
             line(crash.second.trimEnd())
         }
 
-        section("SwOp log (this run only)")
+        section("SwOp log (this run only, SwOp lines and warnings)")
         safely("Log") { line(ownLog().ifBlank { "Empty." }) }
 
         return Redact.text(out.toString())
@@ -163,16 +164,16 @@ object Diagnostics {
     }
 
     /**
-     * SwOp's own log lines from this process. An app can read its own logs without
-     * any permission; other apps' logs are not visible to it.
+     * SwOp's own log lines from this process, trimmed by [LogFilter]. An app can read
+     * its own logs without any permission; other apps' logs are not visible to it.
      */
     private fun ownLog(): String {
         val process = ProcessBuilder(
-            "logcat", "-d", "-v", "time", "-t", LOG_LINES.toString(), "--pid=${Process.myPid()}",
+            "logcat", "-d", "-v", "time", "-t", LOG_LINES_READ.toString(), "--pid=${Process.myPid()}",
         ).redirectErrorStream(true).start()
         val text = process.inputStream.bufferedReader().use { it.readText() }
         process.waitFor(5, TimeUnit.SECONDS)
-        return text.trimEnd()
+        return LogFilter.filter(text.lines(), LOG_LINES).joinToString("\n").trimEnd()
     }
 
     private fun time(millis: Long): String =
