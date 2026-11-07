@@ -16,8 +16,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - Milestone 1 test screen (`MainActivity`): Shizuku status and permission, SIM picker (suggests a SIM whose name contains "Flexi", choice saved), current network, signal and selection mode, "Hop to O2 (23410)", "Back to automatic", and a copyable log.
 - CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug` with plain console output and stack traces, 20 minute job timeout, superseded runs cancelled) and uploads it as the artifact `swop-debug-apk` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
 - Dependabot: `.github/dependabot.yml` checks Gradle and GitHub Actions weekly, grouping minor and patch updates. It only runs once the file is on the default branch.
-
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
+- `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
 
 ## In progress
 
@@ -30,6 +30,7 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Ideas for later milestones
 
 - UI polish once the core hop works.
+- In-app permissions explainer (for the app thread): a short screen or dialog before the first Shizuku and Phone requests saying what each is for, matching `docs/PERMISSIONS.md`.
 - Lightweight network comparison: measure latency and a small throughput sample on the current network, hop to the next one, measure again, and show the results against signal strength. It must use very little data (for example a capped download of a few hundred KB and a few small pings), run only when the user asks, and show the data used. Needs the internet permission, which SwOp does not have yet, so the privacy notes in README and store text must be updated when it is added.
 
 ## Milestone 1 test plan

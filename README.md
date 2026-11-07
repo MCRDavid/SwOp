@@ -36,6 +36,8 @@ Changing network selection needs the `MODIFY_PHONE_STATE` permission, which norm
 
 SwOp uses Shizuku only to call the phone service's network selection methods. It does not need internet access and contains no analytics or tracking.
 
+See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for every permission SwOp asks for and why.
+
 Note: these are hidden Android APIs. They can change between Android versions and phone makers, so SwOp may stop working after a system update.
 
 ### Starting Shizuku

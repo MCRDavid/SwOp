@@ -13,6 +13,13 @@
 
 <p><b>Why Shizuku?</b> Changing network selection needs a system permission that normal apps cannot hold. The ADB shell user has it, and Shizuku lets SwOp make that one call as the shell user.</p>
 
+<p><b>Permissions</b></p>
+<ul>
+<li>Phone: to list your active SIMs and check whether a call is in progress. SwOp cannot make or answer calls.</li>
+<li>Shizuku: to switch network and return to automatic selection on the SIM you choose. Nothing else.</li>
+<li>No internet, location, contacts, SMS or storage access.</li>
+</ul>
+
 <p><b>Please note</b></p>
 <ul>
 <li>SwOp is largely written with AI coding tools and may contain bugs. Use it at your own risk.</li>
