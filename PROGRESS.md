@@ -177,6 +177,14 @@ Test 3, 7 November 2026, same phone, build from main after PR #16 (tile and widg
 - Asked for: the tile should say where a tap goes and what it switched to. Fixed: subtitle "Next: Three" and a toast "Now on Three (was O2)" after each tile hop.
 - Widget: "Signal 4 of 4" reads like "network 4 of 4", and the label is cut off at the default size (passed to the widget work).
 
+Diagnostics report test, 7 November 2026, same phone, after the tile and widget merged:
+
+- "Report a problem" works. `ro.build.version.oneui` reads 90000, shown as One UI 9.0, so the assumed format holds on this phone.
+- The Flexifone SIM is an eSIM. Its home network code is reported as 23458 and it shows roaming true on O2. The Voxi SIM carrier name was "vodafone UK Backup Calling" again.
+- Ten hops through the tile, widget and app all succeeded in 2.8 to 5.7 s, apart from one EE to O2 hop that took 16.9 s.
+- Reading the app's own logcat works without READ_LOGS on Android 17. Most lines were Android screen and keyboard noise, so `LogFilter` now keeps only SwOp tags, crashes and warnings.
+- Every Shizuku call logs `W/JavaBinder ... is not a Binder object` and `E/Parcel ... markForBinder is null`. Hops still work with these. The cause is not confirmed (possibly ShizukuBinderWrapper on Android 17), so the report counts them instead of hiding them.
+
 ## Notes and decisions
 
 - Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)`, `setNetworkSelectionModeAutomatic(int subId)` and `getNetworkSelectionMode(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until checked on a real device.
