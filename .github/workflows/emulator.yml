@@ -25,13 +25,15 @@ jobs:
   smoke:
     name: API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # 30 is minSdk (Android 11). 36 is the newest image we rely on here; the
-        # phone runs 37, which may not have a CI image yet.
-        api: [30, 36]
+        # 30 is minSdk (Android 11). 35 (Android 15) is the newest image that boots
+        # reliably on GitHub's runners: the API 36 image never came up ("device
+        # emulator-5554 not found"). The phone runs 37, so newer behaviour is still
+        # checked on the phone.
+        api: [30, 35]
 
     steps:
       - name: Check out
@@ -67,6 +69,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run smoke test on the emulator
+        timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -74,8 +77,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -no-metrics
           script: bash scripts/emulator-smoke.sh app/build/outputs/apk/debug/app-debug.apk build/emulator-smoke
 
       - name: Upload screenshots and logs
