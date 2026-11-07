@@ -5,7 +5,7 @@
     <string name="widget_refresh">Refresh</string>
     <string name="widget_sim_unknown">SwOp</string>
     <string name="widget_no_network">No network</string>
-    <string name="widget_signal">Signal %1$d of 4</string>
+    <string name="widget_signal">Signal strength %1$d of 4 bars</string>
     <string name="widget_tap_to_hop">Tap to hop to %1$s</string>
     <string name="widget_nothing_to_hop">No other ticked network. Tap to refresh.</string>
     <string name="widget_starting">Starting hop</string>

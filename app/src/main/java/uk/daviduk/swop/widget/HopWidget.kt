@@ -214,7 +214,15 @@ class HopWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widgetSim, status?.simName?.ifEmpty { null } ?: app.getString(R.string.widget_sim_unknown))
             views.setTextViewText(R.id.widgetNetwork, status?.label ?: app.getString(R.string.widget_no_network))
             val level = status?.signalLevel ?: -1
-            views.setTextViewText(R.id.widgetSignal, if (level >= 0) app.getString(R.string.widget_signal, level) else "")
+            // Bars rather than "Signal 4 of 4", which read like 4 networks to choose from.
+            if (level >= 0) {
+                views.setImageViewResource(R.id.widgetSignal, R.drawable.ic_widget_signal)
+                views.setInt(R.id.widgetSignal, "setImageLevel", level.coerceIn(0, 4))
+                views.setContentDescription(R.id.widgetSignal, app.getString(R.string.widget_signal, level))
+                views.setViewVisibility(R.id.widgetSignal, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widgetSignal, View.GONE)
+            }
 
             val hopIntent = broadcast(app, ACTION_HOP, 1)
             val (hint, click) = when {

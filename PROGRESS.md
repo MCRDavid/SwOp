@@ -123,10 +123,12 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 
 ## Home screen widget
 
-- `HopWidget` (AppWidgetProvider, 2 by 1, resizable): SIM name, network label, signal (0 to 4), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
+- `HopWidget` (AppWidgetProvider, 3 by 1 by default, resizable down to 2): SIM name, network label, signal bars (0 to 4, read out as "Signal strength N of 4 bars"), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
 - Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `core/MobileNetworksActivity` (shared with the tile), an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
 - The widget redraws on every hop state change from anywhere in the app (listener installed in `SwOpApp`), when Shizuku's binder arrives or dies, on refresh and every 30 minutes. It does not watch the network in the background, so a change the phone makes on its own appears on the next redraw.
 - Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder, then hops through `HopService` (the tile's short foreground service). Android 12 and later allow a foreground service start from a widget tap; unverified on One UI. If refused, HopService hops in process, and `goAsync` (up to 50 s, under the 60 s AOSP limit for background broadcasts) keeps the process alive.
+
+Phone test, 7 November 2026 (S23 Ultra, One UI, Android 17): hops work from the app, tile and widget (the log does not record which started each hop; O2, Three, EE in turn, 2.8 to 5.7 s, one slow hop of 16.9 s). At 2 by 1 the text was cut off ("Signal 4 of", last hop line hidden), and "Signal 4 of 4" read like 4 networks. Fixed: default size is now 3 by 1, signal shows as bars, and the hint and last hop lines keep to one line each. A widget already placed keeps its old size until resized or re-added.
 
 Widget test plan (on the phone):
 
