@@ -7,6 +7,9 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Done
 
 - Repo created with GPL-3.0 LICENSE, README, .gitignore and this log.
+- README expanded (planned features, starting Shizuku, privacy) and fastlane en-GB metadata added (title, short and full description, changelog for versionCode 1). The changelog file name must match the real versionCode in the app build.
+- Added AI-generated, no warranty and no support notices to README and store description, and SECURITY.md (private reporting via GitHub). Private vulnerability reporting must be switched on in the repo settings by the maintainer.
+- Rule: keep the maintainer's personal name out of all files, commits and PRs.
 - Gradle project (wrapper 8.14.3, AGP 8.13.2, Kotlin 2.2.21, compileSdk/targetSdk 36, minSdk 30, versionCode 1, versionName 0.1.0). Builds with `./gradlew assembleDebug` on JDK 17 or later.
 - `hidden-api` module: compile-only stubs for `com.android.internal.telephony.ITelephony` and `OperatorInfo`. Nothing from it ships in the APK (checked).
 - Milestone 1 test screen (`MainActivity`): Shizuku status and permission, SIM picker (suggests a SIM whose name contains "Flexi", choice saved), current network, signal and selection mode, "Hop to O2 (23410)", "Back to automatic", and a copyable log.

@@ -1,21 +1,29 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Reporting a vulnerability
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Please report security problems privately, not in a public issue.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Use GitHub's private vulnerability reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Only the maintainer can see the report.
 
-## Reporting a Vulnerability
+Please include:
 
-Use this section to tell people how to report a vulnerability.
+- what the problem is and what an attacker could do with it,
+- steps to reproduce it,
+- the SwOp version, phone model, Android version and Shizuku version.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## What to expect
+
+SwOp is a hobby project maintained by one person in their spare time, with no support and no warranty. There is no guaranteed response time. Reports may not be read or acted on for a long time, and some may never be fixed.
+
+If a report is confirmed, the aim is to fix it and then publish an advisory that credits you, unless you would rather not be named. Please give a reasonable amount of time for a fix before disclosing the problem publicly.
+
+## Scope
+
+SwOp runs privileged calls through Shizuku, so problems such as another app being able to trigger SwOp's network changes, or SwOp exposing Shizuku access to other apps, are in scope.
+
+Problems in Shizuku, Android, One UI or a mobile network are out of scope here. Please report those to the relevant project or vendor.
+
+## Supported versions
+
+Only the latest release is supported.
