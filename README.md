@@ -59,6 +59,8 @@ Shizuku stops when the phone restarts, so you need to start it again after each 
 
 SwOp has no internet permission, no analytics, no ads and no tracking. Settings stay on your phone.
 
+SwOp keeps a short history of recent hops and the last crash on the phone, only so they can go into a problem report if you choose to make one. Nothing is sent automatically.
+
 ## Building
 
 ```
@@ -71,7 +73,9 @@ SwOp is written in Kotlin and its only libraries are the Shizuku API and HiddenA
 
 ## Contributing
 
-Bug reports are welcome, especially from phones other than Samsung. Please include your phone model, Android and One UI (or other skin) version, and what happened. As above, there is no support and replies may take a long time or never come.
+Bug reports are welcome, especially from phones other than Samsung. As above, there is no support and replies may take a long time or never come.
+
+To report a problem, open SwOp and tap **Report a problem**. SwOp shows you the full report first. It contains the app version, phone model, Android and One UI build, Shizuku state, your SIMs' slots, subscription IDs, carrier names and network codes, SwOp's settings, recent hops, the last crash and SwOp's own recent log lines. It never contains phone numbers, IMEI, IMSI or SIM serial (ICCID) numbers, and anything shaped like one is removed as a safety net. Tap **Open GitHub issue** to open a new issue in your browser with the report filled in, or **Copy** to paste it yourself. You need a GitHub account to post it, and you decide whether to submit it. If SwOp will not open, please give your phone model, Android version and what happened instead.
 
 ## Security
 
