@@ -35,14 +35,23 @@ shot() {
 ui_dump() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb shell cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
-  # Emulator system apps sometimes show "<app> isn't responding" over everything
-  # (seen on API 35 with com.google.android.googlesdksetup). Tap "Wait" and dump
-  # again, up to 3 times.
-  for _ in 1 2 3; do
+  # Slow emulators sometimes show "<app> isn't responding" over everything (seen
+  # with System UI on API 30 and googlesdksetup on API 35). Tap its "Wait" button
+  # if we can find it, otherwise press Back, then dump again, up to 6 times.
+  local nums
+  for _ in 1 2 3 4 5 6; do
     grep -q "isn't responding" "$OUT/$1.xml" 2>/dev/null || break
     log "Dismissing a system \"isn't responding\" dialogue"
-    adb shell input keyevent KEYCODE_BACK
-    sleep 2
+    # The Wait node looks like: text="Wait" ... bounds="[x1,y1][x2,y2]"
+    nums=$(grep -oE 'text="Wait"[^>]*bounds="[^"]+"' "$OUT/$1.xml" | head -1 \
+      | sed -E 's/.*bounds="//' | grep -oE '[0-9]+' | tr '\n' ' ')
+    if [ -n "$nums" ]; then
+      read -r x1 y1 x2 y2 <<<"$nums"
+      adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
+    else
+      adb shell input keyevent KEYCODE_BACK
+    fi
+    sleep 3
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     adb shell cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
   done
