@@ -4,7 +4,7 @@
 // resolves, including the ones the Android Gradle plugin, the Kotlin plugin
 // and the Unified Test Platform pull in only to run the build. Several of those
 // are old versions with published advisories (Netty, gRPC, protobuf, Commons
-// Compress, JDOM, Bouncy Castle, jose4j). None of them ship in the APK.
+// Compress, JDOM, Bouncy Castle, jose4j, Guava, HttpClient). None of them ship in the APK.
 //
 // This script raises each one to a patched release within the same major line,
 // so the build behaves the same while the Dependabot alerts close. It never
@@ -30,6 +30,11 @@ val securityFloors: Map<String, String> = mapOf(
     "org.bouncycastle:*" to "1.86",
     // jose4j: decompression denial of service fixes.
     "org.bitbucket.b_c:jose4j" to "0.9.6",
+    // Guava: deserialization memory allocation fix (GHSA-xxph-c9ww-hj94) in 33.7.2.
+    "com.google.guava:guava" to "33.7.2-jre",
+    // HttpClient 4.5.6: cross-site scripting fix (GHSA-7r82-7xv7-xcpj) in 4.5.13.
+    "org.apache.httpcomponents:httpclient" to "4.5.14",
+    "org.apache.httpcomponents:httpmime" to "4.5.14",
 )
 
 fun isLower(current: String, floor: String): Boolean {
