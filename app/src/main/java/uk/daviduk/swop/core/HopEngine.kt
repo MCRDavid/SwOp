@@ -152,6 +152,11 @@ object HopEngine {
                 failed(null, -1, "", "", System.currentTimeMillis(), SystemClock.elapsedRealtime(), HopFailure.ERROR, "Hop failed: ${e.message}", e.toString(), false)
             }
             Log.i(TAG, "Hop result: $result")
+            try {
+                HopLog.record(app, result)
+            } catch (e: Throwable) {
+                Log.w(TAG, "Could not record the hop", e)
+            }
             busy.set(false)
             publish(HopState.Done(result))
         }
