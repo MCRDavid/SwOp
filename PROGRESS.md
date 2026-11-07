@@ -73,12 +73,6 @@ Widget test plan (on the phone):
 4. Stop Shizuku, tap refresh, then tap the widget: a message should appear and Mobile networks should open.
 5. Tap twice quickly: only one hop should run.
 
-## Ideas for later milestones
-
-- UI polish once the core hop works.
-- In-app permissions explainer (for the app thread): a short screen or dialog before the first Shizuku and Phone requests saying what each is for, matching `docs/PERMISSIONS.md`.
-- Lightweight network comparison: measure latency and a small throughput sample on the current network, hop to the next one, measure again, and show the results against signal strength. It must use very little data (for example a capped download of a few hundred KB and a few small pings), run only when the user asks, and show the data used. Needs the internet permission, which SwOp does not have yet, so the privacy notes in README and store text must be updated when it is added.
-
 ## Milestone 1 test plan
 
 1. Install the debug APK from the CI artifact.
