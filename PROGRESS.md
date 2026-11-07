@@ -22,6 +22,11 @@ This file is the hand-over note between sessions. Update it after every working 
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
 - `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
 
+- "Report a problem" (button under "Copy log", `ReportProblem.show(activity)` from any screen): builds a plain text diagnostics report (`core/Diagnostics.kt`), shows it in full, then copies it or opens `github.com/MCRDavid/SwOp/issues/new?template=bug_report.yml` with the report in the `diagnostics` field. Contents: app version and build type, installer package, model, Android, build, fingerprint, One UI (from `ro.build.version.oneui`, Samsung only, format assumed to be 80000 for 8.0, unverified), Shizuku state and version, each SIM's slot, subId, names, home and registered network codes, signal and selection mode, settings, last 20 hops (`core/HopLog.kt`, recorded by HopEngine), last crash (`core/CrashLog.kt`, installed in SwOpApp) and SwOp's own logcat lines for this run. `core/Redact.kt` strips any number with 9 or more digits (phone numbers, IMEI, IMSI, ICCID) and emails; unit tested in `RedactTest`. Dates in the report must use ISO `T` form, or date plus hour reads as 10 digits.
+- GitHub issue form `.github/ISSUE_TEMPLATE/bug_report.yml` (field id `diagnostics` must match `ReportProblem`) and `config.yml` linking private security reports.
+- CI now runs `testDebugUnitTest` before `assembleDebug`.
+- Unverified: the prefilled issue link only works once the repo is public (private repos give 404 to others). URL length is capped at 7000 characters as a cautious guess; longer reports are copied and the user pastes them. Own-process logcat without READ_LOGS is expected to work on Android 11 to 17 but not yet checked on the phone.
+
 ## In progress
 
 - Milestone 1 is confirmed on the target phone (test 2 below).
@@ -32,6 +37,7 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Next
 
+- Test the Quick Settings tile on the phone (plan under "Quick Settings tile").
 - Milestone 2: after the shared core merges, three parallel pieces on top of it: the operator list UI (with settings), the Quick Settings tile, and the home screen widget (moved up from "later" at the maintainer's request).
 - Later milestones (design only, see `docs/ROADMAP.md`): Milestone 4 UI polish and history, Milestone 5 low-data network comparison (signal, latency, throughput with a strict data budget), and a "Tested with" table for other multi-network SIMs. Decide views or Compose at the start of Milestone 2.
 
@@ -40,6 +46,24 @@ This file is the hand-over note between sessions. Update it after every working 
 - UI polish once the core hop works.
 - In-app permissions explainer (for the app thread): a short screen or dialog before the first Shizuku and Phone requests saying what each is for, matching `docs/PERMISSIONS.md`.
 - Lightweight network comparison: measure latency and a small throughput sample on the current network, hop to the next one, measure again, and show the results against signal strength. It must use very little data (for example a capped download of a few hundred KB and a few small pings), run only when the user asks, and show the data used. Needs the internet permission, which SwOp does not have yet, so the privacy notes in README and store text must be updated when it is added.
+
+## Quick Settings tile (Milestone 2)
+
+- `tile/HopTileService`: label is the chosen SIM's network (`NetworkStatus.current()`), subtitle shows "Tap to hop", "Hopping to O2", "Hopped" or "Hop failed" (result kept for 10 s), "Shizuku off", "Open SwOp" or "No SIM". Failures also show a toast with the engine's message.
+- Tap hops to the next ticked network through `service/HopService`. Taps while a hop runs are ignored. On a secure lock screen the tap asks for unlock first.
+- Shizuku not running: the tap opens Mobile networks (Samsung `NetSettingsActivity` if present and exported, else `ACTION_NETWORK_OPERATOR_SETTINGS` with the SIM's subId, else wireless settings) and a toast says to open SwOp to see how to start Shizuku. Shizuku running without permission: the tap opens SwOp.
+- `service/HopService`: runs one hop as a foreground service (type `shortService` on Android 14+, plain before), with a low-importance "Changing network" notification, so the process stays alive until the SIM is back on automatic. The widget can use `HopService.hopNext(context)` and `hopTo(context, numeric)` too. If Android refuses to start it from the background, it falls back to `HopEngine` directly and logs "Foreground service refused".
+- Strings are in `res/values/strings_tile.xml`; manifest gained `FOREGROUND_SERVICE`, a `<queries>` block for the settings screens, and the two services.
+
+Tile test plan (not yet run on the phone):
+
+1. Add "SwOp hop" to Quick Settings. Check the label shows the Flexifone network.
+2. Tap it. Expect "Hopping to ..." then the new network and "Hopped", and selection mode back on automatic.
+3. Tap twice quickly: only one hop should run.
+4. Tap, then close the panel at once. Check the hop still finishes and the SIM is on automatic (the foreground service case). Look for "Foreground service refused" in logcat (tag `SwOpHopService`).
+5. Stop Shizuku and tap: Mobile networks should open with a toast.
+6. Lock the phone and tap from the lock screen: it should ask to unlock first.
+7. During a call, tap: expect "Not hopping during a call."
 
 ## Shared core (package `uk.daviduk.swop.core`)
 
@@ -57,7 +81,16 @@ For the operator list UI, tile and widget work. Use these rather than calling IT
 Open questions for the tile and widget threads (unverified, test on the phone):
 
 - A hop from the widget runs in a broadcast receiver with `goAsync`, which covers about 9 seconds. A slow hop could outlive that. If the process is killed mid-hop, the phone could be left in manual mode. A short foreground service would fix it if testing shows a problem.
-- The tile is bound while the Quick Settings panel is open. If the panel is closed mid-hop the engine keeps running in the app process, but the same caveat applies.
+- The tile is bound while the Quick Settings panel is open. The tile now hops through `HopService` (a short foreground service) to cover the panel closing mid-hop. Untested whether Android lets a tile tap start it (see "Quick Settings tile").
+
+## Operator list test plan (not yet tested on the phone)
+
+1. Drag EE below Three by its handle. Leave and reopen SwOp: the order must stick. "Hop to next" should follow the new order.
+2. Untick O2 and tap "Hop to next" a few times: O2 must be skipped.
+3. Tap Test on Three, then on EE. Each should switch and show a toast; the list marks the current network.
+4. Add a network with a bad code (for example 123): the dialog should stay open with an error. Add "Test" 23499 and remove it again with the cross.
+5. Set the wait to 10 seconds and switch "Return to automatic" off, hop, then check the selection mode says manual. Switch it back on.
+6. With TalkBack on (optional), check the drag handle offers "Move up" and "Move down".
 
 ## Operator list test plan (not yet tested on the phone)
 

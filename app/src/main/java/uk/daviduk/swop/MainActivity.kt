@@ -134,6 +134,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
         findViewById<Button>(R.id.resetOperators).setOnClickListener { operatorList.confirmReset() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
+        findViewById<Button>(R.id.reportProblem).setOnClickListener { ReportProblem.show(this) }
 
         setUpSettings()
 

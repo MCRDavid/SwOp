@@ -44,6 +44,17 @@ The manifest also contains a `ShizukuProvider` component. This is part of the Sh
 
 - `allowBackup="false"`: SwOp's settings (currently only which SIM you picked) are not included in Android or Google backups.
 
+## Problem reports
+
+"Report a problem" needs no extra permission. When you tap it, SwOp:
+
+- reads the same SIM and network details it already shows on screen, plus each SIM's selection mode through Shizuku (`getNetworkSelectionMode`, read only);
+- reads its own log lines with `logcat --pid`, which any app may do for its own process without a permission (other apps' logs are not visible to it);
+- reads the One UI version from the system property `ro.build.version.oneui` (Samsung only, read only);
+- includes the last 20 hops and the last crash, which it keeps in its own private storage for this purpose.
+
+It shows you the report, and only copies it or opens GitHub in your browser when you tap a button. SwOp itself still has no internet access; the browser opens the GitHub page and you choose whether to submit it. Phone numbers, IMEI, IMSI and ICCID are never read, and anything shaped like one is removed before the report is shown.
+
 ## Not yet verified
 
 Libraries can add their own entries to the final merged manifest. The Shizuku libraries are not expected to add any permissions, but the merged manifest of a built APK has not yet been checked. This will be confirmed before the first release, for example with `aapt2 dump permissions` on the APK.

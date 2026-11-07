@@ -1,0 +1,67 @@
+name: Bug report
+description: SwOp does not work, or does something unexpected, on your phone.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. SwOp is a hobby project, written largely with AI help. It comes with no warranty and no support, and issues may not be read or answered.
+
+        **Please do not post phone numbers, IMEI, IMSI or SIM serial (ICCID) numbers.** The in-app report leaves them out, but check anything you add by hand.
+
+        Security problems: please report them privately instead (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you tapped, what you expected, and what happened instead.
+      placeholder: I tapped the tile to hop from EE to O2. It showed "No signal from O2 after 30 s" although O2 has good coverage here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open SwOp
+        2. ...
+    validations:
+      required: false
+  - type: input
+    id: sim
+    attributes:
+      label: SIM and country
+      description: Which SIM or network provider SwOp was hopping, and the country you were in.
+      placeholder: Multi-network SIM, United Kingdom
+    validations:
+      required: false
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you install SwOp from?
+      options:
+        - F-Droid
+        - GitHub release
+        - GitHub Actions test build
+        - Built it myself
+        - Other or not sure
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        In SwOp, tap **Report a problem**, then **Open GitHub issue** (this box fills in by itself) or **Copy** and paste here. If SwOp will not open at all, write your phone model and Android version instead.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have checked that this report contains no phone numbers or other personal details I do not want to be public.
+          required: true
+        - label: I understand that SwOp has no support and this issue may not be answered.
+          required: true
