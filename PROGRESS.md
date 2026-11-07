@@ -13,6 +13,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - Gradle project (wrapper 8.14.3, AGP 8.13.2, Kotlin 2.2.21, compileSdk/targetSdk 36, minSdk 30, versionCode 1, versionName 0.1.0). Builds with `./gradlew assembleDebug` on JDK 17 or later.
 - `hidden-api` module: compile-only stubs for `com.android.internal.telephony.ITelephony` and `OperatorInfo`. Nothing from it ships in the APK (checked).
 - Milestone 1 test screen (`MainActivity`): Shizuku status and permission, SIM picker (suggests a SIM whose name contains "Flexi", choice saved), current network, signal and selection mode, "Hop to O2 (23410)", "Back to automatic", and a copyable log.
+- CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug` with plain console output and stack traces, 20 minute job timeout, superseded runs cancelled) and uploads it as the artifact `swop-debug-apk` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
+- Dependabot: `.github/dependabot.yml` checks Gradle and GitHub Actions weekly, grouping minor and patch updates. It only runs once the file is on the default branch.
 
 ## In progress
 
@@ -44,3 +46,4 @@ This file is the hand-over note between sessions. Update it after every working 
 - The app passes the subscription ID from `SubscriptionManager`, never the slot index, to ITelephony. The log shows both so any One UI mismatch is visible.
 - No AndroidX: the screen uses plain framework views to keep dependencies minimal for F-Droid.
 - Plain UI strings are in code for now (test screen only); move to resources in Milestone 2.
+- CI debug signing key is kept in the Actions cache so new builds install over old ones. GitHub drops caches unused for 7 days and caches are per branch until one exists on the default branch, so occasionally a build may need the old app uninstalled first.
