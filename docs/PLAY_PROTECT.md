@@ -35,11 +35,10 @@ its sideloading fraud protection pilots.
 
 ## Likely fixes, best first
 
-1. Remove the invisible trampoline. Let the tile and widget open `MainActivity` with an
-   extra, and have the main screen show the "Shizuku is not running" note and open Mobile
-   networks. Loses nothing the user sees.
-2. Drop the `logcat` shell call from diagnostics. Keep SwOp's own in-memory log instead
-   (HopLog and CrashLog already cover most of it).
+1. Remove the invisible trampoline. Done: `core/MobileNetworks` picks the screen with the
+   package manager, and the tile (with a toast) or widget opens it directly.
+2. Drop the `logcat` shell call from diagnostics. Done in PR #28: `core/AppLog` keeps
+   SwOp's own recent log lines in memory instead.
 3. Optionally drop the `SystemProperties` reflection (the One UI version in reports). Minor.
 4. If the block persists, rotate the debug key once (new `DEBUG_KEYSTORE_BASE64`). This
    means one uninstall on the phone. Do it only after 1 and 2, or a clean key just picks

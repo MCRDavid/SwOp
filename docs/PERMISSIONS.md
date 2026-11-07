@@ -58,7 +58,7 @@ These are not permissions, but they are listed for completeness.
 - **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the tile or widget. SwOp cannot see any other installed apps.
 - **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
 - **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
-- **`HopReceiver`, `HopService` and `MobileNetworksActivity`**: not exported, so other apps cannot start them.
+- **`HopReceiver` and `HopService`**: not exported, so other apps cannot start them.
 - **`allowBackup="false"`**: SwOp's settings and hop log are not included in Android or Google backups.
 
 ## Report a problem
