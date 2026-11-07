@@ -27,6 +27,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - CI now runs `testDebugUnitTest` before `assembleDebug`.
 - Unverified: the prefilled issue link only works once the repo is public (private repos give 404 to others). URL length is capped at 7000 characters as a cautious guess; longer reports are copied and the user pastes them. Own-process logcat without READ_LOGS is expected to work on Android 11 to 17 but not yet checked on the phone.
 - README: "Installing a test build" section covering Google Play Protect warnings (seen on the S23 Ultra when installing the debug APK; cause not confirmed).
+- Emulator smoke test: `.github/workflows/emulator.yml` runs `scripts/emulator-smoke.sh` on API 30 and 36 emulators (google_apis, x86_64, KVM) on pushes to main and pull requests. It installs the APK, opens the main screen, rotates, adds and taps the Quick Settings tile (Shizuku is never running there, so the tap must open `MobileNetworksActivity`), checks the widget provider is registered, and fails on any SwOp crash. Screenshots, UI dumps and logs go to the `emulator-smoke-apiNN` artifact. It cannot test real hops: no Shizuku and no real network selection on the emulator. Docs-only changes skip it.
+- Play Protect "Harmful app blocked": investigation in `docs/PLAY_PROTECT.md`. Likeliest new triggers are the invisible `MobileNetworksActivity` trampoline and the `logcat` shell call in diagnostics, with the shared fixed debug key carrying any mark across builds. Not confirmed.
 
 ## In progress
 
