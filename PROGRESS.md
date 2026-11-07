@@ -56,4 +56,4 @@ This file is the hand-over note between sessions. Update it after every working 
 - The app passes the subscription ID from `SubscriptionManager`, never the slot index, to ITelephony. The log shows both so any One UI mismatch is visible.
 - No AndroidX: the screen uses plain framework views to keep dependencies minimal for F-Droid.
 - Plain UI strings are in code for now (test screen only); move to resources in Milestone 2.
-- CI debug signing key is kept in the Actions cache so new builds install over old ones. GitHub drops caches unused for 7 days and caches are per branch until one exists on the default branch, so occasionally a build may need the old app uninstalled first.
+- CI debug builds are signed with one fixed debug key from the repository secret `DEBUG_KEYSTORE_BASE64` (base64 of a PKCS12 keystore, alias `androiddebugkey`, passwords `android`, the Android Gradle plugin defaults). It is never committed. Without the secret, CI falls back to a cached key per branch, which caused "App not installed" when updating between builds from different branches (found on the phone, 7 November 2026). Uninstall once after switching to the fixed key.
