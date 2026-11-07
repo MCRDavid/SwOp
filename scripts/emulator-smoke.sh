@@ -143,10 +143,23 @@ for i in 1 2 3 4 5; do
   sleep 3
 done
 adb shell cmd statusbar expand-settings
-sleep 3
+# Until the tile service first binds, System UI shows the tile as "Unavailable" and
+# ignores taps (seen on API 35). Keep the panel open and wait, up to 40 seconds,
+# for SwOp's own subtitle.
+TILE_READY=0
+for i in $(seq 1 20); do
+  sleep 2
+  ui_dump quick-settings
+  if grep -q "Shizuku off" "$OUT/quick-settings.xml" 2>/dev/null; then
+    TILE_READY=1
+    pass "tile rendered by SwOp after about $((i * 2)) seconds"
+    break
+  fi
+done
 shot 04-quick-settings
-adb shell cmd statusbar collapse
-sleep 1
+if [ "$TILE_READY" -ne 1 ]; then
+  fail "tile never showed SwOp's \"Shizuku off\" subtitle"
+fi
 adb logcat -c
 
 log "Tapping the tile with Shizuku not running"
