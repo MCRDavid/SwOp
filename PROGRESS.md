@@ -24,6 +24,7 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Next
 
 - Milestone 2 (operator list UI, Quick Settings tile) only after Milestone 1 is confirmed working on One UI.
+- Later milestones (design only, see `docs/ROADMAP.md`): Milestone 4 UI polish and history, Milestone 5 low-data network comparison (signal, latency, throughput with a strict data budget), and a "Tested with" table for other multi-network SIMs. Decide views or Compose at the start of Milestone 2.
 
 ## Milestone 1 test plan
 
