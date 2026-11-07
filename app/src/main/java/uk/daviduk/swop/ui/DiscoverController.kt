@@ -194,7 +194,9 @@ class DiscoverController(
             val spinner = Spinner(activity).apply {
                 minimumHeight = dp(48)
                 contentDescription = activity.getString(R.string.country_picker_description)
-                adapter = ArrayAdapter(activity, android.R.layout.simple_spinner_dropdown_item, countries.map { it.name })
+                adapter = ArrayAdapter(activity, R.layout.spinner_selected, countries.map { it.name }).apply {
+                    setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                }
                 setSelection(initialCountry)
             }
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
