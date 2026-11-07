@@ -79,6 +79,18 @@
             android:text="@string/hop_o2" />
 
         <Button
+            android:id="@+id/hopEE"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hop_ee" />
+
+        <Button
+            android:id="@+id/hopThree"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hop_three" />
+
+        <Button
             android:id="@+id/backAuto"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

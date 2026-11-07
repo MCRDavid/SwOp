@@ -43,7 +43,7 @@ class MainActivity : Activity() {
     private lateinit var grantPhone: Button
     private lateinit var simPicker: Spinner
     private lateinit var networkStatus: TextView
-    private lateinit var hopO2: Button
+    private lateinit var hopButtons: List<Button>
     private lateinit var backAuto: Button
     private lateinit var logView: TextView
 
@@ -69,7 +69,6 @@ class MainActivity : Activity() {
         grantPhone = findViewById(R.id.grantPhone)
         simPicker = findViewById(R.id.simPicker)
         networkStatus = findViewById(R.id.networkStatus)
-        hopO2 = findViewById(R.id.hopO2)
         backAuto = findViewById(R.id.backAuto)
         logView = findViewById(R.id.log)
 
@@ -78,7 +77,9 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
         findViewById<Button>(R.id.refresh).setOnClickListener { refreshAll() }
-        hopO2.setOnClickListener { hop(O2_NUMERIC, "O2") }
+        hopButtons = TEST_OPERATORS.map { (id, numeric, label) ->
+            findViewById<Button>(id).apply { setOnClickListener { hop(numeric, label) } }
+        }
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
 
@@ -224,7 +225,7 @@ class MainActivity : Activity() {
 
     private fun updateButtons() {
         val ready = shizukuGranted() && selectedSim() != null && !busy
-        hopO2.isEnabled = ready
+        hopButtons.forEach { it.isEnabled = ready }
         backAuto.isEnabled = ready
     }
 
@@ -239,7 +240,10 @@ class MainActivity : Activity() {
         }
         setBusy(true)
         val subId = sub.subscriptionId
-        log("Hop to $label ($numeric) on subId $subId, slot ${sub.simSlotIndex}...")
+        val tmBefore = telephonyFor(sub)
+        val before = tmBefore.networkOperator
+        log("Hop to $label ($numeric) on subId $subId, slot ${sub.simSlotIndex + 1}. Before: ${tmBefore.networkOperatorName} (${before.ifEmpty { "no code" }})")
+        if (before == numeric) log("Already on $numeric, so this hop will not prove a network change. Try a different network.")
         io.execute {
             val started = SystemClock.elapsedRealtime()
             val ok = try {
@@ -255,13 +259,20 @@ class MainActivity : Activity() {
                 // Watch for registration for up to 30 seconds.
                 val tm = telephonyFor(sub)
                 val deadline = SystemClock.elapsedRealtime() + REGISTRATION_TIMEOUT_MS
+                val pollStart = SystemClock.elapsedRealtime()
                 var now = tm.networkOperator
+                var last = now
                 while (now != numeric && SystemClock.elapsedRealtime() < deadline) {
                     Thread.sleep(1000)
                     now = tm.networkOperator
+                    if (now != last) {
+                        post("Network code changed to '${now.ifEmpty { "none" }}'")
+                        last = now
+                    }
                 }
+                val waited = (SystemClock.elapsedRealtime() - pollStart) / 1000
                 post(
-                    if (now == numeric) "Registered on ${tm.networkOperatorName} ($now). Tap Back to automatic when done testing."
+                    if (now == numeric) "Registered on ${tm.networkOperatorName} ($now) after $waited s of waiting. Tap Back to automatic when done testing."
                     else "Not registered on $numeric after ${REGISTRATION_TIMEOUT_MS / 1000} s, now on '$now'. Tap Back to automatic."
                 )
             }
@@ -274,7 +285,7 @@ class MainActivity : Activity() {
         if (busy) return
         setBusy(true)
         val subId = sub.subscriptionId
-        log("Back to automatic on subId $subId, slot ${sub.simSlotIndex}...")
+        log("Back to automatic on subId $subId, slot ${sub.simSlotIndex + 1}. Before: ${telephonyFor(sub).networkOperatorName} (${telephonyFor(sub).networkOperator})")
         io.execute {
             val started = SystemClock.elapsedRealtime()
             try {
@@ -328,7 +339,13 @@ class MainActivity : Activity() {
         const val REQUEST_SHIZUKU = 1
         const val REQUEST_PHONE = 2
         const val PREF_SUB_ID = "sub_id"
-        const val O2_NUMERIC = "23410"
+        // Test buttons: view id, MCC+MNC, label. Milestone 2 replaces these with
+        // the configurable operator list.
+        val TEST_OPERATORS = listOf(
+            Triple(R.id.hopO2, "23410", "O2"),
+            Triple(R.id.hopEE, "23430", "EE"),
+            Triple(R.id.hopThree, "23420", "Three"),
+        )
         const val REGISTRATION_TIMEOUT_MS = 30_000L
     }
 }
