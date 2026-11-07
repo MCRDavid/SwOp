@@ -142,7 +142,8 @@ jobs:
           echo "Posted link to PR #$PR"
 
       # Keep a rolling pre-release for the latest main build. Its APK has a
-      # fixed URL that downloads straight to a phone without a GitHub login:
+      # fixed URL and is a plain APK, not a zip. While the repo is private it
+      # needs a GitHub login; once public, anyone can download it:
       # https://github.com/MCRDavid/SwOp/releases/download/latest-debug/swop-debug.apk
       - name: Publish latest-debug pre-release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.wrapper.outputs.present == 'true'
