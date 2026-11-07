@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">SwOp hop</string>
+    <string name="widget_description">Shows the chosen SIM\'s network. Tap to hop to the next ticked network.</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_sim_unknown">SwOp</string>
+    <string name="widget_no_network">No network</string>
+    <string name="widget_signal">Signal %1$d of 4</string>
+    <string name="widget_tap_to_hop">Tap to hop to %1$s</string>
+    <string name="widget_nothing_to_hop">No other ticked network. Tap to refresh.</string>
+    <string name="widget_starting">Starting hop</string>
+    <string name="widget_hopping">Hopping to %1$s</string>
+    <string name="widget_last">Last hop %1$s: %2$s</string>
+    <string name="widget_shizuku_off">Shizuku is not running. Tap for Mobile networks.</string>
+    <string name="widget_shizuku_permission">Tap to open SwOp and allow Shizuku.</string>
+    <string name="widget_phone_permission">Tap to open SwOp and allow access to your SIMs.</string>
+    <string name="widget_no_sim">No active SIM. Tap to open SwOp.</string>
+    <string name="widget_start_shizuku">Shizuku is not running, so SwOp cannot hop. Start Shizuku with wireless debugging, then tap the widget again.</string>
+    <string name="widget_no_settings">Could not open Mobile networks on this phone.</string>
+</resources>

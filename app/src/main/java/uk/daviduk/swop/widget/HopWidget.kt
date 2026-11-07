@@ -1,0 +1,269 @@
+package uk.daviduk.swop.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.text.format.DateFormat
+import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
+import rikka.shizuku.Shizuku
+import uk.daviduk.swop.MainActivity
+import uk.daviduk.swop.R
+import uk.daviduk.swop.core.HopEngine
+import uk.daviduk.swop.core.HopResult
+import uk.daviduk.swop.core.HopState
+import uk.daviduk.swop.core.NetworkStatus
+import uk.daviduk.swop.core.OperatorStore
+import uk.daviduk.swop.core.Operators
+import uk.daviduk.swop.core.ShizukuState
+import uk.daviduk.swop.core.Sims
+import java.util.Date
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Home screen widget: shows the chosen SIM's network and signal, and hops to the next
+ * ticked network when tapped, like the Quick Settings tile.
+ *
+ * Taps come back here as a broadcast rather than going straight to the shared
+ * HopReceiver, for two reasons:
+ *
+ * 1. A tap can start a cold process. Shizuku hands its binder to a new process a moment
+ *    after it starts, so a hop started straight away could wrongly report that Shizuku
+ *    is not running. We wait up to [BINDER_WAIT_MS] for the binder first.
+ * 2. Widget clicks are delivered as background broadcasts. In AOSP the limit for those
+ *    is 60 seconds (against 10 for foreground ones), so goAsync can cover a full hop
+ *    including the 30 second registration timeout. Uncertain: Samsung could change this
+ *    limit, and the hop engine also keeps running if we let go early. If hops from the
+ *    widget turn out to be cut short on the phone, move them into a short foreground
+ *    service shared with the tile.
+ *
+ * The widget redraws itself on every hop state change (from any source, including the
+ * main screen and the tile), when Shizuku starts or stops, on the refresh button, and
+ * every 30 minutes. It does not watch the network in the background, so a change made
+ * by the phone on its own shows up on the next redraw.
+ */
+class HopWidget : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val app = context.applicationContext
+        install(app)
+        val pending = goAsync()
+        whenShizukuSettled {
+            render(app)
+            pending.finish()
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        when (intent.action) {
+            ACTION_HOP -> hop(app)
+            ACTION_REFRESH -> {
+                install(app)
+                val pending = goAsync()
+                whenShizukuSettled {
+                    render(app)
+                    pending.finish()
+                }
+            }
+            else -> super.onReceive(context, intent)
+        }
+    }
+
+    private fun hop(app: Context) {
+        install(app)
+        // Double taps: the engine ignores requests while a hop runs, but checking here
+        // too avoids redrawing "Starting hop" over the running hop.
+        if (HopEngine.isRunning) {
+            Log.i(TAG, "Widget tap ignored: a hop is already running")
+            return
+        }
+        render(app, starting = true)
+
+        val pending = goAsync()
+        val main = Handler(Looper.getMainLooper())
+        val finished = AtomicBoolean(false)
+        lateinit var listener: HopEngine.Listener
+        val finish = Runnable {
+            if (finished.compareAndSet(false, true)) {
+                HopEngine.removeListener(listener)
+                main.removeCallbacksAndMessages(TOKEN)
+                pending.finish()
+            }
+        }
+        listener = HopEngine.Listener { state -> if (state is HopState.Done) finish.run() }
+        main.postAtTime(finish, TOKEN, android.os.SystemClock.uptimeMillis() + ASYNC_LIMIT_MS)
+
+        whenShizukuSettled {
+            HopEngine.addListener(listener)
+            if (!HopEngine.hopNext(app)) {
+                // Another hop started between the check above and now.
+                finish.run()
+                render(app)
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "SwOpWidget"
+        const val ACTION_HOP = "uk.daviduk.swop.widget.action.HOP"
+        const val ACTION_REFRESH = "uk.daviduk.swop.widget.action.REFRESH"
+
+        /** How long to wait for Shizuku's binder in a freshly started process. */
+        private const val BINDER_WAIT_MS = 3_000L
+
+        /** Safely under the 60 second AOSP background broadcast limit. */
+        private const val ASYNC_LIMIT_MS = 50_000L
+
+        private const val PREFS = "swop_widget"
+        private const val KEY_LAST_MESSAGE = "last_message"
+        private const val KEY_LAST_SUCCESS = "last_success"
+        private const val KEY_LAST_TIME = "last_time"
+
+        private val TOKEN = Any()
+        private val installed = AtomicBoolean(false)
+
+        /**
+         * Registers process wide listeners so the widget follows hops started anywhere
+         * in the app. Safe to call many times. Called from the Application and from
+         * every widget broadcast.
+         */
+        fun install(context: Context) {
+            if (!installed.compareAndSet(false, true)) return
+            val app = context.applicationContext
+            HopEngine.addListener { state ->
+                if (state is HopState.Done) saveLast(app, state.result)
+                if (hasWidgets(app)) render(app, state)
+            }
+            val redraw = { if (hasWidgets(app)) render(app) }
+            Shizuku.addBinderReceivedListener({ redraw() }, Handler(Looper.getMainLooper()))
+            Shizuku.addBinderDeadListener({ redraw() }, Handler(Looper.getMainLooper()))
+        }
+
+        /** Redraws every SwOp widget. Cheap when there are none. */
+        fun updateAll(context: Context) {
+            val app = context.applicationContext
+            if (hasWidgets(app)) render(app)
+        }
+
+        private fun hasWidgets(app: Context): Boolean =
+            AppWidgetManager.getInstance(app).getAppWidgetIds(ComponentName(app, HopWidget::class.java)).isNotEmpty()
+
+        /** Runs [block] on the main thread once Shizuku's binder is here, or after [BINDER_WAIT_MS]. */
+        private fun whenShizukuSettled(block: () -> Unit) {
+            val main = Handler(Looper.getMainLooper())
+            val alive = try {
+                Shizuku.pingBinder()
+            } catch (e: Throwable) {
+                false
+            }
+            if (alive) {
+                main.post(block)
+                return
+            }
+            val done = AtomicBoolean(false)
+            lateinit var listener: Shizuku.OnBinderReceivedListener
+            val once = {
+                if (done.compareAndSet(false, true)) {
+                    Shizuku.removeBinderReceivedListener(listener)
+                    block()
+                }
+            }
+            listener = Shizuku.OnBinderReceivedListener { main.post(once) }
+            Shizuku.addBinderReceivedListenerSticky(listener, main)
+            main.postDelayed(once, BINDER_WAIT_MS)
+        }
+
+        private fun saveLast(app: Context, result: HopResult) {
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_LAST_MESSAGE, result.message)
+                .putBoolean(KEY_LAST_SUCCESS, result.success)
+                .putLong(KEY_LAST_TIME, result.startedAtMillis)
+                .apply()
+        }
+
+        private fun render(app: Context, state: HopState = HopEngine.state, starting: Boolean = false) {
+            val views = try {
+                build(app, state, starting)
+            } catch (e: Throwable) {
+                // Never let a drawing problem crash the receiver; log it for the maintainer.
+                Log.e(TAG, "Widget render failed", e)
+                return
+            }
+            val manager = AppWidgetManager.getInstance(app)
+            manager.updateAppWidget(ComponentName(app, HopWidget::class.java), views)
+        }
+
+        private fun build(app: Context, state: HopState, starting: Boolean): RemoteViews {
+            val views = RemoteViews(app.packageName, R.layout.widget_hop)
+            val shizuku = ShizukuState.current()
+            val hasPhone = Sims.hasPermission(app)
+            val status = if (hasPhone) NetworkStatus.current(app) else null
+            val running = state is HopState.Running && HopEngine.isRunning
+
+            views.setTextViewText(R.id.widgetSim, status?.simName?.ifEmpty { null } ?: app.getString(R.string.widget_sim_unknown))
+            views.setTextViewText(R.id.widgetNetwork, status?.label ?: app.getString(R.string.widget_no_network))
+            val level = status?.signalLevel ?: -1
+            views.setTextViewText(R.id.widgetSignal, if (level >= 0) app.getString(R.string.widget_signal, level) else "")
+
+            val hopIntent = broadcast(app, ACTION_HOP, 1)
+            val (hint, click) = when {
+                running -> app.getString(R.string.widget_hopping, (state as HopState.Running).target.name) to hopIntent
+                starting -> app.getString(R.string.widget_starting) to hopIntent
+                shizuku == ShizukuState.NOT_RUNNING || shizuku == ShizukuState.TOO_OLD ->
+                    app.getString(R.string.widget_shizuku_off) to activity(app, MobileNetworksActivity::class.java, 2)
+                shizuku == ShizukuState.NO_PERMISSION ->
+                    app.getString(R.string.widget_shizuku_permission) to activity(app, MainActivity::class.java, 3)
+                !hasPhone -> app.getString(R.string.widget_phone_permission) to activity(app, MainActivity::class.java, 3)
+                status == null -> app.getString(R.string.widget_no_sim) to activity(app, MainActivity::class.java, 3)
+                else -> {
+                    val next = Operators.next(OperatorStore(app).load(), status.numeric)
+                    if (next != null) {
+                        app.getString(R.string.widget_tap_to_hop, next.name) to hopIntent
+                    } else {
+                        app.getString(R.string.widget_nothing_to_hop) to broadcast(app, ACTION_REFRESH, 4)
+                    }
+                }
+            }
+            views.setTextViewText(R.id.widgetHint, hint)
+            views.setViewVisibility(R.id.widgetProgress, if (running || starting) View.VISIBLE else View.GONE)
+            views.setOnClickPendingIntent(R.id.widgetRoot, click)
+            views.setOnClickPendingIntent(R.id.widgetRefresh, broadcast(app, ACTION_REFRESH, 4))
+
+            val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val message = prefs.getString(KEY_LAST_MESSAGE, null)
+            if (message != null) {
+                val time = DateFormat.getTimeFormat(app).format(Date(prefs.getLong(KEY_LAST_TIME, 0)))
+                views.setTextViewText(R.id.widgetLast, app.getString(R.string.widget_last, time, message))
+                views.setTextColor(
+                    R.id.widgetLast,
+                    app.getColor(if (prefs.getBoolean(KEY_LAST_SUCCESS, true)) R.color.widget_text_secondary else R.color.widget_error),
+                )
+                views.setViewVisibility(R.id.widgetLast, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widgetLast, View.GONE)
+            }
+            return views
+        }
+
+        private fun broadcast(app: Context, action: String, requestCode: Int): PendingIntent =
+            PendingIntent.getBroadcast(
+                app, requestCode,
+                Intent(app, HopWidget::class.java).setAction(action),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+
+        private fun activity(app: Context, cls: Class<*>, requestCode: Int): PendingIntent =
+            PendingIntent.getActivity(
+                app, requestCode,
+                Intent(app, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+    }
+}

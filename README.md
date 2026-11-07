@@ -1,5 +1,11 @@
 # SwOp
 
+[![Build debug APK](https://github.com/MCRDavid/SwOp/actions/workflows/build-debug.yml/badge.svg)](https://github.com/MCRDavid/SwOp/actions/workflows/build-debug.yml)
+[![GitHub release downloads](https://img.shields.io/github/downloads/MCRDavid/SwOp/total?label=GitHub%20downloads)](https://github.com/MCRDavid/SwOp/releases)
+[![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
+
+**Latest test build:** [swop-debug.apk](https://github.com/MCRDavid/SwOp/releases/download/latest-debug/swop-debug.apk) (debug build of `main`, for testing only).
+
 **Switch or Swap Operator.** A small open source Android app that moves a multi-network SIM to a different mobile network in one tap.
 
 > [!IMPORTANT]

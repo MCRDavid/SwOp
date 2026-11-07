@@ -1,0 +1,115 @@
+name: Release
+
+# Builds a signed release APK when a version tag such as v0.1.0 is pushed,
+# and attaches it to a GitHub Release. F-Droid builds from source itself;
+# this APK is for direct installs and, later, for F-Droid's reproducible
+# build check if we choose to ship our own signature there.
+#
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   RELEASE_KEYSTORE_BASE64   base64 of the release keystore file
+#   RELEASE_KEYSTORE_PASSWORD keystore password
+#   RELEASE_KEY_ALIAS         key alias inside the keystore
+#   RELEASE_KEY_PASSWORD      key password (often the same as the keystore password)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KS" ] || missing="$missing RELEASE_KEYSTORE_BASE64"
+          [ -n "$KS_PASS" ] || missing="$missing RELEASE_KEYSTORE_PASSWORD"
+          [ -n "$ALIAS" ] || missing="$missing RELEASE_KEY_ALIAS"
+          [ -n "$KEY_PASS" ] || missing="$missing RELEASE_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release signing secrets:$missing. See the comment at the top of release.yml."
+            exit 1
+          fi
+
+      - name: Check tag matches versionName
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's/.*versionName *= *"\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          echo "Tag: $tag, versionName: $version"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag v$tag does not match versionName $version in app/build.gradle.kts."
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Build release APK (unsigned)
+        timeout-minutes: 15
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all assembleRelease
+
+      - name: Align and sign
+        env:
+          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "Using build tools: $bt"
+          ks="$RUNNER_TEMP/release.keystore"
+          echo "$KS" | base64 -d > "$ks"
+          in=app/build/outputs/apk/release/app-release-unsigned.apk
+          out="swop-${GITHUB_REF_NAME}.apk"
+          "$bt/zipalign" -p -f 4 "$in" aligned.apk
+          "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --out "$out" aligned.apk
+          rm -f "$ks" aligned.apk
+          "$bt/apksigner" verify --verbose --print-certs "$out"
+          sha256sum "$out" > "$out.sha256"
+          echo "APK=$out" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
+              --title "SwOp $GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
+          {
+            echo "### Release $GITHUB_REF_NAME"
+            echo ""
+            echo "Attached \`$APK\`, SHA-256 \`$(cut -d' ' -f1 "$APK.sha256")\`."
+          } >> "$GITHUB_STEP_SUMMARY"

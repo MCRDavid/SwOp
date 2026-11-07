@@ -58,6 +58,29 @@
             android:exported="false"
             android:foregroundServiceType="shortService" />
 
+        <!-- Home screen widget. Exported so the launcher can bind it; hop and refresh taps
+             arrive as our own PendingIntents. -->
+        <receiver
+            android:name=".widget.HopWidget"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hop_info" />
+        </receiver>
+
+        <!-- Opens Mobile networks from the widget when Shizuku is not running. -->
+        <activity
+            android:name=".widget.MobileNetworksActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
