@@ -81,7 +81,7 @@ class LiveNetworkScan(
         val request = NetworkScanRequest(
             NetworkScanRequest.SCAN_TYPE_ONE_SHOT,
             variant.radios.map { RadioAccessSpecifier(it, null, null) }.toTypedArray(),
-            NetworkScanRequest.MIN_SEARCH_PERIODICITY_SEC, // unused for a one shot scan, but validated
+            5, // search periodicity: unused for a one shot scan, but must be 5 to 300
             variant.maxSearchSeconds,
             true, // incremental results
             3, // send results every 3 seconds
