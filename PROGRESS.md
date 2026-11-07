@@ -7,6 +7,7 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Done
 
 - Repo created with GPL-3.0 LICENSE, README, .gitignore and this log.
+- CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug`) and uploads it as the artifact `swop-debug-<commit>` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
 
 ## In progress
 
@@ -22,5 +23,7 @@ This file is the hand-over note between sessions. Update it after every working 
 - (nothing yet)
 
 ## Notes and decisions
+
+- CI debug signing key is kept in the Actions cache so new builds install over old ones. GitHub drops caches unused for 7 days and caches are per branch until one exists on the default branch, so occasionally a build may need the old app uninstalled first.
 
 - Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)` and `setNetworkSelectionModeAutomatic(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until David reports back.
