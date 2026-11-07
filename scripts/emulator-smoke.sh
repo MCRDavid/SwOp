@@ -52,6 +52,25 @@ check_crashes() {
 log "Device: API $(adb shell getprop ro.build.version.sdk | tr -d '\r'), $(adb shell getprop ro.product.model | tr -d '\r'), ABI $(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
 log "Simulated SIM operator: $(adb shell getprop gsm.operator.numeric | tr -d '\r') $(adb shell getprop gsm.operator.alpha | tr -d '\r')"
 
+# The runner says "booted" once sys.boot_completed is set, but on newer images the
+# user can still be unlocking and System UI still starting (seen on API 35). Wait,
+# up to 180 seconds, until user 0 is unlocked and the package manager answers.
+log "Waiting for the user to be unlocked"
+for i in $(seq 1 90); do
+  if adb shell dumpsys user 2>/dev/null | grep -q "RUNNING_UNLOCKED" \
+     && adb shell pm path android >/dev/null 2>&1; then
+    log "User unlocked after about $((i * 2)) seconds"
+    break
+  fi
+  if [ "$i" -eq 90 ]; then
+    fail "user 0 not unlocked after 180 seconds"
+    adb shell dumpsys user | head -20
+    exit 1
+  fi
+  sleep 2
+done
+sleep 5
+
 # Wake and unlock the screen, keep it on, and clear old logs.
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard >/dev/null 2>&1 || adb shell input keyevent 82
@@ -110,8 +129,19 @@ check_crashes rotate
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 log "Adding the Quick Settings tile"
-adb shell cmd statusbar add-tile "$TILE"
-sleep 2
+# Adding can be ignored while System UI is still settling, so check and retry.
+for i in 1 2 3 4 5; do
+  adb shell cmd statusbar add-tile "$TILE"
+  sleep 2
+  if adb shell settings get secure sysui_qs_tiles | grep -q "custom($PKG"; then
+    pass "tile added (attempt $i)"
+    break
+  fi
+  if [ "$i" -eq 5 ]; then
+    fail "tile not in sysui_qs_tiles after 5 attempts"
+  fi
+  sleep 3
+done
 adb shell cmd statusbar expand-settings
 sleep 3
 shot 04-quick-settings
