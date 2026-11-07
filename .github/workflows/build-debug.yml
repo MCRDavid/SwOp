@@ -18,7 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A clean debug build should take under 10 minutes; fail fast if it hangs.
+    timeout-minutes: 20
 
     steps:
       - name: Check out
@@ -56,11 +57,30 @@ jobs:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
+      # --console=plain prints one line per Gradle task as it runs, so progress
+      # shows live in the log. --stacktrace and --warning-mode all give enough
+      # detail to troubleshoot a failure without re-running.
       - name: Build debug APK
         if: steps.wrapper.outputs.present == 'true'
+        timeout-minutes: 15
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all assembleDebug
+
+      - name: Summarise build
+        if: steps.wrapper.outputs.present == 'true' && success()
+        run: |
+          {
+            echo "### Debug APK"
+            echo ""
+            echo "Download the artifact **swop-debug-apk** from this run."
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in app/build/outputs/apk/debug/*.apk; do
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload debug APK
         if: steps.wrapper.outputs.present == 'true'
@@ -70,3 +90,14 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # On failure, keep Gradle's lint and test reports for troubleshooting.
+      - name: Upload build reports
+        if: failure() && steps.wrapper.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            **/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
