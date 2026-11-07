@@ -94,6 +94,24 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all testDebugUnitTest assembleDebug
 
+      # Play Protect blocked every build that carried D8's stub copies of Android
+      # framework classes (see docs/PLAY_PROTECT.md). Fail if any android.* class
+      # is defined inside the APK again.
+      - name: Check for bundled Android framework classes
+        if: steps.wrapper.outputs.present == 'true'
+        run: |
+          dexdump=$(ls "$ANDROID_HOME"/build-tools/*/dexdump | sort -V | tail -1)
+          echo "Using $dexdump"
+          tmp=$(mktemp -d)
+          unzip -q -o app/build/outputs/apk/debug/*.apk 'classes*.dex' -d "$tmp"
+          found=$(for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep -c "'Landroid/" || true)
+          echo "Bundled android.* classes: $found"
+          if [ "$found" -ne 0 ]; then
+            for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep "'Landroid/" | head -20
+            echo "::error::The APK defines $found android.* classes. Play Protect blocks builds like this. Check android.enableApiModelingAndGlobalSynthetics in gradle.properties."
+            exit 1
+          fi
+
       - name: Summarise build
         if: steps.wrapper.outputs.present == 'true' && success()
         run: |

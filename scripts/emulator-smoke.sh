@@ -35,6 +35,17 @@ shot() {
 ui_dump() {
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   adb shell cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
+  # Emulator system apps sometimes show "<app> isn't responding" over everything
+  # (seen on API 35 with com.google.android.googlesdksetup). Tap "Wait" and dump
+  # again, up to 3 times.
+  for _ in 1 2 3; do
+    grep -q "isn't responding" "$OUT/$1.xml" 2>/dev/null || break
+    log "Dismissing a system \"isn't responding\" dialogue"
+    adb shell input keyevent KEYCODE_BACK
+    sleep 2
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null
+  done
 }
 
 # Fails the run if the crash log has anything from SwOp. Called after each step so

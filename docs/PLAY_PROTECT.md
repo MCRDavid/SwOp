@@ -1,7 +1,44 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: investigation notes, November 2026. Google does not publish how Play Protect
-decides, so everything below is a ranked list of likely causes, not a confirmed answer.
+Status: cause found by bisecting on the phone, November 2026. The fix still needs
+confirming with a fresh install (see "Result" below).
+
+## Most likely cause (bisected)
+
+The Android Gradle Plugin 9 upgrade (PR #13) turned on D8 "API modeling" stubs in
+debug builds. They add an extra `classes.dex` with about 460 empty, synthetic copies
+of Android framework classes (`android.adservices.*`, `android.telephony.*`,
+`android.app.admin.*` and more). Nothing in SwOp uses them. An app that defines its
+own `android.*` classes looks like it is shadowing the system, which is a likely
+reason for the "Harmful app" verdict.
+
+How we got there, all builds signed with the same fixed debug key and installed on
+the S23 Ultra:
+
+| Build | Play Protect |
+| --- | --- |
+| Milestone 1 code (3fbb5f6) | "App scan recommended", then "This app looks safe" |
+| After PR #12 (AGP 8.13) | Passed |
+| After PR #13 (AGP 9.5.1, Kotlin 2.4.21, compileSdk 37, hiddenapibypass 6.2) | Harmful app blocked |
+| main with hiddenapibypass back at 6.1 | Harmful app blocked |
+| main after removing the invisible activity (#29) and the logcat call (#28) | Harmful app blocked |
+
+Comparing the PR #12 and PR #13 APKs, the only meaningful difference is the stub
+dex (plus the expected Kotlin standard library changes). The stubs come from AGP's
+`generateDebugGlobalSynthetics` task.
+
+Fix: `android.enableApiModelingAndGlobalSynthetics=false` in `gradle.properties`.
+A local build with it has no `android.*` classes. CI now fails if any `android.*`
+class is defined in the APK again. Cost: possibly slower class verification on old
+Android versions, with no change in behaviour.
+
+The signing key is not the cause: the old code with today's key passed.
+
+## Result
+
+Pending: install the first build with the fix and record the verdict here.
+
+## Earlier notes
 
 ## What we know
 
