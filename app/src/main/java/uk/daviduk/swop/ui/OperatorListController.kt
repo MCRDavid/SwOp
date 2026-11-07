@@ -159,6 +159,7 @@ class OperatorListController(
 
         if (op.builtIn) {
             remove.visibility = View.INVISIBLE
+            remove.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         } else {
             remove.contentDescription = context.getString(R.string.operator_remove, op.name)
             remove.setOnClickListener { confirmRemove(op) }
@@ -248,9 +249,7 @@ class OperatorListController(
         val updated = Operators.move(operators, from, from + by)
         if (updated === operators) return
         commit(updated)
-        // Keep accessibility focus on the moved operator's handle.
-        container.getChildAt(from + by)?.findViewById<View>(R.id.dragHandle)
-            ?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        container.announceForAccessibility(updated[from + by].name)
     }
 
     /** "Move up" and "Move down" for TalkBack and switch access users. */
