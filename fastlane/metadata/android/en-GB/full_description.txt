@@ -1,0 +1,23 @@
+<p><b>SwOp</b> (Switch or Swap Operator) moves a multi-network SIM to a different mobile network in one tap.</p>
+
+<p>Some multi-network SIMs can roam on several networks but have no preferred network list, so the phone sticks to whatever network it registered on, even when the signal is weak or congested. Normally you fix this by turning off automatic network selection, waiting for a scan, picking a network and turning automatic back on. SwOp does it for you.</p>
+
+<p>SwOp selects the network directly by its code (MCC+MNC), so no scan is needed. It waits for the phone to register, then returns to automatic selection so the phone can still fall back if coverage drops.</p>
+
+<p><b>Requirements</b></p>
+<ul>
+<li>Android 11 or later.</li>
+<li><a href="https://shizuku.rikka.app/">Shizuku</a>, started through wireless debugging. No root is needed.</li>
+<li>A SIM that can register on more than one network.</li>
+</ul>
+
+<p><b>Why Shizuku?</b> Changing network selection needs a system permission that normal apps cannot hold. The ADB shell user has it, and Shizuku lets SwOp make that one call as the shell user.</p>
+
+<p><b>Please note</b></p>
+<ul>
+<li>SwOp uses hidden Android APIs. They can change between Android versions and phone makers, so a system update may break it.</li>
+<li>SwOp has no internet access, no analytics, no ads and no tracking.</li>
+<li>SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.</li>
+</ul>
+
+<p>This is an early test version. More features, including a Quick Settings tile and an editable operator list, are planned.</p>

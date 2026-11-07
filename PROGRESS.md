@@ -7,6 +7,7 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Done
 
 - Repo created with GPL-3.0 LICENSE, README, .gitignore and this log.
+- README expanded (planned features, starting Shizuku, privacy) and fastlane en-GB metadata added (title, short and full description, changelog for versionCode 1). The changelog file name must match the real versionCode in the app build.
 
 ## In progress
 

@@ -1,6 +1,6 @@
 # SwOp
 
-**Switch or Swap Operator.** A small open source Android app for multi-network SIMs.
+**Switch or Swap Operator.** A small open source Android app that moves a multi-network SIM to a different mobile network in one tap.
 
 SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.
 
@@ -8,7 +8,15 @@ SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM
 
 Some multi-network SIMs (for example Flexifone in the UK) can roam on several networks but have no preferred network list. The phone sticks to whatever network it registered on first, even when the signal is weak or congested. The usual fix is a slow trip through Settings: turn off "Select automatically", wait for a network scan, pick a network, then turn automatic back on.
 
-SwOp aims to make that one tap. It selects a network directly by its code (MCC+MNC, for example `23410` for O2 UK), waits for the phone to register, then hands control back to automatic selection so the phone can still fall back if coverage drops.
+SwOp aims to make that one tap. It selects a network directly by its code (MCC+MNC, for example `23410` for O2 UK), so no network scan is needed. It waits for the phone to register, then hands control back to automatic selection so the phone can still fall back if coverage drops.
+
+### Planned features
+
+- Pick which SIM to control on a dual SIM phone. SwOp suggests a SIM whose name contains "Flexi", and you can override it.
+- An operator list with tick boxes and drag to reorder. UK defaults: EE (`23430`), O2 (`23410`) and Three (`23420`) ticked, Vodafone (`23415`) listed but unticked. You can add your own codes with a name, which is useful abroad.
+- A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped. Long press opens the system network picker.
+- Safety checks: no hop while a call is active on either SIM, a configurable registration timeout (30 seconds by default), and a return to automatic selection if registration fails.
+- Later: launcher shortcuts such as "Hop to O2", a widget and a hop log.
 
 ## Status
 
@@ -22,10 +30,24 @@ SwOp uses Shizuku only to call the phone service's network selection methods. It
 
 Note: these are hidden Android APIs. They can change between Android versions and phone makers, so SwOp may stop working after a system update.
 
+### Starting Shizuku
+
+1. Install Shizuku from F-Droid, GitHub or Google Play.
+2. Turn on Developer options on your phone, then Wireless debugging.
+3. Open Shizuku and follow its "Start via Wireless debugging" steps to pair it.
+4. Open SwOp and grant it Shizuku permission when asked.
+
+Shizuku stops when the phone restarts, so you need to start it again after each reboot. Shizuku's own guide has the most up to date steps.
+
 ## Requirements
 
 - Android 11 or later (wireless debugging arrived in Android 11).
 - Shizuku installed and running.
+- A SIM that can register on more than one network. On a normal single network SIM, manual selection of another network will usually just fail and SwOp will return to automatic.
+
+## Privacy
+
+SwOp has no internet permission, no analytics, no ads and no tracking. Settings stay on your phone.
 
 ## Building
 
@@ -34,6 +56,12 @@ Note: these are hidden Android APIs. They can change between Android versions an
 ```
 
 Every push to GitHub builds a debug APK in GitHub Actions. Open the workflow run and download the `swop-debug-apk` artifact.
+
+SwOp uses only Kotlin, AndroidX and the Shizuku API from Maven Central or Google's Maven, with no proprietary libraries, so it can be published on F-Droid. Store listing text lives in [`fastlane/metadata/android/en-GB`](fastlane/metadata/android/en-GB).
+
+## Contributing
+
+Bug reports are welcome, especially from phones other than Samsung. Please include your phone model, Android and One UI (or other skin) version, and what happened.
 
 ## Licence
 

@@ -1,0 +1,1 @@
+First test build. One screen to check that switching network through Shizuku works: Shizuku permission, SIM picker, "Hop to O2" and "Back to automatic".
