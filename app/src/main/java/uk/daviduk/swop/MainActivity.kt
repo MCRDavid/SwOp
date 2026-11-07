@@ -88,6 +88,7 @@ class MainActivity : Activity() {
         } + findViewById<Button>(R.id.hopNext).apply { setOnClickListener { hop(null) } }
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
+        findViewById<Button>(R.id.reportProblem).setOnClickListener { ReportProblem.show(this) }
 
         simPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {

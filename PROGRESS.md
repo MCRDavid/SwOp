@@ -22,6 +22,11 @@ This file is the hand-over note between sessions. Update it after every working 
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
 - `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
 
+- "Report a problem" (button under "Copy log", `ReportProblem.show(activity)` from any screen): builds a plain text diagnostics report (`core/Diagnostics.kt`), shows it in full, then copies it or opens `github.com/MCRDavid/SwOp/issues/new?template=bug_report.yml` with the report in the `diagnostics` field. Contents: app version and build type, installer package, model, Android, build, fingerprint, One UI (from `ro.build.version.oneui`, Samsung only, format assumed to be 80000 for 8.0, unverified), Shizuku state and version, each SIM's slot, subId, names, home and registered network codes, signal and selection mode, settings, last 20 hops (`core/HopLog.kt`, recorded by HopEngine), last crash (`core/CrashLog.kt`, installed in SwOpApp) and SwOp's own logcat lines for this run. `core/Redact.kt` strips any number with 9 or more digits (phone numbers, IMEI, IMSI, ICCID) and emails; unit tested in `RedactTest`. Dates in the report must use ISO `T` form, or date plus hour reads as 10 digits.
+- GitHub issue form `.github/ISSUE_TEMPLATE/bug_report.yml` (field id `diagnostics` must match `ReportProblem`) and `config.yml` linking private security reports.
+- CI now runs `testDebugUnitTest` before `assembleDebug`.
+- Unverified: the prefilled issue link only works once the repo is public (private repos give 404 to others). URL length is capped at 7000 characters as a cautious guess; longer reports are copied and the user pastes them. Own-process logcat without READ_LOGS is expected to work on Android 11 to 17 but not yet checked on the phone.
+
 ## In progress
 
 - Milestone 1 is confirmed on the target phone (test 2 below).

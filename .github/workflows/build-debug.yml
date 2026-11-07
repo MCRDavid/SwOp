@@ -87,7 +87,7 @@ jobs:
         timeout-minutes: 15
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all assembleDebug
+          ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all testDebugUnitTest assembleDebug
 
       - name: Summarise build
         if: steps.wrapper.outputs.present == 'true' && success()
