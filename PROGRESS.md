@@ -14,7 +14,7 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Next
 
-- Milestone 1 on-device test by David (see "Test plan" below once written).
+- Milestone 1 on-device test by the maintainer (see "Test plan" below once written).
 - Milestone 2 only after Milestone 1 is confirmed working on One UI.
 
 ## Learned from testing on the phone
@@ -23,4 +23,4 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Notes and decisions
 
-- Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)` and `setNetworkSelectionModeAutomatic(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until David reports back.
+- Hidden API signatures checked against AOSP `ITelephony.aidl` on android11, 12, 13, 14 release branches and `main` (November 2026). `setNetworkSelectionModeManual(int subId, in OperatorInfo, boolean persistSelection)` and `setNetworkSelectionModeAutomatic(int subId)` are unchanged across all of them. Samsung could still change these in One UI; untested until tested on a real device.
