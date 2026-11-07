@@ -27,7 +27,19 @@ import android.telephony.RadioAccessSpecifier
  * Callbacks run on the main thread. [start] and [stop] make binder calls, so call
  * them off the main thread.
  */
-class LiveNetworkScan(private val subId: Int, private val listener: Listener) {
+class LiveNetworkScan(
+    private val subId: Int,
+    private val variant: Variant,
+    private val listener: Listener,
+) {
+
+    /**
+     * One set of scan settings. The test phone (One UI, Android 17) rejected the first
+     * set, which matches AOSP Settings, as invalid (error 2) within 64 ms, so SwOp tries
+     * a few others before falling back to the one step scan. Which one works, if any,
+     * is not yet known.
+     */
+    data class Variant(val label: String, val radios: List<Int>, val maxSearchSeconds: Int)
 
     interface Listener {
         fun onUpdate(networks: List<FoundNetwork>)
@@ -68,13 +80,9 @@ class LiveNetworkScan(private val subId: Int, private val listener: Listener) {
     fun start(): Boolean {
         val request = NetworkScanRequest(
             NetworkScanRequest.SCAN_TYPE_ONE_SHOT,
-            arrayOf(
-                RadioAccessSpecifier(AccessNetworkType.GERAN, null, null),
-                RadioAccessSpecifier(AccessNetworkType.UTRAN, null, null),
-                RadioAccessSpecifier(AccessNetworkType.EUTRAN, null, null),
-            ),
-            5, // search periodicity, seconds (unused for a one shot scan, but validated)
-            MAX_SEARCH_SECONDS,
+            variant.radios.map { RadioAccessSpecifier(it, null, null) }.toTypedArray(),
+            NetworkScanRequest.MIN_SEARCH_PERIODICITY_SEC, // unused for a one shot scan, but validated
+            variant.maxSearchSeconds,
             true, // incremental results
             3, // send results every 3 seconds
             null,
@@ -118,9 +126,22 @@ class LiveNetworkScan(private val subId: Int, private val listener: Listener) {
     }
 
     companion object {
-        /** The modem's own limit. The screen also gives up after [GIVE_UP_SECONDS]. */
-        const val MAX_SEARCH_SECONDS = 300
+        /** The screen gives up and shows what it has after this long. */
         const val GIVE_UP_SECONDS = 180
+
+        /** Tried in order until one is accepted. */
+        val VARIANTS = listOf(
+            Variant("2G, 3G and 4G, 300 s", listOf(AccessNetworkType.GERAN, AccessNetworkType.UTRAN, AccessNetworkType.EUTRAN), 300),
+            Variant("4G and 5G, 300 s", listOf(AccessNetworkType.EUTRAN, AccessNetworkType.NGRAN), 300),
+            Variant("4G only, 300 s", listOf(AccessNetworkType.EUTRAN), 300),
+            Variant("4G only, 120 s", listOf(AccessNetworkType.EUTRAN), 120),
+        )
+
+        /** Modem errors that mean "try other settings" rather than "the scan broke". */
+        fun isSettingsError(error: Int): Boolean = error == ERROR_INVALID_SCAN || error == ERROR_UNSUPPORTED
+
+        private const val ERROR_INVALID_SCAN = 2
+        private const val ERROR_UNSUPPORTED = 4
 
         // TelephonyScanManager constants (public values, hidden names).
         private const val SCAN_RESULT_KEY = "scanResult"
