@@ -11,7 +11,7 @@
     <string name="discover_already_running">A search is already running.</string>
 
     <string name="discover_progress_title">Searching for networks</string>
-    <string name="discover_progress_message">Searching on %1$s. On the test phone it took about 90 seconds. Mobile data on this SIM may pause while the phone searches.</string>
+    <string name="discover_progress_message">Searching on %1$s. This can take up to a minute or two. Mobile data on this SIM may pause while the phone searches.</string>
     <string name="discover_hide">Hide</string>
     <string name="discover_stop">Stop and show</string>
     <string name="discover_status_none_yet">%1$d s. No networks found yet.</string>
