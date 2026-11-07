@@ -9,7 +9,7 @@ This page lists everything SwOp asks for and why. It is written from the app's `
 | Phone (`READ_PHONE_STATE`) | Android runtime permission | You tap "Allow SwOp to see your SIMs" | To list your active SIMs and check whether a call is in progress |
 | Shizuku | Permission inside the Shizuku app | You tap "Grant Shizuku permission" | To change network selection, which normal apps are not allowed to do |
 
-SwOp does **not** ask for internet access, location, contacts, SMS, storage, notifications or anything else. It cannot send any data off your phone.
+SwOp does **not** ask for internet access, location (see "Discover networks" below for how the network search relates to Location), contacts, SMS, storage, notifications or anything else. It cannot send any data off your phone.
 
 ## Phone (`READ_PHONE_STATE`)
 
@@ -26,15 +26,21 @@ The network name, signal strength and selection mode shown on screen come from s
 
 Changing which network a SIM uses needs `MODIFY_PHONE_STATE`, a system permission that ordinary apps can never be granted. The ADB shell user has it. [Shizuku](https://shizuku.rikka.app/) is a separate app that, once you start it with wireless debugging, lets apps you approve make calls as the shell user.
 
-When you grant SwOp access in Shizuku, SwOp uses it for only three calls to Android's phone service (`ITelephony`), all for the SIM you picked:
+When you grant SwOp access in Shizuku, SwOp uses it for only these calls to Android's phone service (`ITelephony`), all for the SIM you picked:
 
 | Call | What it does |
 | --- | --- |
 | `setNetworkSelectionModeManual` | Asks the SIM to register on a given network code, for example `23410` for O2. SwOp passes `persistSelection = false`, so the choice is not saved as a permanent setting. |
 | `setNetworkSelectionModeAutomatic` | Turns automatic network selection back on. |
 | `getNetworkSelectionMode` | Reads whether the SIM is in automatic or manual mode. |
+| `getCellNetworkScanResults` | Only when you tap "Discover networks": asks the modem to list the networks it can see (name, network code, and whether each is current, available or forbidden). SwOp passes `com.android.shell` as the calling package, because Android checks that the caller holds the location permission and the shell user does. Location must be switched on in Quick Settings for the search to work. SwOp itself still has no location permission and never reads your position. |
 
 Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls above, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
+
+## Discover networks and country presets
+
+- "Discover networks" uses the `getCellNetworkScanResults` call above. The results stay on the phone; only the networks you tick are saved to your list.
+- "Add networks by country" reads a list built into the app (`assets/country_networks.tsv`, from the Android Open Source Project under Apache 2.0, see [DATA_SOURCES.md](DATA_SOURCES.md)). It needs no permission. To suggest a country it reads the country of the network your chosen SIM is on (`TelephonyManager.getNetworkCountryIso`), which needs no extra permission either.
 
 ## Shizuku provider
 
