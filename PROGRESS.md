@@ -22,6 +22,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
 - `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
 
+- README: "Installing a test build" section covering Google Play Protect warnings (seen on the S23 Ultra when installing the debug APK; cause not confirmed).
+
 ## In progress
 
 - Milestone 1 is confirmed on the target phone (test 2 below).

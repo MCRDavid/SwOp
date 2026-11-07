@@ -61,6 +61,23 @@ Shizuku stops when the phone restarts, so you need to start it again after each 
 - Shizuku installed and running.
 - A SIM that can register on more than one network. On a normal single network SIM, manual selection of another network will usually just fail and SwOp will return to automatic.
 
+## Installing a test build
+
+Download the APK (see "Latest test build" above), open it on your phone and allow your browser or file manager to install apps when Android asks.
+
+### If Google Play Protect blocks it
+
+Play Protect may show a warning such as "Harmful app blocked" or "Unsafe app blocked" when you install SwOp. We do not know exactly why it flags SwOp. It may be because SwOp is a sideloaded debug build that is not on Google Play, uses Shizuku and calls hidden Android telephony APIs, and those things can look suspicious to automated checks.
+
+If you want to go ahead:
+
+1. On the warning, tap **More details** (or the small arrow) to see what Play Protect says.
+2. Tap **Install anyway**.
+
+Only do this if you trust the APK. It is built in public by GitHub Actions from the source code in this repository, which you can read before you install. If you would rather not trust a prebuilt APK, build it yourself (see below). See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for exactly what SwOp can do.
+
+Play Protect may also offer to send the app to Google for scanning. That is your choice and is not needed for SwOp to work.
+
 ## Privacy
 
 SwOp has no internet permission, no analytics, no ads and no tracking. Settings stay on your phone.
