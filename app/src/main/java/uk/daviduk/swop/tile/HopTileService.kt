@@ -41,6 +41,7 @@ class HopTileService : TileService() {
 
     private val main = Handler(Looper.getMainLooper())
     private var listening = false
+    private var waitingForBinder = false
 
     private val hopListener = HopEngine.Listener { state ->
         if (state is HopState.Done) {
@@ -73,7 +74,8 @@ class HopTileService : TileService() {
         HopEngine.removeListener(hopListener)
         Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeBinderDeadListener(binderDead)
-        main.removeCallbacksAndMessages(null)
+        // Keep a pending binder wait: the tap should still be acted on.
+        if (!waitingForBinder) main.removeCallbacksAndMessages(null)
         super.onStopListening()
     }
 
@@ -91,7 +93,31 @@ class HopTileService : TileService() {
             Log.i(TAG, "Tap ignored: a hop is already running")
             return
         }
-        when (ShizukuState.current()) {
+        if (ShizukuState.current() == ShizukuState.NOT_RUNNING && !waitingForBinder) {
+            // In a cold process Shizuku's binder arrives a moment after start, so
+            // pingBinder can be false at first. Wait up to BINDER_WAIT_MS before
+            // deciding Shizuku is really off.
+            waitingForBinder = true
+            var done = false
+            lateinit var listener: Shizuku.OnBinderReceivedListener
+            val decide = Runnable {
+                if (done) return@Runnable
+                done = true
+                Shizuku.removeBinderReceivedListener(listener)
+                waitingForBinder = false
+                act(ShizukuState.current())
+            }
+            listener = Shizuku.OnBinderReceivedListener { main.post(decide) }
+            Shizuku.addBinderReceivedListenerSticky(listener)
+            main.postDelayed(decide, BINDER_WAIT_MS)
+            return
+        }
+        if (waitingForBinder) return
+        act(ShizukuState.current())
+    }
+
+    private fun act(shizuku: ShizukuState) {
+        when (shizuku) {
             ShizukuState.READY -> {
                 HopService.hopNext(this)
                 render()
@@ -189,6 +215,7 @@ class HopTileService : TileService() {
     companion object {
         private const val TAG = "SwOpTile"
         private const val RESULT_SHOW_MS = 10_000L
+        private const val BINDER_WAIT_MS = 3_000L
 
         // Kept in the process so a reopened panel still shows the last result briefly.
         @Volatile private var lastResult: HopResult? = null
