@@ -21,7 +21,20 @@ public class OperatorInfo implements Parcelable {
         throw new RuntimeException("Stub!");
     }
 
+    public String getOperatorAlphaLong() {
+        throw new RuntimeException("Stub!");
+    }
+
+    public String getOperatorAlphaShort() {
+        throw new RuntimeException("Stub!");
+    }
+
+    /** Some modems add a radio suffix, for example "23410+" or "23410 5". */
     public String getOperatorNumeric() {
+        throw new RuntimeException("Stub!");
+    }
+
+    public State getState() {
         throw new RuntimeException("Stub!");
     }
 

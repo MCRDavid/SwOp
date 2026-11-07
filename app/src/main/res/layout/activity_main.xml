@@ -118,6 +118,24 @@
             android:layout_height="wrap_content"
             android:text="@string/operators_reset" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/discover_help" />
+
+        <Button
+            android:id="@+id/discoverNetworks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/discover_button" />
+
+        <Button
+            android:id="@+id/countryNetworks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/country_button" />
+
         <!-- Hop settings -->
 
         <TextView

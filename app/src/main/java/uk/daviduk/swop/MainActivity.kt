@@ -32,6 +32,7 @@ import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -61,6 +62,7 @@ class MainActivity : Activity() {
     private lateinit var returnAuto: Switch
     private lateinit var logView: TextView
     private lateinit var operatorList: OperatorListController
+    private lateinit var discover: DiscoverController
 
     private var sims: List<SubscriptionInfo> = emptyList()
     private var busy = false
@@ -112,6 +114,15 @@ class MainActivity : Activity() {
             onTest = { hop(it) },
             onLog = { log(it) },
         )
+
+        discover = DiscoverController(
+            activity = this,
+            selectedSim = { selectedSim() },
+            onAdded = { operatorList.reload() },
+            onLog = { log(it) },
+        )
+        findViewById<Button>(R.id.discoverNetworks).setOnClickListener { discover.startScan() }
+        findViewById<Button>(R.id.countryNetworks).setOnClickListener { discover.showCountries() }
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
         grantPhone.setOnClickListener {
@@ -170,6 +181,7 @@ class MainActivity : Activity() {
         Shizuku.removeRequestPermissionResultListener(permissionResult)
         HopEngine.removeListener(hopListener)
         io.shutdown()
+        discover.shutdown()
         super.onDestroy()
     }
 
