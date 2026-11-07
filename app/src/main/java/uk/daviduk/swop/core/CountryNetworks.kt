@@ -22,15 +22,29 @@ object CountryNetworks {
     @Volatile
     private var cache: List<Country>? = null
 
+    @Volatile
+    private var names: Map<String, String>? = null
+
+    /**
+     * A name for [numeric] from the built-in data, UK codes included (for example
+     * 23431 gives "EE"), or SwOp's own name for the four UK networks.
+     */
+    fun nameFor(context: Context, numeric: String): String? {
+        Operators.DEFAULTS.firstOrNull { it.numeric == numeric }?.let { return it.name }
+        val map = names ?: parse(readAsset(context)).values.flatten().associate { it.numeric to it.name }.also { names = it }
+        return map[numeric]
+    }
+
+    private fun readAsset(context: Context): String = try {
+        context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    } catch (e: Exception) {
+        ""
+    }
+
     /** All countries, the UK first, then the rest by name. Reads the asset once. */
     fun all(context: Context): List<Country> {
         cache?.let { return it }
-        val text = try {
-            context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } catch (e: Exception) {
-            ""
-        }
-        val loaded = build(parse(text), ::displayName)
+        val loaded = build(parse(readAsset(context)), ::displayName)
         cache = loaded
         return loaded
     }

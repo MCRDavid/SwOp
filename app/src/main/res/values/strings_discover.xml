@@ -11,8 +11,15 @@
     <string name="discover_already_running">A search is already running.</string>
 
     <string name="discover_progress_title">Searching for networks</string>
-    <string name="discover_progress_message">Searching on %1$s. This usually takes 30 seconds to 2 minutes. Mobile data on this SIM may pause while the phone searches.</string>
+    <string name="discover_progress_message">Searching on %1$s. On the test phone it took about 90 seconds. Mobile data on this SIM may pause while the phone searches.</string>
     <string name="discover_hide">Hide</string>
+    <string name="discover_stop">Stop and show</string>
+    <string name="discover_status_none_yet">%1$d s. No networks found yet.</string>
+    <plurals name="discover_status_found">
+        <item quantity="one">%1$d s. Found %2$d so far: %3$s</item>
+        <item quantity="other">%1$d s. Found %2$d so far: %3$s</item>
+    </plurals>
+    <string name="discover_status_blocking">%1$d s. This phone lists networks only when the search finishes.</string>
 
     <string name="discover_results_title">Networks found</string>
     <string name="discover_results_intro">Found %1$d networks in %2$d seconds. Tick the ones to add to your list.</string>

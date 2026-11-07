@@ -71,4 +71,12 @@ class DiscoveryTest {
         assertEquals(Operators.DEFAULTS.map { it.numeric }, countries[0].networks.map { it.numeric })
         assertEquals(listOf("20801", "20820"), countries[1].networks.map { it.numeric })
     }
+
+    @Test
+    fun fillNamesOnlyReplacesCodeOnlyNames() {
+        val list = listOf(FoundNetwork("23431", "23431", "AVAILABLE"), FoundNetwork("23410", "FlexiFone (O2)"), FoundNetwork("99999", "99999"))
+        val out = Discovery.fillNames(list) { mapOf("23431" to "EE", "23410" to "O2")[it] }
+        assertEquals(listOf("EE", "FlexiFone (O2)", "99999"), out.map { it.name })
+        assertEquals("AVAILABLE", out[0].state)
+    }
 }

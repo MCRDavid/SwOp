@@ -60,6 +60,13 @@ object Discovery {
     }
 
     /**
+     * Gives a name to networks the modem reported without one (it then shows the code,
+     * for example "23431"), using [nameOf], such as the country data.
+     */
+    fun fillNames(list: List<FoundNetwork>, nameOf: (String) -> String?): List<FoundNetwork> =
+        list.map { n -> if (n.name == n.numeric) nameOf(n.numeric)?.let { n.copy(name = it) } ?: n else n }
+
+    /**
      * Adds the [picked] networks that are not already in [list] as ticked custom
      * operators, keeping the list order and adding new ones at the end.
      * Returns the new list and how many were added.

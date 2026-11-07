@@ -33,6 +33,24 @@ public interface ITelephony extends IInterface {
     CellNetworkScanResult getCellNetworkScanResults(int subId, String callingPackage,
             String callingFeatureId) throws RemoteException;
 
+    /**
+     * Starts an incremental network scan; results arrive on messenger as they come in.
+     * Android 13 (API 33) and later, checked on android13-release to android16-release
+     * and main (November 2026). Returns the scan id, or -1 when refused softly.
+     */
+    int requestNetworkScan(int subId, boolean renounceFineLocationAccess,
+            android.telephony.NetworkScanRequest request, android.os.Messenger messenger,
+            IBinder binder, String callingPackage, String callingFeatureId)
+            throws RemoteException;
+
+    /** Android 11 and 12 form of requestNetworkScan (no renounceFineLocationAccess). */
+    int requestNetworkScan(int subId, android.telephony.NetworkScanRequest request,
+            android.os.Messenger messenger, IBinder binder, String callingPackage,
+            String callingFeatureId) throws RemoteException;
+
+    /** Same signature on android11-release to main (November 2026). */
+    void stopNetworkScan(int subId, int scanId) throws RemoteException;
+
     abstract class Stub extends Binder implements ITelephony {
         public static ITelephony asInterface(IBinder obj) {
             throw new RuntimeException("Stub!");
