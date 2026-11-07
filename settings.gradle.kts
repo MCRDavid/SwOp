@@ -17,3 +17,6 @@ dependencyResolutionManagement {
 rootProject.name = "SwOp"
 include(":app")
 include(":hidden-api")
+
+// Raise vulnerable build tooling libraries to patched versions.
+apply(from = "gradle/security-floors.settings.gradle.kts")
