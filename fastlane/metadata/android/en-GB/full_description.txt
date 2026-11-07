@@ -19,7 +19,8 @@
 <li>No warranty and no support. Bug reports may not be read or acted on for a long time.</li>
 <li>SwOp uses hidden Android APIs. They can change between Android versions and phone makers, so a system update may break it.</li>
 <li>SwOp has no internet access, no analytics, no ads and no tracking.</li>
-<li>SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.</li>
+<li>SwOp is an independent project. It is not affiliated with, endorsed by or connected to any mobile network operator, mobile virtual network operator (MVNO) or SIM provider, including Flexifone, or to any phone maker. Network names are used only to identify networks.</li>
+<li>Only tested on one Samsung phone with a Flexifone SIM. Other multi-network SIMs and phones are untested.</li>
 </ul>
 
 <p>This is an early test version. More features, including a Quick Settings tile and an editable operator list, are planned.</p>
