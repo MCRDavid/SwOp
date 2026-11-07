@@ -1,5 +1,6 @@
 package uk.daviduk.swop.core
 
+import com.android.internal.telephony.CellNetworkScanResult
 import com.android.internal.telephony.ITelephony
 import com.android.internal.telephony.OperatorInfo
 import rikka.shizuku.ShizukuBinderWrapper
@@ -35,6 +36,20 @@ object PhoneService {
     fun selectAutomatic(subId: Int) {
         telephony().setNetworkSelectionModeAutomatic(subId)
     }
+
+    /**
+     * Asks the modem for every network it can see on [subId]. Blocks until the scan
+     * ends, which can take a minute or two. The phone process checks the location
+     * permission of the calling package, so pass the package that owns the Shizuku
+     * uid: "com.android.shell" holds ACCESS_FINE_LOCATION.
+     *
+     * Returns null when the phone refuses softly, which in AOSP means Location is
+     * switched off. Throws SecurityException on a hard refusal.
+     */
+    fun scanNetworks(subId: Int): CellNetworkScanResult? =
+        telephony().getCellNetworkScanResults(subId, SHELL_PACKAGE, null)
+
+    const val SHELL_PACKAGE = "com.android.shell"
 
     /** 0 unknown, 1 automatic, 2 manual (TelephonyManager.NETWORK_SELECTION_MODE_*). */
     fun selectionMode(subId: Int): Int = telephony().getNetworkSelectionMode(subId)
