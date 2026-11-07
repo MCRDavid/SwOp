@@ -21,11 +21,11 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## In progress
 
-- Waiting for the Milestone 1 on-device test (see test plan below).
+- Milestone 1 is confirmed on the target phone (test 2 below). Milestone 2 next.
 
 ## Next
 
-- Milestone 2 (operator list UI, Quick Settings tile) only after Milestone 1 is confirmed working on One UI.
+- Milestone 2: shared hop engine first (operator store, hop with call check, timeout and return to automatic), then the operator list UI and the Quick Settings tile, which can be built in parallel on top of it.
 - Later milestones (design only, see `docs/ROADMAP.md`): Milestone 4 UI polish and history, Milestone 5 low-data network comparison (signal, latency, throughput with a strict data budget), and a "Tested with" table for other multi-network SIMs. Decide views or Compose at the start of Milestone 2.
 
 ## Ideas for later milestones
@@ -46,7 +46,23 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## Learned from testing on the phone
 
-- (nothing yet)
+Test 1, 7 November 2026, Galaxy S23 Ultra (SM-S918B), Android 17 (SDK 37), build CP2A.260605.016.S918BXXUAGZIF, Shizuku running as shell:
+
+- Shizuku permission, SIM listing and both hidden API calls work with no exceptions, so HiddenApiBypass and the stub signatures are fine on this build.
+- SIMs: Voxi is slot 1, subId 6. Flexifone is slot 2, subId 10.
+- The SIM was already on O2, so test 1 did not prove a real network change (hence test 2).
+- `setNetworkSelectionModeAutomatic` returns in under 40 ms (it does not wait for the modem).
+- The hop log said "slot 1" while the SIM list said "slot 2": a display bug (0-based versus 1-based). The correct subId was always used. Fixed in test build 2.
+- Android 17 reports SDK 37, newer than our targetSdk 36. No problems seen.
+
+Test 2, 7 November 2026, same phone and build, test build 2 (EE and Three buttons):
+
+- Milestone 1 confirmed. Real switches worked on the Flexifone SIM (subId 10, slot 2): O2 to EE, EE to Three, Three to O2. Each was followed by "Back to automatic".
+- `setNetworkSelectionModeManual` blocks until the modem has registered: real switches took 3.1 to 4.8 s, and the network code had already changed when the call returned. A call to the network it is already on returns in about 1 s.
+- After "Back to automatic" the phone stayed on the network just chosen (it did not hop straight back), so hop then automatic gives the behaviour we want.
+- The carrier name follows the network, for example "FlexiFone (EE)", "FlexiFone (3)". The Voxi SIM carrier name showed as "vodafone UK Backup Calling" in this run.
+- "Back to automatic" on the Voxi SIM (subId 6) by mistake was harmless.
+- Not yet tested: a hop to a network with no coverage (failure path), and a hop during a call.
 
 ## Notes and decisions
 
