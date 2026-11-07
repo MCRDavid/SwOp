@@ -7,7 +7,7 @@ This file is the hand-over note between sessions. Update it after every working 
 ## Done
 
 - Repo created with GPL-3.0 LICENSE, README, .gitignore and this log.
-- CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug`) and uploads it as the artifact `swop-debug-<commit>` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
+- CI: `.github/workflows/build-debug.yml` builds a debug APK on every push and pull request (JDK 17, `./gradlew assembleDebug`) and uploads it as the artifact `swop-debug-apk` (kept 30 days). It skips cleanly until the Gradle wrapper exists. It expects the APK under `app/build/outputs/apk/debug/`.
 
 ## In progress
 
