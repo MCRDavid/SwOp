@@ -4,6 +4,19 @@
     <!-- Needed to list active SIMs and check for calls in progress. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
+    <!-- Keeps the app alive for the few seconds a hop takes (HopService). The
+         shortService type needs no extra permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- Package visibility (Android 11+) so the tile can check which network settings
+         screen exists before opening it. -->
+    <queries>
+        <package android:name="com.samsung.android.app.telephonyui" />
+        <intent>
+            <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
+        </intent>
+    </queries>
+
     <application
         android:name=".SwOpApp"
         android:allowBackup="false"
@@ -26,6 +39,24 @@
         <receiver
             android:name=".core.HopReceiver"
             android:exported="false" />
+
+        <!-- Quick Settings tile: label shows the chosen SIM's network, tap hops. -->
+        <service
+            android:name=".tile.HopTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_hop"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Runs one hop as a short foreground service. Not exported. -->
+        <service
+            android:name=".service.HopService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
