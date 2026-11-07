@@ -9,7 +9,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
-import android.util.Log
+import uk.daviduk.swop.core.AppLog as Log
 import android.view.View
 import android.widget.RemoteViews
 import rikka.shizuku.Shizuku

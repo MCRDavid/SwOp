@@ -10,7 +10,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.util.Log
+import uk.daviduk.swop.core.AppLog as Log
 import android.widget.Toast
 import rikka.shizuku.Shizuku
 import uk.daviduk.swop.MainActivity

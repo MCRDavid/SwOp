@@ -8,7 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
+import uk.daviduk.swop.core.AppLog as Log
 import android.widget.Toast
 import uk.daviduk.swop.R
 
