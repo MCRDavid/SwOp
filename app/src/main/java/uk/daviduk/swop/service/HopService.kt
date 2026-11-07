@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.util.Log
+import uk.daviduk.swop.core.AppLog as Log
 import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopState

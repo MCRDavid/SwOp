@@ -70,7 +70,7 @@ The "Report a problem" button builds a plain text report on your phone: app and 
 "Report a problem" needs no extra permission. When you tap it, SwOp:
 
 - reads the same SIM and network details it already shows on screen, plus each SIM's selection mode through Shizuku (`getNetworkSelectionMode`, read only);
-- reads its own log lines with `logcat --pid`, which any app may do for its own process without a permission (other apps' logs are not visible to it);
+- includes SwOp's own recent log lines, which it keeps in memory while it runs (it does not run the `logcat` command or any other shell command);
 - reads the One UI version from the system property `ro.build.version.oneui` (Samsung only, read only);
 - includes the last 20 hops and the last crash, which it keeps in its own private storage for this purpose.
 

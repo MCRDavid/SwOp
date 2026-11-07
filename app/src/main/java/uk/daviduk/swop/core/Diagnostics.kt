@@ -2,14 +2,12 @@ package uk.daviduk.swop.core
 
 import android.content.Context
 import android.os.Build
-import android.os.Process
 import android.telephony.SubscriptionInfo
 import rikka.shizuku.Shizuku
 import uk.daviduk.swop.BuildConfig
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 /**
  * Builds a plain text report for a GitHub issue. Built only when the user asks, shown
@@ -18,18 +16,17 @@ import java.util.concurrent.TimeUnit
  * Included: app version and build type, install source, device model, Android and
  * One UI build, Shizuku state, each active SIM's slot, subId, display and carrier
  * names, network codes, signal and selection mode, SwOp settings, recent hops, the
- * last crash and SwOp's own recent log lines.
+ * last crash and SwOp's own recent log lines (from [AppLog], not the logcat command).
  *
  * Never included: phone numbers, IMEI, IMSI, ICCID, serial numbers or accounts. SwOp
  * does not read them, and [Redact] runs over the whole report as a second line of
  * defence in case one turns up in an exception message.
  *
- * Calls ITelephony through Shizuku and runs logcat, so call it off the main thread.
+ * Calls ITelephony through Shizuku, so call it off the main thread.
  */
 object Diagnostics {
 
     private const val LOG_LINES = 150
-    private const val LOG_LINES_READ = 3000
 
     fun build(context: Context): String {
         val app = context.applicationContext
@@ -114,7 +111,7 @@ object Diagnostics {
             line(crash.second.trimEnd())
         }
 
-        section("SwOp log (this run only, SwOp lines and warnings)")
+        section("SwOp log (since SwOp was last opened)")
         safely("Log") { line(ownLog().ifBlank { "Empty." }) }
 
         return Redact.text(out.toString())
@@ -163,18 +160,8 @@ object Diagnostics {
         null
     }
 
-    /**
-     * SwOp's own log lines from this process, trimmed by [LogFilter]. An app can read
-     * its own logs without any permission; other apps' logs are not visible to it.
-     */
-    private fun ownLog(): String {
-        val process = ProcessBuilder(
-            "logcat", "-d", "-v", "time", "-t", LOG_LINES_READ.toString(), "--pid=${Process.myPid()}",
-        ).redirectErrorStream(true).start()
-        val text = process.inputStream.bufferedReader().use { it.readText() }
-        process.waitFor(5, TimeUnit.SECONDS)
-        return LogFilter.filter(text.lines(), LOG_LINES).joinToString("\n").trimEnd()
-    }
+    /** SwOp's own log lines from this run, kept in memory by [AppLog]. No shell command is run. */
+    private fun ownLog(): String = AppLog.recent().takeLast(LOG_LINES).joinToString("\n")
 
     private fun time(millis: Long): String =
         SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK).format(Date(millis))
