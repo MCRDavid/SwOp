@@ -1,5 +1,6 @@
 package uk.daviduk.swop.tile
 
+import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
@@ -15,6 +16,7 @@ import rikka.shizuku.Shizuku
 import uk.daviduk.swop.MainActivity
 import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
+import uk.daviduk.swop.core.MobileNetworksActivity
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.NetworkStatus
@@ -123,8 +125,8 @@ class HopTileService : TileService() {
                 render()
             }
             ShizukuState.NOT_RUNNING -> {
-                Toast.makeText(this, R.string.tile_toast_shizuku_off, Toast.LENGTH_LONG).show()
-                collapseInto(SettingsLinks.mobileNetworks(this))
+                // The activity explains how to start Shizuku, then opens Mobile networks.
+                collapseInto(MobileNetworksActivity.intent(this))
             }
             ShizukuState.TOO_OLD, ShizukuState.NO_PERMISSION -> {
                 collapseInto(
@@ -139,7 +141,9 @@ class HopTileService : TileService() {
     private fun collapseInto(intent: android.content.Intent) {
         try {
             if (Build.VERSION.SDK_INT >= 34) {
-                startActivityAndCollapse(SettingsLinks.pendingActivity(this, intent))
+                startActivityAndCollapse(
+                    PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+                )
             } else {
                 @Suppress("DEPRECATION")
                 startActivityAndCollapse(intent)

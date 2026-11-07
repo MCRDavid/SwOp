@@ -20,12 +20,12 @@ This file is the hand-over note between sessions. Update it after every working 
 - README badges: CI status, GitHub release downloads (shields.io, counts release APK downloads only), licence. The CI and downloads badges only render once the repo is public. F-Droid has no official per-app download badge; add an F-Droid version badge once listed.
 - Dependabot: `.github/dependabot.yml` checks Gradle and GitHub Actions weekly, grouping minor and patch updates. It only runs once the file is on the default branch.
 - Stronger no affiliation notice (MNOs, MVNOs, Flexifone) and a tested on one device only notice in README and store text.
-- `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`.
-
+- `docs/PERMISSIONS.md` lists every permission and the exact Shizuku calls, linked from README and summarised in the store text. Update it whenever the manifest or Shizuku calls change. Merged manifest not yet checked with `aapt2 dump permissions`. Updated for Milestone 2 (FOREGROUND_SERVICE, package visibility, tile, widget, Report a problem).
 - "Report a problem" (button under "Copy log", `ReportProblem.show(activity)` from any screen): builds a plain text diagnostics report (`core/Diagnostics.kt`), shows it in full, then copies it or opens `github.com/MCRDavid/SwOp/issues/new?template=bug_report.yml` with the report in the `diagnostics` field. Contents: app version and build type, installer package, model, Android, build, fingerprint, One UI (from `ro.build.version.oneui`, Samsung only, format assumed to be 80000 for 8.0, unverified), Shizuku state and version, each SIM's slot, subId, names, home and registered network codes, signal and selection mode, settings, last 20 hops (`core/HopLog.kt`, recorded by HopEngine), last crash (`core/CrashLog.kt`, installed in SwOpApp) and SwOp's own logcat lines for this run. `core/Redact.kt` strips any number with 9 or more digits (phone numbers, IMEI, IMSI, ICCID) and emails; unit tested in `RedactTest`. Dates in the report must use ISO `T` form, or date plus hour reads as 10 digits.
 - GitHub issue form `.github/ISSUE_TEMPLATE/bug_report.yml` (field id `diagnostics` must match `ReportProblem`) and `config.yml` linking private security reports.
 - CI now runs `testDebugUnitTest` before `assembleDebug`.
 - Unverified: the prefilled issue link only works once the repo is public (private repos give 404 to others). URL length is capped at 7000 characters as a cautious guess; longer reports are copied and the user pastes them. Own-process logcat without READ_LOGS is expected to work on Android 11 to 17 but not yet checked on the phone.
+- README: "Installing a test build" section covering Google Play Protect warnings (seen on the S23 Ultra when installing the debug APK; cause not confirmed).
 
 ## In progress
 
@@ -53,7 +53,7 @@ This file is the hand-over note between sessions. Update it after every working 
 
 - `tile/HopTileService`: label is the chosen SIM's network (`NetworkStatus.current()`), subtitle shows "Tap to hop", "Hopping to O2", "Hopped" or "Hop failed" (result kept for 10 s), "Shizuku off", "Open SwOp" or "No SIM". Failures also show a toast with the engine's message.
 - Tap hops to the next ticked network through `service/HopService`. Taps while a hop runs are ignored. On a secure lock screen the tap asks for unlock first.
-- Shizuku not running: the tap opens Mobile networks (Samsung `NetSettingsActivity` if present and exported, else `ACTION_NETWORK_OPERATOR_SETTINGS` with the SIM's subId, else wireless settings) and a toast says to open SwOp to see how to start Shizuku. Shizuku running without permission: the tap opens SwOp.
+- Shizuku not running: the tap opens `core/MobileNetworksActivity` (shared with the widget), which shows a toast on how to start Shizuku and opens Mobile networks (Samsung `NetSettingsActivity` if present and exported, else `ACTION_NETWORK_OPERATOR_SETTINGS` with the SIM's subId, else wireless settings). Shizuku running without permission: the tap opens SwOp.
 - `service/HopService`: runs one hop as a foreground service (type `shortService` on Android 14+, plain before), with a low-importance "Changing network" notification, so the process stays alive until the SIM is back on automatic. The widget can use `HopService.hopNext(context)` and `hopTo(context, numeric)` too. If Android refuses to start it from the background, it falls back to `HopEngine` directly and logs "Foreground service refused".
 - Strings are in `res/values/strings_tile.xml`; manifest gained `FOREGROUND_SERVICE`, a `<queries>` block for the settings screens, and the two services.
 
@@ -124,9 +124,9 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 ## Home screen widget
 
 - `HopWidget` (AppWidgetProvider, 2 by 1, resizable): SIM name, network label, signal (0 to 4), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
-- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `MobileNetworksActivity`, an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
+- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `core/MobileNetworksActivity` (shared with the tile), an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
 - The widget redraws on every hop state change from anywhere in the app (listener installed in `SwOpApp`), when Shizuku's binder arrives or dies, on refresh and every 30 minutes. It does not watch the network in the background, so a change the phone makes on its own appears on the next redraw.
-- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder before hopping, and it holds `goAsync` for up to 50 s. Widget clicks are background broadcasts, and the AOSP limit for those is 60 s, so a full 30 s timeout fits. Unverified on Samsung. No foreground service yet.
+- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder, then hops through `HopService` (the tile's short foreground service). Android 12 and later allow a foreground service start from a widget tap; unverified on One UI. If refused, HopService hops in process, and `goAsync` (up to 50 s, under the 60 s AOSP limit for background broadcasts) keeps the process alive.
 
 Widget test plan (on the phone):
 

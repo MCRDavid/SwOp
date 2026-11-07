@@ -1,6 +1,6 @@
 # Permissions
 
-This page lists everything SwOp asks for and why. It is written from the app's `AndroidManifest.xml` and source code on `main` for version 0.1.0 (Milestone 1 test build). If a later version needs more, this page will be updated in the same change.
+This page lists everything SwOp asks for and why. It is written from the app's `AndroidManifest.xml` and source code on `main` as of Milestone 2 (test screen, Quick Settings tile and home screen widget). If a later version needs more, this page will be updated in the same change.
 
 ## Summary
 
@@ -8,6 +8,7 @@ This page lists everything SwOp asks for and why. It is written from the app's `
 | --- | --- | --- | --- |
 | Phone (`READ_PHONE_STATE`) | Android runtime permission | You tap "Allow SwOp to see your SIMs" | To list your active SIMs and check whether a call is in progress |
 | Shizuku | Permission inside the Shizuku app | You tap "Grant Shizuku permission" | To change network selection, which normal apps are not allowed to do |
+| Foreground service (`FOREGROUND_SERVICE`) | Granted automatically at install | Never asked | So a hop started from the tile or widget can finish (a few seconds) without Android stopping it |
 
 SwOp does **not** ask for internet access, location (see "Discover networks" below for how the network search relates to Location), contacts, SMS, storage, notifications or anything else. It cannot send any data off your phone.
 
@@ -42,13 +43,27 @@ Please be aware that Shizuku access is powerful. While it is granted, an app cou
 - "Discover networks" uses the `getCellNetworkScanResults` call above. The results stay on the phone; only the networks you tick are saved to your list.
 - "Add networks by country" reads a list built into the app (`assets/country_networks.tsv`, from the Android Open Source Project under Apache 2.0, see [DATA_SOURCES.md](DATA_SOURCES.md)). It needs no permission. To suggest a country it reads the country of the network your chosen SIM is on (`TelephonyManager.getNetworkCountryIso`), which needs no extra permission either.
 
+## Foreground service (`FOREGROUND_SERVICE`)
+
+When you hop from the Quick Settings tile or the widget, SwOp runs the hop in a short foreground service (`HopService`, type `shortService`) so Android does not stop it half way. Android may show a small notification while it runs. The `shortService` type needs no extra permission and Android limits it to a few minutes; a hop normally takes well under a minute.
+
 ## Shizuku provider
 
 The manifest also contains a `ShizukuProvider` component. This is part of the Shizuku library and is how Shizuku hands its connection to SwOp. It is protected by `INTERACT_ACROSS_USERS_FULL`, a system only permission, so other apps cannot use it. It is not a permission SwOp asks you for.
 
-## Other settings in the manifest
+## Other entries in the manifest
 
-- `allowBackup="false"`: SwOp's settings (currently only which SIM you picked) are not included in Android or Google backups.
+These are not permissions, but they are listed for completeness.
+
+- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the tile or widget. SwOp cannot see any other installed apps.
+- **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
+- **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
+- **`HopReceiver`, `HopService` and `MobileNetworksActivity`**: not exported, so other apps cannot start them.
+- **`allowBackup="false"`**: SwOp's settings and hop log are not included in Android or Google backups.
+
+## Report a problem
+
+The "Report a problem" button builds a plain text report on your phone: app and Android versions, Shizuku state, SIM slots and network codes, recent hops, the last crash and SwOp's own log lines. It uses no extra permission (an app can always read its own logs) and removes long numbers such as phone numbers, IMEI and ICCID. Nothing is sent automatically. You see the full report first, then choose to copy it or open a GitHub issue in your browser.
 
 ## Problem reports
 

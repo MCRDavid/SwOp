@@ -18,11 +18,13 @@ import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
+import uk.daviduk.swop.core.MobileNetworksActivity
 import uk.daviduk.swop.core.NetworkStatus
 import uk.daviduk.swop.core.OperatorStore
 import uk.daviduk.swop.core.Operators
 import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.service.HopService
 import java.util.Date
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -36,12 +38,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 1. A tap can start a cold process. Shizuku hands its binder to a new process a moment
  *    after it starts, so a hop started straight away could wrongly report that Shizuku
  *    is not running. We wait up to [BINDER_WAIT_MS] for the binder first.
- * 2. Widget clicks are delivered as background broadcasts. In AOSP the limit for those
- *    is 60 seconds (against 10 for foreground ones), so goAsync can cover a full hop
- *    including the 30 second registration timeout. Uncertain: Samsung could change this
- *    limit, and the hop engine also keeps running if we let go early. If hops from the
- *    widget turn out to be cut short on the phone, move them into a short foreground
- *    service shared with the tile.
+ * 2. The hop then runs in [HopService], a short foreground service. Android 12 and later
+ *    let an app start one when the user taps its widget; unverified on One UI. If the
+ *    start is refused, HopService hops in the process instead, and goAsync (up to
+ *    [ASYNC_LIMIT_MS], under the 60 second AOSP limit for background broadcasts such as
+ *    widget clicks) keeps the process alive for a normal hop.
  *
  * The widget redraws itself on every hop state change (from any source, including the
  * main screen and the tile), when Shizuku starts or stops, on the refresh button, and
@@ -102,7 +103,10 @@ class HopWidget : AppWidgetProvider() {
 
         whenShizukuSettled {
             HopEngine.addListener(listener)
-            if (!HopEngine.hopNext(app)) {
+            // Through the tile's short foreground service, so the process lives until the
+            // SIM is back on automatic. It falls back to an in-process hop if Android
+            // refuses the start.
+            if (!HopService.hopNext(app)) {
                 // Another hop started between the check above and now.
                 finish.run()
                 render(app)
@@ -217,7 +221,7 @@ class HopWidget : AppWidgetProvider() {
                 running -> app.getString(R.string.widget_hopping, (state as HopState.Running).target.name) to hopIntent
                 starting -> app.getString(R.string.widget_starting) to hopIntent
                 shizuku == ShizukuState.NOT_RUNNING || shizuku == ShizukuState.TOO_OLD ->
-                    app.getString(R.string.widget_shizuku_off) to activity(app, MobileNetworksActivity::class.java, 2)
+                    app.getString(R.string.widget_shizuku_off) to PendingIntent.getActivity(app, 2, MobileNetworksActivity.intent(app), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 shizuku == ShizukuState.NO_PERMISSION ->
                     app.getString(R.string.widget_shizuku_permission) to activity(app, MainActivity::class.java, 3)
                 !hasPhone -> app.getString(R.string.widget_phone_permission) to activity(app, MainActivity::class.java, 3)
