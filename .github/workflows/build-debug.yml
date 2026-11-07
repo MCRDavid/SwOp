@@ -1,0 +1,103 @@
+name: Build debug APK
+
+# Builds a debug APK on every push and pull request and uploads it as an
+# artifact, so it can be downloaded from the Actions tab and installed on a phone.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # A clean debug build should take under 10 minutes; fail fast if it hangs.
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check for Gradle wrapper
+        id: wrapper
+        run: |
+          if [ -f gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Gradle wrapper yet, so there is nothing to build. Skipping."
+          fi
+
+      - name: Set up JDK 17
+        if: steps.wrapper.outputs.present == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Also validates the wrapper jar checksum against official Gradle releases.
+      - name: Set up Gradle
+        if: steps.wrapper.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      # Keep the same debug signing key between runs, so a new build installs
+      # over the previous one without uninstalling first. The key is generated
+      # by the Android Gradle plugin on first use and never committed.
+      - name: Restore debug signing key
+        if: steps.wrapper.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      # --console=plain prints one line per Gradle task as it runs, so progress
+      # shows live in the log. --stacktrace and --warning-mode all give enough
+      # detail to troubleshoot a failure without re-running.
+      - name: Build debug APK
+        if: steps.wrapper.outputs.present == 'true'
+        timeout-minutes: 15
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all assembleDebug
+
+      - name: Summarise build
+        if: steps.wrapper.outputs.present == 'true' && success()
+        run: |
+          {
+            echo "### Debug APK"
+            echo ""
+            echo "Download the artifact **swop-debug-apk** from this run."
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in app/build/outputs/apk/debug/*.apk; do
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload debug APK
+        if: steps.wrapper.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: swop-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # On failure, keep Gradle's lint and test reports for troubleshooting.
+      - name: Upload build reports
+        if: failure() && steps.wrapper.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            **/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
