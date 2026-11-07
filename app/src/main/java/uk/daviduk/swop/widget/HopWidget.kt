@@ -18,7 +18,7 @@ import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
-import uk.daviduk.swop.core.MobileNetworksActivity
+import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.NetworkStatus
 import uk.daviduk.swop.core.OperatorStore
 import uk.daviduk.swop.core.Operators
@@ -229,7 +229,7 @@ class HopWidget : AppWidgetProvider() {
                 running -> app.getString(R.string.widget_hopping, (state as HopState.Running).target.name) to hopIntent
                 starting -> app.getString(R.string.widget_starting) to hopIntent
                 shizuku == ShizukuState.NOT_RUNNING || shizuku == ShizukuState.TOO_OLD ->
-                    app.getString(R.string.widget_shizuku_off) to PendingIntent.getActivity(app, 2, MobileNetworksActivity.intent(app), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    app.getString(R.string.widget_shizuku_off) to PendingIntent.getActivity(app, 2, MobileNetworks.intent(app), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 shizuku == ShizukuState.NO_PERMISSION ->
                     app.getString(R.string.widget_shizuku_permission) to activity(app, MainActivity::class.java, 3)
                 !hasPhone -> app.getString(R.string.widget_phone_permission) to activity(app, MainActivity::class.java, 3)

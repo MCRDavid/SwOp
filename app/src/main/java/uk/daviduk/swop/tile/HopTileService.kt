@@ -16,7 +16,7 @@ import rikka.shizuku.Shizuku
 import uk.daviduk.swop.MainActivity
 import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
-import uk.daviduk.swop.core.MobileNetworksActivity
+import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.NetworkStatus
@@ -125,8 +125,9 @@ class HopTileService : TileService() {
                 render()
             }
             ShizukuState.NOT_RUNNING -> {
-                // The activity explains how to start Shizuku, then opens Mobile networks.
-                collapseInto(MobileNetworksActivity.intent(this))
+                // Explain how to start Shizuku, then open Mobile networks.
+                Toast.makeText(this, R.string.shizuku_off_opening_settings, Toast.LENGTH_LONG).show()
+                collapseInto(MobileNetworks.intent(this))
             }
             ShizukuState.TOO_OLD, ShizukuState.NO_PERMISSION -> {
                 collapseInto(

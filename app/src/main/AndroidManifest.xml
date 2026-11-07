@@ -8,12 +8,15 @@
          shortService type needs no extra permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
-    <!-- Package visibility (Android 11+) so MobileNetworksActivity can check which
+    <!-- Package visibility (Android 11+) so core.MobileNetworks can check which
          network settings screen exists and is exported before opening it. -->
     <queries>
         <package android:name="com.samsung.android.app.telephonyui" />
         <intent>
             <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.WIRELESS_SETTINGS" />
         </intent>
     </queries>
 
@@ -76,14 +79,6 @@
                 android:resource="@xml/widget_hop_info" />
         </receiver>
 
-        <!-- Opens Mobile networks from the tile or widget when Shizuku is not running. -->
-        <activity
-            android:name=".core.MobileNetworksActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
