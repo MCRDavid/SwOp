@@ -139,7 +139,7 @@ adb shell input keyevent KEYCODE_HOME
 # --- Widget --------------------------------------------------------------------
 log "Checking the widget provider"
 adb shell dumpsys appwidget > "$OUT/appwidget.txt"
-if grep -q "$PKG/.widget.HopWidget" "$OUT/appwidget.txt"; then
+if grep -q "$PKG/$PKG.widget.HopWidget" "$OUT/appwidget.txt"; then
   pass "widget provider is registered"
 else
   fail "widget provider not found in dumpsys appwidget"
