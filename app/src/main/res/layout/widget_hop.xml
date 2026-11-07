@@ -44,14 +44,13 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/widgetSignal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_marginStart="8dp"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="12sp" />
+                android:src="@drawable/ic_widget_signal"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -74,7 +73,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textColor="@color/widget_accent"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -84,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="@color/widget_text_secondary"
             android:textSize="11sp"
             android:visibility="gone" />
