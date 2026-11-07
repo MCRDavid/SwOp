@@ -6,7 +6,9 @@
     <string name="tile_hopping">Hopping</string>
     <string name="tile_hopping_to">to %1$s</string>
     <string name="tile_tap_to_hop">Tap to hop</string>
-    <string name="tile_done">Hopped</string>
+    <string name="tile_next">Next: %1$s</string>
+    <string name="tile_toast_hopped_from">Now on %1$s (was %2$s)</string>
+    <string name="tile_toast_hopped">Now on %1$s</string>
     <string name="tile_failed">Hop failed</string>
     <string name="tile_shizuku_off">Shizuku off</string>
     <string name="tile_needs_permission">Open SwOp</string>
