@@ -29,11 +29,13 @@ class DiscoveryTest {
             ScanRow("bad", "x", "x", "available"),
         )
         val out = Discovery.cleanScan(rows)
-        assertEquals(listOf("23410", "23420", "23430", "23415"), out.map { it.numeric })
+        // Current first, then available by name ("23430" sorts before "3 UK"), then forbidden.
+        assertEquals(listOf("23410", "23430", "23420", "23415"), out.map { it.numeric })
         assertEquals("O2", out[0].name)
         assertEquals("CURRENT", out[0].state)
-        assertEquals("AVAILABLE", out[1].state)
-        assertEquals("23430", out[2].name) // no name reported, so the code is used
+        assertEquals("23430", out[1].name) // no name reported, so the code is used
+        assertEquals("3 UK", out[2].name)
+        assertEquals("AVAILABLE", out[2].state) // the UNKNOWN row for the same code does not win
         assertEquals("FORBIDDEN", out[3].state)
     }
 
