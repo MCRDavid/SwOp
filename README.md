@@ -2,7 +2,10 @@
 
 **Switch or Swap Operator.** A small open source Android app that moves a multi-network SIM to a different mobile network in one tap.
 
-SwOp is not affiliated with, endorsed by or connected to any mobile network, SIM provider or phone maker. Network names are used only to identify networks.
+> [!IMPORTANT]
+> **Not affiliated with any network.** SwOp is an independent project. It is not affiliated with, endorsed by, sponsored by or connected to any mobile network operator (MNO), mobile virtual network operator (MVNO) or SIM provider, including Flexifone, EE, O2, Three and Vodafone, or to any phone maker such as Samsung. Network and company names are used only to identify networks and are the property of their owners.
+>
+> **Tested on one phone only.** SwOp has only been tested on a single Samsung Galaxy S23 Ultra with a Flexifone SIM. It has not been tested with other multi-network SIMs, such as Honest Mobile's Smart SIM or Anywhere SIM, or on other phones. It may or may not work with them. Reports from other SIMs and phones are welcome.
 
 > [!WARNING]
 > **AI-generated code.** SwOp is largely written with AI coding tools ("vibe coded") and only lightly reviewed by a human. It may contain bugs, security problems or wrong assumptions about Android and phone maker behaviour. Read the code before you trust it, and use it at your own risk.
@@ -32,6 +35,8 @@ Early development. Milestone 1 is a single test screen used to confirm the appro
 Changing network selection needs the `MODIFY_PHONE_STATE` permission, which normal apps cannot hold. The ADB shell user does have it. [Shizuku](https://shizuku.rikka.app/) lets an app make system calls as the shell user, started over wireless debugging, with no root needed.
 
 SwOp uses Shizuku only to call the phone service's network selection methods. It does not need internet access and contains no analytics or tracking.
+
+See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for every permission SwOp asks for and why.
 
 Note: these are hidden Android APIs. They can change between Android versions and phone makers, so SwOp may stop working after a system update.
 
