@@ -15,6 +15,4 @@
     <string name="widget_shizuku_permission">Tap to open SwOp and allow Shizuku.</string>
     <string name="widget_phone_permission">Tap to open SwOp and allow access to your SIMs.</string>
     <string name="widget_no_sim">No active SIM. Tap to open SwOp.</string>
-    <string name="widget_start_shizuku">Shizuku is not running, so SwOp cannot hop. Start Shizuku with wireless debugging, then tap the widget again.</string>
-    <string name="widget_no_settings">Could not open Mobile networks on this phone.</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings shared by the tile and the widget. -->
+<resources>
+    <string name="shizuku_off_opening_settings">Shizuku is not running, so SwOp cannot hop. Opening Mobile networks. Start Shizuku with wireless debugging, then try again.</string>
+    <string name="mobile_networks_failed">Could not open Mobile networks on this phone.</string>
+</resources>

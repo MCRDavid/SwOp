@@ -51,7 +51,7 @@ This file is the hand-over note between sessions. Update it after every working 
 
 - `tile/HopTileService`: label is the chosen SIM's network (`NetworkStatus.current()`), subtitle shows "Tap to hop", "Hopping to O2", "Hopped" or "Hop failed" (result kept for 10 s), "Shizuku off", "Open SwOp" or "No SIM". Failures also show a toast with the engine's message.
 - Tap hops to the next ticked network through `service/HopService`. Taps while a hop runs are ignored. On a secure lock screen the tap asks for unlock first.
-- Shizuku not running: the tap opens Mobile networks (Samsung `NetSettingsActivity` if present and exported, else `ACTION_NETWORK_OPERATOR_SETTINGS` with the SIM's subId, else wireless settings) and a toast says to open SwOp to see how to start Shizuku. Shizuku running without permission: the tap opens SwOp.
+- Shizuku not running: the tap opens `core/MobileNetworksActivity` (shared with the widget), which shows a toast on how to start Shizuku and opens Mobile networks (Samsung `NetSettingsActivity` if present and exported, else `ACTION_NETWORK_OPERATOR_SETTINGS` with the SIM's subId, else wireless settings). Shizuku running without permission: the tap opens SwOp.
 - `service/HopService`: runs one hop as a foreground service (type `shortService` on Android 14+, plain before), with a low-importance "Changing network" notification, so the process stays alive until the SIM is back on automatic. The widget can use `HopService.hopNext(context)` and `hopTo(context, numeric)` too. If Android refuses to start it from the background, it falls back to `HopEngine` directly and logs "Foreground service refused".
 - Strings are in `res/values/strings_tile.xml`; manifest gained `FOREGROUND_SERVICE`, a `<queries>` block for the settings screens, and the two services.
 
@@ -95,9 +95,9 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 ## Home screen widget
 
 - `HopWidget` (AppWidgetProvider, 2 by 1, resizable): SIM name, network label, signal (0 to 4), a hint line ("Tap to hop to Three", "Hopping to O2" with a spinner) and the last hop result with its time (red text for a failure). A refresh button redraws it.
-- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `MobileNetworksActivity`, an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
+- Tap hops to the next ticked network through `HopEngine.hopNext`. Double taps are ignored while a hop runs. When Shizuku is not running the tap opens `core/MobileNetworksActivity` (shared with the tile), an invisible activity that explains how to start Shizuku and tries Samsung's Mobile networks, then network operator settings for the chosen SIM, then wireless settings. Missing Shizuku permission, phone permission or SIM opens SwOp instead.
 - The widget redraws on every hop state change from anywhere in the app (listener installed in `SwOpApp`), when Shizuku's binder arrives or dies, on refresh and every 30 minutes. It does not watch the network in the background, so a change the phone makes on its own appears on the next redraw.
-- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder before hopping, and it holds `goAsync` for up to 50 s. Widget clicks are background broadcasts, and the AOSP limit for those is 60 s, so a full 30 s timeout fits. Unverified on Samsung. No foreground service yet.
+- Taps come to `HopWidget` itself, not the shared `HopReceiver`: in a cold process it waits up to 3 s for Shizuku's binder, then hops through `HopService` (the tile's short foreground service). Android 12 and later allow a foreground service start from a widget tap; unverified on One UI. If refused, HopService hops in process, and `goAsync` (up to 50 s, under the 60 s AOSP limit for background broadcasts) keeps the process alive.
 
 Widget test plan (on the phone):
 
