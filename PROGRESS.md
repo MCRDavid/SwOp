@@ -32,6 +32,7 @@ This file is the hand-over note between sessions. Update it after every working 
 - Milestone 1 is confirmed on the target phone (test 2 below).
 - Milestone 2 step 1, shared core, is in review (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
 
+- Milestone 2, operator list screen (in review): the test hop buttons are replaced by the real main screen. Operator list with tick boxes, drag handle to reorder (plus "Move up" and "Move down" actions for TalkBack), a Test button per operator that hops straight to it through `HopEngine.hopTo`, add a custom network (name plus 5 or 6 digit code, validated by `Operators.add`, dialog stays open on an error), remove custom networks (built-in ones can only be unticked), and reset to defaults. The SIM's current network is marked in the list. Hop settings: wait for registration (5 to 120 seconds in 5 second steps, default 30) and return to automatic (default on). "Hop to next", "Back to automatic" and the copyable log stay. The SIM picker marks the Flexi suggestion and only saves a choice the user makes, so `Sims.chosen` keeps following the suggestion until then. The network line refreshes itself on service state and signal changes (a `PhoneStateListener` used only as a trigger, see notes). Code: `MainActivity`, `ui/OperatorListController`, layouts `activity_main`, `item_operator`, `dialog_add_operator`, and `strings_main.xml` (kept apart from `strings.xml` so the tile and widget threads do not clash).
 - Home screen widget (package `uk.daviduk.swop.widget`), in review. See "Home screen widget" below.
 
 ## Next
@@ -81,6 +82,15 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 
 - A hop from the widget runs in a broadcast receiver with `goAsync`, which covers about 9 seconds. A slow hop could outlive that. If the process is killed mid-hop, the phone could be left in manual mode. A short foreground service would fix it if testing shows a problem.
 - The tile is bound while the Quick Settings panel is open. The tile now hops through `HopService` (a short foreground service) to cover the panel closing mid-hop. Untested whether Android lets a tile tap start it (see "Quick Settings tile").
+
+## Operator list test plan (not yet tested on the phone)
+
+1. Drag EE below Three by its handle. Leave and reopen SwOp: the order must stick. "Hop to next" should follow the new order.
+2. Untick O2 and tap "Hop to next" a few times: O2 must be skipped.
+3. Tap Test on Three, then on EE. Each should switch and show a toast; the list marks the current network.
+4. Add a network with a bad code (for example 123): the dialog should stay open with an error. Add "Test" 23499 and remove it again with the cross.
+5. Set the wait to 10 seconds and switch "Return to automatic" off, hop, then check the selection mode says manual. Switch it back on.
+6. With TalkBack on (optional), check the drag handle offers "Move up" and "Move down".
 
 ## Home screen widget
 
@@ -134,5 +144,7 @@ Test 2, 7 November 2026, same phone and build, test build 2 (EE and Three button
 - Hidden API access uses `org.lsposed.hiddenapibypass` (Apache-2.0, Maven Central) so the framework classes can be reached on Android 11 and later.
 - The app passes the subscription ID from `SubscriptionManager`, never the slot index, to ITelephony. The log shows both so any One UI mismatch is visible.
 - No AndroidX: the screen uses plain framework views to keep dependencies minimal for F-Droid.
-- Plain UI strings are in code for now (test screen only); move to resources in Milestone 2.
+- Main screen strings are now in `res/values/strings_main.xml`. Log lines stay in code on purpose (English diagnostics for bug reports). `strings.xml` still holds the old test button strings (`milestone_note`, `hop_o2`, `hop_ee`, `hop_three`, `hop_next`), unused now; left alone to avoid clashing with the tile and widget threads, delete them in a later tidy-up.
+- Drag to reorder uses plain views: the dragged row follows the finger and neighbours are moved round it, never the dragged row itself, because removing a view mid touch cancels the gesture. No auto scroll while dragging, which is fine for a short list but may need adding if people keep many custom codes.
+- The main screen watches the chosen SIM with the deprecated `PhoneStateListener` (works on every version from minSdk 30). It only triggers a refresh and reads the network from `TelephonyManager`, because Android may blank the operator fields in `ServiceState` for apps without location permission (my understanding of AOSP, not checked on the phone).
 - CI debug builds are signed with one fixed debug key from the repository secret `DEBUG_KEYSTORE_BASE64` (base64 of a PKCS12 keystore, alias `androiddebugkey`, passwords `android`, the Android Gradle plugin defaults). It is never committed. Without the secret, CI falls back to a cached key per branch, which caused "App not installed" when updating between builds from different branches (found on the phone, 7 November 2026). Uninstall once after switching to the fixed key.

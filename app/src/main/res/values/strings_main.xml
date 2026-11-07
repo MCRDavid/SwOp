@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main screen strings. Kept apart from strings.xml so the tile and widget work can
+     add their own strings without clashing. -->
+<resources>
+    <string name="shizuku_not_running">Not running. Open the Shizuku app and start it with wireless debugging (Shizuku, Pairing, then Start), then come back here.</string>
+    <string name="shizuku_too_old">This Shizuku version is too old. Please update Shizuku.</string>
+    <string name="shizuku_no_permission">Running, but SwOp does not have permission yet.</string>
+    <string name="shizuku_ready">Running as %1$s, permission granted.</string>
+
+    <string name="sim_picker_description">SIM to hop</string>
+    <string name="sim_suggested">%1$s, suggested</string>
+    <string name="sim_none">No active SIM found.</string>
+    <string name="sim_needs_permission">Allow SwOp to see your SIMs first.</string>
+
+    <string name="network_line">Network: %1$s (%2$s)</string>
+    <string name="network_none">none</string>
+    <string name="network_no_code">no code</string>
+    <string name="signal_line">Signal: %1$s</string>
+    <string name="signal_level">%1$d of 4</string>
+    <string name="signal_unknown">unknown</string>
+    <string name="mode_line">Selection mode: %1$s</string>
+    <string name="mode_checking">checking</string>
+    <string name="mode_automatic">automatic</string>
+    <string name="mode_manual">manual</string>
+    <string name="mode_unknown">unknown</string>
+    <string name="mode_needs_shizuku">needs Shizuku</string>
+    <string name="mode_error">error, see log</string>
+
+    <string name="main_hop_next">Hop to next</string>
+
+    <string name="operators_heading">Networks to hop between</string>
+    <string name="operators_help">Ticked networks are used by Hop to next and the tile, in this order. Drag the handle to reorder. Test hops straight to one network.</string>
+    <string name="operator_code">%1$s</string>
+    <string name="operator_code_current">%1$s, current network</string>
+    <string name="operator_test">Test</string>
+    <string name="operator_testing">Hopping</string>
+    <string name="operator_drag">Drag to reorder %1$s</string>
+    <string name="operator_move_up">Move up</string>
+    <string name="operator_move_down">Move down</string>
+    <string name="operator_remove">Remove %1$s</string>
+    <string name="operator_remove_title">Remove %1$s?</string>
+    <string name="operator_remove_message">This removes the custom network %1$s (%2$s) from the list.</string>
+    <string name="operator_remove_confirm">Remove</string>
+    <string name="operator_add">Add a network</string>
+    <string name="operator_add_title">Add a network</string>
+    <string name="operator_add_name_hint">Name, for example Orange FR</string>
+    <string name="operator_add_code_hint">Network code (MCC and MNC), for example 20801</string>
+    <string name="operator_add_help">The network code is 5 or 6 digits: the 3 digit country code followed by the network code. Your SIM must be allowed to use the network.</string>
+    <string name="operator_add_confirm">Add</string>
+    <string name="operators_reset">Reset to defaults</string>
+    <string name="operators_reset_title">Reset the network list?</string>
+    <string name="operators_reset_message">This puts back EE, O2, Three and Vodafone in the default order and ticks, and removes any networks you added.</string>
+    <string name="operators_reset_confirm">Reset</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="settings_heading">Hop settings</string>
+    <string name="settings_timeout">Wait up to %1$d seconds for the new network</string>
+    <string name="settings_timeout_state">%1$d seconds</string>
+    <string name="settings_return_auto">Return to automatic after a hop</string>
+    <string name="settings_return_auto_help">Recommended. The phone stays on the network you hopped to, but can still move to another one if coverage drops. After a failed hop SwOp always returns to automatic.</string>
+</resources>
