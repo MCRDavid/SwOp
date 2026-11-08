@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SwOp" parent="android:Theme.DeviceDefault.DayNight" />
+    <!-- DeviceDefault keeps One UI dialogs and controls on Samsung. The colour roles
+         come from colors_main.xml (wallpaper colours on Android 12 and later). -->
+    <style name="Theme.SwOp" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorPrimary">@color/swop_primary</item>
+        <item name="android:colorAccent">@color/swop_primary</item>
+        <item name="android:colorControlActivated">@color/swop_primary</item>
+        <item name="android:windowBackground">@color/swop_surface</item>
+        <item name="android:colorBackground">@color/swop_surface</item>
+        <item name="android:statusBarColor">@color/swop_surface</item>
+        <item name="android:navigationBarColor">@color/swop_surface</item>
+        <item name="android:windowLightStatusBar">@bool/swop_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/swop_light_bars</item>
+    </style>
 </resources>

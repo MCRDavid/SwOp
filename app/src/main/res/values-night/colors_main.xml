@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="swop_primary">#8AD6B7</color>
+    <color name="swop_on_primary">#00382A</color>
+    <color name="swop_primary_container">#00513D</color>
+    <color name="swop_on_primary_container">#A6F2D2</color>
+    <color name="swop_secondary_container">#334B41</color>
+    <color name="swop_on_secondary_container">#CDE9DC</color>
+    <color name="swop_surface">#0F1512</color>
+    <color name="swop_surface_container">#1F2622</color>
+    <color name="swop_on_surface">#DEE4DF</color>
+    <color name="swop_on_surface_variant">#BFC9C2</color>
+    <color name="swop_outline">#89938D</color>
+    <color name="swop_error_container">#93000A</color>
+    <color name="swop_on_error_container">#FFDAD6</color>
+</resources>

@@ -58,4 +58,26 @@
     <string name="settings_timeout_state">%1$d seconds</string>
     <string name="settings_return_auto">Return to automatic after a hop</string>
     <string name="settings_return_auto_help">Recommended. The phone stays on the network you hopped to, but can still move to another one if coverage drops. After a failed hop SwOp always returns to automatic.</string>
+
+    <!-- Redesigned main screen -->
+    <string name="main_tagline">Switch or swap operator</string>
+    <string name="main_more_options">More options</string>
+    <string name="main_now_on">NOW ON</string>
+    <string name="main_network_detail">%1$s  ·  Signal %2$s</string>
+    <string name="main_network_summary">Now on %1$s, code %2$s. Signal %3$s. Selection mode %4$s.</string>
+    <string name="main_hopping_to">Hopping to %1$s</string>
+    <string name="main_hopping">Hopping</string>
+    <string name="main_discover_short">Discover</string>
+    <string name="main_country_short">By country</string>
+    <string name="main_menu_refresh">Refresh</string>
+    <string name="main_menu_reset">Reset network list</string>
+    <string name="main_menu_copy_log">Copy log</string>
+    <string name="main_menu_report">Report a problem</string>
+    <string name="main_log_expand">Show activity log</string>
+    <string name="main_log_collapse">Hide activity log</string>
+    <string name="operator_current_badge">Current</string>
+    <string name="shizuku_title_not_running">Shizuku is not running</string>
+    <string name="shizuku_title_too_old">Shizuku needs an update</string>
+    <string name="shizuku_title_no_permission">Shizuku permission needed</string>
+    <string name="shizuku_ok">Shizuku ready (%1$s)</string>
 </resources>

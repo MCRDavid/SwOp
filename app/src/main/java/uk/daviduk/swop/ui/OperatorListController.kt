@@ -68,6 +68,9 @@ class OperatorListController(
         rebuild()
     }
 
+    /** The display name of a listed network, for "Hopping to O2". */
+    fun nameOf(numeric: String): String? = operators.firstOrNull { it.numeric == numeric }?.name
+
     fun showAddDialog() {
         val view = inflater.inflate(R.layout.dialog_add_operator, null)
         val nameField = view.findViewById<EditText>(R.id.addName)
@@ -138,11 +141,15 @@ class OperatorListController(
         val remove = row.findViewById<ImageButton>(R.id.remove)
         val handle = row.findViewById<ImageView>(R.id.dragHandle)
 
+        val isCurrent = op.numeric == currentNumeric
         name.text = op.name
-        code.text = context.getString(
-            if (op.numeric == currentNumeric) R.string.operator_code_current else R.string.operator_code,
+        code.text = op.numeric
+        // The badge is hidden from TalkBack, so the code line says it instead.
+        code.contentDescription = context.getString(
+            if (isCurrent) R.string.operator_code_current else R.string.operator_code,
             op.numeric,
         )
+        row.findViewById<View>(R.id.currentBadge).visibility = if (isCurrent) View.VISIBLE else View.GONE
 
         enabled.isChecked = op.enabled
         enabled.contentDescription = op.name

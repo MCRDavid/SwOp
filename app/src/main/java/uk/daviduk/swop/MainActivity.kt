@@ -15,6 +15,10 @@ import android.telephony.SignalStrength
 import android.telephony.SubscriptionInfo
 import android.telephony.TelephonyManager
 import android.view.View
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.PopupMenu
+import android.widget.ProgressBar
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -50,11 +54,21 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { Prefs(this) }
 
+    private lateinit var shizukuOk: TextView
+    private lateinit var shizukuCard: View
+    private lateinit var shizukuTitle: TextView
     private lateinit var shizukuStatus: TextView
     private lateinit var grantShizuku: Button
     private lateinit var grantPhone: Button
     private lateinit var simPicker: Spinner
-    private lateinit var networkStatus: TextView
+    private lateinit var networkSummary: View
+    private lateinit var networkName: TextView
+    private lateinit var networkDetail: TextView
+    private lateinit var signalIcon: ImageView
+    private lateinit var modeBadge: TextView
+    private lateinit var hopProgress: ProgressBar
+    private lateinit var logSection: View
+    private lateinit var logChevron: ImageView
     private lateinit var hopNext: Button
     private lateinit var backAuto: Button
     private lateinit var timeoutLabel: TextView
@@ -96,11 +110,21 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        shizukuOk = findViewById(R.id.shizukuOk)
+        shizukuCard = findViewById(R.id.shizukuCard)
+        shizukuTitle = findViewById(R.id.shizukuTitle)
         shizukuStatus = findViewById(R.id.shizukuStatus)
         grantShizuku = findViewById(R.id.grantShizuku)
         grantPhone = findViewById(R.id.grantPhone)
         simPicker = findViewById(R.id.simPicker)
-        networkStatus = findViewById(R.id.networkStatus)
+        networkSummary = findViewById(R.id.networkSummary)
+        networkName = findViewById(R.id.networkName)
+        networkDetail = findViewById(R.id.networkDetail)
+        signalIcon = findViewById(R.id.signalIcon)
+        modeBadge = findViewById(R.id.modeBadge)
+        hopProgress = findViewById(R.id.hopProgress)
+        logSection = findViewById(R.id.logSection)
+        logChevron = findViewById(R.id.logChevron)
         hopNext = findViewById(R.id.hopNext)
         backAuto = findViewById(R.id.backAuto)
         timeoutLabel = findViewById(R.id.timeoutLabel)
@@ -128,13 +152,15 @@ class MainActivity : Activity() {
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
-        findViewById<Button>(R.id.refresh).setOnClickListener { refreshAll() }
+        findViewById<ImageButton>(R.id.refresh).setOnClickListener { refreshAll() }
+        findViewById<ImageButton>(R.id.menuButton).setOnClickListener { showMenu(it) }
         hopNext.setOnClickListener { hop(null) }
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
-        findViewById<Button>(R.id.resetOperators).setOnClickListener { operatorList.confirmReset() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
         findViewById<Button>(R.id.reportProblem).setOnClickListener { ReportProblem.show(this) }
+        findViewById<View>(R.id.logToggle).setOnClickListener { setLogOpen(logSection.visibility != View.VISIBLE) }
+        setLogOpen(savedInstanceState?.getBoolean(STATE_LOG_OPEN) ?: false)
 
         setUpSettings()
 
@@ -162,6 +188,11 @@ class MainActivity : Activity() {
         HopEngine.addListener(hopListener)
         (HopEngine.state as? HopState.Running)?.takeIf { HopEngine.isRunning }?.let { runningTo = it.target.numeric }
         busy = HopEngine.isRunning
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_LOG_OPEN, logSection.visibility == View.VISIBLE)
     }
 
     override fun onResume() {
@@ -235,18 +266,31 @@ class MainActivity : Activity() {
 
     private fun refreshShizuku() {
         val state = ShizukuState.current()
+        val ready = state == ShizukuState.READY
+        shizukuOk.visibility = if (ready) View.VISIBLE else View.GONE
+        shizukuCard.visibility = if (ready) View.GONE else View.VISIBLE
         grantShizuku.visibility = if (state == ShizukuState.NO_PERMISSION) View.VISIBLE else View.GONE
-        shizukuStatus.text = when (state) {
-            ShizukuState.NOT_RUNNING -> getString(R.string.shizuku_not_running)
-            ShizukuState.TOO_OLD -> getString(R.string.shizuku_too_old)
-            ShizukuState.NO_PERMISSION -> getString(R.string.shizuku_no_permission)
+        when (state) {
+            ShizukuState.NOT_RUNNING -> {
+                shizukuTitle.setText(R.string.shizuku_title_not_running)
+                shizukuStatus.setText(R.string.shizuku_not_running)
+            }
+            ShizukuState.TOO_OLD -> {
+                shizukuTitle.setText(R.string.shizuku_title_too_old)
+                shizukuStatus.setText(R.string.shizuku_too_old)
+            }
+            ShizukuState.NO_PERMISSION -> {
+                shizukuTitle.setText(R.string.shizuku_title_no_permission)
+                shizukuStatus.setText(R.string.shizuku_no_permission)
+            }
             ShizukuState.READY -> {
                 val who = when (val uid = Shizuku.getUid()) {
                     0 -> "root"
                     2000 -> "shell (ADB)"
                     else -> "uid $uid"
                 }
-                getString(R.string.shizuku_ready, who)
+                shizukuOk.text = getString(R.string.shizuku_ok, who)
+                shizukuStatus.text = getString(R.string.shizuku_ready, who)
             }
         }
     }
@@ -280,7 +324,7 @@ class MainActivity : Activity() {
     private fun refreshNetwork(checkMode: Boolean = true) {
         val sub = selectedSim()
         if (sub == null) {
-            networkStatus.text = getString(if (Sims.hasPermission(this)) R.string.sim_none else R.string.sim_needs_permission)
+            showNoSim(getString(if (Sims.hasPermission(this)) R.string.sim_none else R.string.sim_needs_permission))
             operatorList.setCurrent(null)
             return
         }
@@ -288,7 +332,7 @@ class MainActivity : Activity() {
         val numeric = tm.networkOperator.orEmpty()
         operatorList.setCurrent(numeric)
         if (!checkMode && lastMode != null && lastModeSubId == sub.subscriptionId) {
-            networkStatus.text = statusText(tm, lastMode!!)
+            showStatus(tm, lastMode!!)
             return
         }
 
@@ -296,7 +340,7 @@ class MainActivity : Activity() {
             setMode(sub.subscriptionId, getString(R.string.mode_needs_shizuku), tm)
             return
         }
-        networkStatus.text = statusText(tm, getString(R.string.mode_checking))
+        showStatus(tm, getString(R.string.mode_checking))
         io.execute {
             val mode = try {
                 getString(
@@ -320,19 +364,29 @@ class MainActivity : Activity() {
     private fun setMode(subId: Int, mode: String, tm: TelephonyManager) {
         lastMode = mode
         lastModeSubId = subId
-        networkStatus.text = statusText(tm, mode)
+        showStatus(tm, mode)
     }
 
-    private fun statusText(tm: TelephonyManager, mode: String): String {
+    private fun showStatus(tm: TelephonyManager, mode: String) {
         val name = tm.networkOperatorName.orEmpty().ifEmpty { getString(R.string.network_none) }
         val code = tm.networkOperator.orEmpty().ifEmpty { getString(R.string.network_no_code) }
         val level = tm.signalStrength?.level
         val signal = if (level == null) getString(R.string.signal_unknown) else getString(R.string.signal_level, level)
-        return listOf(
-            getString(R.string.network_line, name, code),
-            getString(R.string.signal_line, signal),
-            getString(R.string.mode_line, mode),
-        ).joinToString("\n")
+        networkName.text = name.replaceFirstChar { it.uppercase(Locale.UK) }
+        networkDetail.text = getString(R.string.main_network_detail, code, signal)
+        signalIcon.setImageResource(SIGNAL_ICONS[(level ?: 0).coerceIn(0, 4)])
+        signalIcon.visibility = View.VISIBLE
+        modeBadge.text = mode.replaceFirstChar { it.uppercase(Locale.UK) }
+        modeBadge.visibility = View.VISIBLE
+        networkSummary.contentDescription = getString(R.string.main_network_summary, name, code, signal, mode)
+    }
+
+    private fun showNoSim(message: String) {
+        networkName.text = getString(R.string.network_none).replaceFirstChar { it.uppercase(Locale.UK) }
+        networkDetail.text = message
+        signalIcon.visibility = View.INVISIBLE
+        modeBadge.visibility = View.GONE
+        networkSummary.contentDescription = message
     }
 
     @Suppress("DEPRECATION")
@@ -356,6 +410,13 @@ class MainActivity : Activity() {
         val ready = ShizukuState.current() == ShizukuState.READY && selectedSim() != null && !busy
         hopNext.isEnabled = ready
         backAuto.isEnabled = ready
+        hopProgress.visibility = if (busy) View.VISIBLE else View.INVISIBLE
+        val target = runningTo?.let { numeric -> operatorList.nameOf(numeric) ?: numeric }
+        hopNext.text = when {
+            !busy -> getString(R.string.main_hop_next)
+            target != null -> getString(R.string.main_hopping_to, target)
+            else -> getString(R.string.main_hopping)
+        }
         operatorList.setHopState(canTest = ready, runningTo = if (busy) runningTo else null)
     }
 
@@ -430,6 +491,31 @@ class MainActivity : Activity() {
         logView.append("$time $message\n")
     }
 
+    private fun showMenu(anchor: View) {
+        PopupMenu(this, anchor).apply {
+            menu.add(0, MENU_REFRESH, 0, R.string.main_menu_refresh)
+            menu.add(0, MENU_RESET, 1, R.string.main_menu_reset)
+            menu.add(0, MENU_COPY_LOG, 2, R.string.main_menu_copy_log)
+            menu.add(0, MENU_REPORT, 3, R.string.main_menu_report)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_REFRESH -> refreshAll()
+                    MENU_RESET -> operatorList.confirmReset()
+                    MENU_COPY_LOG -> copyLog()
+                    MENU_REPORT -> ReportProblem.show(this@MainActivity)
+                }
+                true
+            }
+        }.show()
+    }
+
+    private fun setLogOpen(open: Boolean) {
+        logSection.visibility = if (open) View.VISIBLE else View.GONE
+        logChevron.rotation = if (open) 180f else 0f
+        findViewById<View>(R.id.logToggle).stateDescription =
+            getString(if (open) R.string.main_log_collapse else R.string.main_log_expand)
+    }
+
     private fun copyLog() {
         getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText("SwOp log", logView.text))
@@ -440,5 +526,17 @@ class MainActivity : Activity() {
         const val REQUEST_SHIZUKU = 1
         const val REQUEST_PHONE = 2
         const val TIMEOUT_STEP = 5
+        const val STATE_LOG_OPEN = "logOpen"
+        const val MENU_REFRESH = 1
+        const val MENU_RESET = 2
+        const val MENU_COPY_LOG = 3
+        const val MENU_REPORT = 4
+        val SIGNAL_ICONS = intArrayOf(
+            R.drawable.ic_widget_signal_0,
+            R.drawable.ic_widget_signal_1,
+            R.drawable.ic_widget_signal_2,
+            R.drawable.ic_widget_signal_3,
+            R.drawable.ic_widget_signal_4,
+        )
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="swop_primary">@android:color/system_accent1_200</color>
+    <color name="swop_on_primary">@android:color/system_accent1_800</color>
+    <color name="swop_primary_container">@android:color/system_accent1_700</color>
+    <color name="swop_on_primary_container">@android:color/system_accent1_100</color>
+    <color name="swop_secondary_container">@android:color/system_accent2_700</color>
+    <color name="swop_on_secondary_container">@android:color/system_accent2_100</color>
+    <color name="swop_surface">@android:color/system_neutral1_900</color>
+    <color name="swop_surface_container">@android:color/system_neutral1_800</color>
+    <color name="swop_on_surface">@android:color/system_neutral1_100</color>
+    <color name="swop_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="swop_outline">@android:color/system_neutral2_400</color>
+    <color name="swop_error_container">#93000A</color>
+    <color name="swop_on_error_container">#FFDAD6</color>
+</resources>
