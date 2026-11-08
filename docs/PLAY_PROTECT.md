@@ -56,6 +56,10 @@ The signing key is not the cause: the old code with today's key passed.
   empty tile or widget fails, so the cause may not be any particular feature. Testing
   30 (one unused string) and 31 (one unused class): if those fail too, Play Protect is
   blocking any new code from this unknown key, and the fix is a key or an appeal.
+- 30 and 31 passed. Ordinary new code is fine, so a tile or widget combines badly
+  with something already in the app. Testing the empty-tile build (28) minus one thing
+  each: 32 no HiddenApiBypass, 33 no ShizukuProvider, 34 no READ_PHONE_STATE,
+  35 not debuggable.
 
 ## Web research (November 2026)
 
