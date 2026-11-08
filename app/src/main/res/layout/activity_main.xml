@@ -29,6 +29,18 @@
             android:layout_height="wrap_content"
             android:text="@string/grant_shizuku" />
 
+        <Button
+            android:id="@+id/openShizuku"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/open_shizuku" />
+
+        <TextView
+            android:id="@+id/shizukuTip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/shizuku_tip" />
+
         <!-- SIM -->
 
         <TextView

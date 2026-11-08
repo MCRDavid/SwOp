@@ -1,0 +1,28 @@
+name: Remove PR test APK
+
+# Deletes the per-PR test pre-release (pr-N) that build-debug.yml publishes,
+# once the pull request is merged or closed.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh release delete "pr-$PR" --cleanup-tag --yes; then
+            echo "Deleted pre-release pr-$PR"
+          else
+            echo "No pre-release pr-$PR to delete"
+          fi

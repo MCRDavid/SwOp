@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -52,6 +54,8 @@ class MainActivity : Activity() {
 
     private lateinit var shizukuStatus: TextView
     private lateinit var grantShizuku: Button
+    private lateinit var openShizuku: Button
+    private lateinit var shizukuTip: TextView
     private lateinit var grantPhone: Button
     private lateinit var simPicker: Spinner
     private lateinit var networkStatus: TextView
@@ -98,6 +102,8 @@ class MainActivity : Activity() {
 
         shizukuStatus = findViewById(R.id.shizukuStatus)
         grantShizuku = findViewById(R.id.grantShizuku)
+        openShizuku = findViewById(R.id.openShizuku)
+        shizukuTip = findViewById(R.id.shizukuTip)
         grantPhone = findViewById(R.id.grantPhone)
         simPicker = findViewById(R.id.simPicker)
         networkStatus = findViewById(R.id.networkStatus)
@@ -125,6 +131,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.countryNetworks).setOnClickListener { discover.showCountries() }
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
+        openShizuku.setOnClickListener { openShizukuApp() }
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
@@ -236,6 +243,9 @@ class MainActivity : Activity() {
     private fun refreshShizuku() {
         val state = ShizukuState.current()
         grantShizuku.visibility = if (state == ShizukuState.NO_PERMISSION) View.VISIBLE else View.GONE
+        val stopped = state == ShizukuState.NOT_RUNNING || state == ShizukuState.TOO_OLD
+        openShizuku.visibility = if (stopped) View.VISIBLE else View.GONE
+        shizukuTip.visibility = if (state == ShizukuState.NOT_RUNNING) View.VISIBLE else View.GONE
         shizukuStatus.text = when (state) {
             ShizukuState.NOT_RUNNING -> getString(R.string.shizuku_not_running)
             ShizukuState.TOO_OLD -> getString(R.string.shizuku_too_old)
@@ -248,6 +258,31 @@ class MainActivity : Activity() {
                 }
                 getString(R.string.shizuku_ready, who)
             }
+        }
+    }
+
+    /**
+     * Opens the Shizuku app from a button tap with its ordinary launcher intent, the
+     * same as tapping its icon. Falls back to the download page if it is not installed.
+     */
+    private fun openShizukuApp() {
+        val launch = packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+        if (launch != null) {
+            try {
+                startActivity(launch)
+                log("Opened Shizuku")
+                return
+            } catch (e: Exception) {
+                log("Could not open Shizuku: ${e.javaClass.simpleName}")
+            }
+        }
+        try {
+            Toast.makeText(this, R.string.shizuku_not_installed, Toast.LENGTH_LONG).show()
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_DOWNLOAD)))
+            log("Shizuku not found, opened its download page")
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.shizuku_cannot_open, Toast.LENGTH_LONG).show()
+            log("Could not open the Shizuku download page: ${e.javaClass.simpleName}")
         }
     }
 
@@ -438,6 +473,8 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_SHIZUKU = 1
+        const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
         const val REQUEST_PHONE = 2
         const val TIMEOUT_STEP = 5
     }

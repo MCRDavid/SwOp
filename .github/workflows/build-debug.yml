@@ -139,7 +139,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Post (or update) one comment on the pull request with a direct link.
+      # Publish the APK as a per-PR pre-release and post (or update) one comment
+      # on the pull request with its direct link.
       # Artifact downloads need a GitHub login. Dependabot and fork PRs get a
       # read-only token, so a failure here never fails the build.
       - name: Comment download link on pull request
@@ -151,8 +152,29 @@ jobs:
           URL: ${{ steps.artifact.outputs.artifact-url }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # A pre-release per pull request gives a plain APK at a fixed URL, so it
+          # can be installed straight from the phone instead of unzipping an
+          # artifact. Replaced on every push; removed when the PR closes
+          # (cleanup-pr-apk.yml).
+          tag="pr-$PR"
+          apk="swop-pr-$PR.apk"
+          direct=""
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          gh release delete "$tag" --cleanup-tag --yes 2>/dev/null || true
+          if gh release create "$tag" "$apk" --prerelease --target "$SHA" \
+              --title "Test build for PR #$PR" \
+              --notes "Debug build of PR #$PR at ${SHA:0:7}. For testing only. Replaced on every push to the PR and deleted when it closes."; then
+            direct="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/$tag/$apk"
+          else
+            echo "::warning::Could not publish the per-PR pre-release; posting the artifact link only."
+          fi
+          if [ -n "$direct" ]; then
+            line="**Test APK for ${SHA:0:7}:** [direct download]($direct) (plain APK). Backup: [artifact zip]($URL)."
+          else
+            line="**Test APK for ${SHA:0:7}:** [download swop-debug-apk]($URL) (zip with the APK inside, needs a GitHub login, kept 30 days)."
+          fi
           body="<!-- swop-debug-apk -->
-          **Test APK for ${SHA:0:7}:** [download swop-debug-apk]($URL) (zip with the APK inside, needs a GitHub login, kept 30 days).
+          $line
 
           [Run details](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
