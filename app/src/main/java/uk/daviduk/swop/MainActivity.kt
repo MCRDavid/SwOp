@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Draw behind the status and navigation bars (enforced from Android 15 anyway)
         // and pad the content by the bar sizes.
-        WindowCompat.enableEdgeToEdge(window)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
         val appBar = findViewById<View>(R.id.appBar)
         val content = findViewById<View>(R.id.content)
