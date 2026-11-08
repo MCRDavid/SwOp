@@ -50,6 +50,12 @@ The signing key is not the cause: the old code with today's key passed.
   is in the code. The one thing the widget and tile share is opening Samsung's Mobile
   networks screen by explicit component name when Shizuku is off. Testing 24 (no
   settings launch at all) and 25 (no Samsung component, standard Settings intents only).
+  Both blocked.
+- On top of the passing PR #13 code: 26 (widget, no settings launch), 27 (tile, no
+  settings launch), 28 (an empty tile) and 29 (an empty widget). All blocked. Even an
+  empty tile or widget fails, so the cause may not be any particular feature. Testing
+  30 (one unused string) and 31 (one unused class): if those fail too, Play Protect is
+  blocking any new code from this unknown key, and the fix is a key or an appeal.
 
 ## Web research (November 2026)
 
