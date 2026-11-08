@@ -18,6 +18,13 @@ android {
         release {
             isMinifyEnabled = false
         }
+        debug {
+            // Play Protect blocks the app as harmful when a debuggable build also has a
+            // Quick Settings tile or widget and READ_PHONE_STATE (bisected on the phone,
+            // see docs/PLAY_PROTECT.md). Test APKs are installed on real phones, so keep
+            // them non-debuggable like a release. Re-enable locally to attach a debugger.
+            isDebuggable = false
+        }
     }
 
     compileOptions {

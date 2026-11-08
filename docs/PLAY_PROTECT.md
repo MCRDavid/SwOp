@@ -1,7 +1,84 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: investigation notes, November 2026. Google does not publish how Play Protect
-decides, so everything below is a ranked list of likely causes, not a confirmed answer.
+Status: fixed, November 2026 (confirmed on the phone with build 36). Two triggers:
+
+1. AGP 9 API modeling stubs (below). Fixed in PR #31 with
+   `android.enableApiModelingAndGlobalSynthetics=false`.
+2. A debuggable build that also has `READ_PHONE_STATE` and a Quick Settings tile or home
+   screen widget. Any two of the three pass; all three are blocked, even with an empty
+   tile or widget. Fixed in PR #31 by making debug builds non-debuggable
+   (`isDebuggable = false` in `app/build.gradle.kts`). Release builds are never debuggable.
+
+## First trigger: AGP 9 API modeling stubs
+
+The Android Gradle Plugin 9 upgrade (PR #13) turned on D8 "API modeling" stubs in
+debug builds. They add an extra `classes.dex` with about 460 empty, synthetic copies
+of Android framework classes (`android.adservices.*`, `android.telephony.*`,
+`android.app.admin.*` and more). Nothing in SwOp uses them. An app that defines its
+own `android.*` classes looks like it is shadowing the system, which is a likely
+reason for the "Harmful app" verdict.
+
+How we got there, all builds signed with the same fixed debug key and installed on
+the S23 Ultra:
+
+| Build | Play Protect |
+| --- | --- |
+| Milestone 1 code (3fbb5f6) | "App scan recommended", then "This app looks safe" |
+| After PR #12 (AGP 8.13) | Passed |
+| After PR #13 (AGP 9.5.1, Kotlin 2.4.21, compileSdk 37, hiddenapibypass 6.2) | Harmful app blocked |
+| main with hiddenapibypass back at 6.1 | Harmful app blocked |
+| main after removing the invisible activity (#29) and the logcat call (#28) | Harmful app blocked |
+
+Comparing the PR #12 and PR #13 APKs, the only meaningful difference is the stub
+dex (plus the expected Kotlin standard library changes). The stubs come from AGP's
+`generateDebugGlobalSynthetics` task.
+
+Fix: `android.enableApiModelingAndGlobalSynthetics=false` in `gradle.properties`.
+A local build with it has no `android.*` classes. CI now fails if any `android.*`
+class is defined in the APK again. Cost: possibly slower class verification on old
+Android versions, with no change in behaviour.
+
+The signing key is not the cause: the old code with today's key passed.
+
+## Result
+
+- Build of PR #31 with the stubs removed: still "Harmful app blocked". The stubs are
+  gone (CI checks this) but they were not the trigger, or not the only one.
+- Remaining PR #13 suspects: compileSdk 37, the Kotlin 2.4 standard library, other
+  Kotlin 2.4 or AGP 9 code generation. Local test builds: 13 (compileSdk 36),
+  14 (Kotlin stdlib 2.2.21), 15 (both). All three blocked.
+- Older app versions rebuilt with the stubs removed: 16 (PR #13 code) passed, 17 (adds
+  the widget and the tile, PR #15 and #16) blocked. So the stubs were a real trigger,
+  and a second one came in with the widget or the tile.
+- 20 (widget only) and 21 (tile and HopService only): both blocked. Controls 22 (same as
+  16) and 23 (PR #12 code) passed the next day, so verdicts are repeatable and the cause
+  is in the code. The one thing the widget and tile share is opening Samsung's Mobile
+  networks screen by explicit component name when Shizuku is off. Testing 24 (no
+  settings launch at all) and 25 (no Samsung component, standard Settings intents only).
+  Both blocked.
+- On top of the passing PR #13 code: 26 (widget, no settings launch), 27 (tile, no
+  settings launch), 28 (an empty tile) and 29 (an empty widget). All blocked. Even an
+  empty tile or widget fails, so the cause may not be any particular feature. Testing
+  30 (one unused string) and 31 (one unused class): if those fail too, Play Protect is
+  blocking any new code from this unknown key, and the fix is a key or an appeal.
+- 30 and 31 passed. Ordinary new code is fine, so a tile or widget combines badly
+  with something already in the app. Testing the empty-tile build (28) minus one thing
+  each: 32 no HiddenApiBypass, 33 no ShizukuProvider, 34 no READ_PHONE_STATE,
+  35 not debuggable.
+- 32 and 33 blocked at once, 34 and 35 passed after a cloud scan. So the bypass and
+  Shizuku are not involved; the permission and the debuggable flag are.
+- 36: today's full app with `isDebuggable = false`: passed after a cloud scan. Fixed.
+
+## Web research (November 2026)
+
+No report links Shizuku, HiddenApiBypass, AGP 9, Kotlin 2.4 or compileSdk 37 to this
+warning. Many open source projects hit "Harmful app blocked" in 2026, usually blamed on
+sensitive permissions (install packages) or an unknown signing key, and some blocks
+persisted after the suspected permission was removed (mihon-nooir issue 33). One forum
+report says a new signing key turned "harmful" into an "unknown developer" warning. The
+sanctioned route is Google's Play Protect appeal for developers.
+
+## Earlier notes
 
 ## What we know
 
