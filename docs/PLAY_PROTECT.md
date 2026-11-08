@@ -1,6 +1,6 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: cause found, November 2026 (final check pending, build 36). Two triggers:
+Status: fixed, November 2026 (confirmed on the phone with build 36). Two triggers:
 
 1. AGP 9 API modeling stubs (below). Fixed in PR #31 with
    `android.enableApiModelingAndGlobalSynthetics=false`.
@@ -67,7 +67,7 @@ The signing key is not the cause: the old code with today's key passed.
   35 not debuggable.
 - 32 and 33 blocked at once, 34 and 35 passed after a cloud scan. So the bypass and
   Shizuku are not involved; the permission and the debuggable flag are.
-- 36: today's full app with `isDebuggable = false`. Result pending.
+- 36: today's full app with `isDebuggable = false`: passed after a cloud scan. Fixed.
 
 ## Web research (November 2026)
 
