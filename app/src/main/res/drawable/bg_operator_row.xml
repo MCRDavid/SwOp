@@ -2,5 +2,5 @@
 <!-- Operator row. Opaque so a dragged row hides the rows it passes over. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="16dp" />
-    <solid android:color="@color/swop_surface" />
+    <solid android:color="?attr/colorSurface" />
 </shape>

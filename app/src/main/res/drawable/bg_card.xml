@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Main screen card: filled, rounded, no shadow (Material 3 filled card). -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="24dp" />
-    <solid android:color="@color/swop_surface_container" />
-</shape>

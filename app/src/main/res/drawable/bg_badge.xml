@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Small rounded label, such as "Automatic" or "Current". -->
+<!-- Small rounded label: "Current" on the operator list. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="8dp" />
-    <solid android:color="@color/swop_primary_container" />
+    <solid android:color="?attr/colorPrimaryContainer" />
 </shape>

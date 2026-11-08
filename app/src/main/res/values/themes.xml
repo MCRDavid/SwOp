@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- DeviceDefault keeps One UI dialogs and controls on Samsung. The colour roles
-         come from colors_main.xml (wallpaper colours on Android 12 and later). -->
-    <style name="Theme.SwOp" parent="android:Theme.DeviceDefault.DayNight">
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:colorPrimary">@color/swop_primary</item>
-        <item name="android:colorAccent">@color/swop_primary</item>
-        <item name="android:colorControlActivated">@color/swop_primary</item>
-        <item name="android:windowBackground">@color/swop_surface</item>
+    <!-- Material 3 (Material Components). DynamicColors in SwOpApp swaps in the
+         wallpaper colours on Android 12 and later; these roles are the fallback. -->
+    <style name="Theme.SwOp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/swop_primary</item>
+        <item name="colorOnPrimary">@color/swop_on_primary</item>
+        <item name="colorPrimaryContainer">@color/swop_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/swop_on_primary_container</item>
+        <item name="colorSecondary">@color/swop_primary</item>
+        <item name="colorSecondaryContainer">@color/swop_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/swop_on_secondary_container</item>
+        <item name="colorTertiary">@color/swop_primary</item>
         <item name="android:colorBackground">@color/swop_surface</item>
-        <item name="android:statusBarColor">@color/swop_surface</item>
-        <item name="android:navigationBarColor">@color/swop_surface</item>
-        <item name="android:windowLightStatusBar">@bool/swop_light_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/swop_light_bars</item>
+        <item name="colorSurface">@color/swop_surface</item>
+        <item name="colorOnSurface">@color/swop_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/swop_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainer">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainerHighest">@color/swop_surface_container</item>
+        <item name="colorOutline">@color/swop_outline</item>
+        <item name="colorErrorContainer">@color/swop_error_container</item>
+        <item name="colorOnErrorContainer">@color/swop_on_error_container</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

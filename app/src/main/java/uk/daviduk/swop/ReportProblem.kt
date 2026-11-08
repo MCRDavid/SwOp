@@ -1,7 +1,8 @@
 package uk.daviduk.swop
 
 import android.app.Activity
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -60,7 +61,7 @@ object ReportProblem {
             textSize = 11f
             setPadding(pad, pad, pad, pad)
         }
-        AlertDialog.Builder(activity)
+        MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.report_title)
             .setMessage(R.string.report_explainer)
             .setView(ScrollView(activity).apply { addView(text) })

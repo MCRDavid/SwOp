@@ -22,7 +22,6 @@
         android:id="@+id/enabled"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:buttonTint="@color/swop_primary"
         android:minWidth="48dp"
         android:minHeight="48dp" />
 
@@ -45,14 +44,21 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
                 android:singleLine="true"
-                android:textColor="@color/swop_on_surface"
-                android:textSize="16sp" />
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSurface" />
 
             <TextView
                 android:id="@+id/currentBadge"
-                style="@style/SwOp.Badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge"
+                android:paddingStart="8dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="2dp"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnPrimaryContainer"
                 android:layout_marginStart="8dp"
                 android:importantForAccessibility="no"
                 android:text="@string/operator_current_badge"
@@ -63,19 +69,21 @@
             android:id="@+id/code"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/swop_on_surface_variant"
-            android:textSize="13sp" />
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
     </LinearLayout>
 
     <Button
         android:id="@+id/test"
-        style="@style/SwOp.Button.Text"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/operator_test" />
 
     <ImageButton
         android:id="@+id/remove"
-        style="@style/SwOp.IconButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_remove" />
 </LinearLayout>

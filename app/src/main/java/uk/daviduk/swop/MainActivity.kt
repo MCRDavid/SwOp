@@ -1,7 +1,6 @@
 package uk.daviduk.swop
 
 import android.Manifest
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.pm.PackageManager
@@ -15,19 +14,23 @@ import android.telephony.SignalStrength
 import android.telephony.SubscriptionInfo
 import android.telephony.TelephonyManager
 import android.view.View
-import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.PopupMenu
-import android.widget.ProgressBar
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.SeekBar
-import android.widget.Spinner
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.chip.Chip
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.slider.Slider
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import rikka.shizuku.Shizuku
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopState
@@ -48,37 +51,39 @@ import java.util.concurrent.Executors
  * (tick, reorder, test, add custom codes) and hop settings. Every hop goes through
  * the shared [HopEngine], as the tile and widget do.
  */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val prefs by lazy { Prefs(this) }
 
-    private lateinit var shizukuOk: TextView
+    private lateinit var shizukuOk: Chip
     private lateinit var shizukuCard: View
     private lateinit var shizukuTitle: TextView
     private lateinit var shizukuStatus: TextView
     private lateinit var grantShizuku: Button
     private lateinit var grantPhone: Button
-    private lateinit var simPicker: Spinner
+    private lateinit var simPicker: MaterialAutoCompleteTextView
     private lateinit var networkSummary: View
     private lateinit var networkName: TextView
     private lateinit var networkDetail: TextView
     private lateinit var signalIcon: ImageView
-    private lateinit var modeBadge: TextView
-    private lateinit var hopProgress: ProgressBar
+    private lateinit var modeChip: Chip
+    private lateinit var hopProgress: LinearProgressIndicator
     private lateinit var logSection: View
     private lateinit var logChevron: ImageView
     private lateinit var hopNext: Button
     private lateinit var backAuto: Button
     private lateinit var timeoutLabel: TextView
-    private lateinit var timeoutSeek: SeekBar
-    private lateinit var returnAuto: Switch
+    private lateinit var timeoutSlider: Slider
+    private lateinit var returnAuto: MaterialSwitch
     private lateinit var logView: TextView
     private lateinit var operatorList: OperatorListController
     private lateinit var discover: DiscoverController
 
     private var sims: List<SubscriptionInfo> = emptyList()
+    /** Index into [sims] shown in the SIM dropdown. */
+    private var simIndex = -1
     private var busy = false
     private var runningTo: String? = null
 
@@ -108,7 +113,30 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Draw behind the status and navigation bars (enforced from Android 15 anyway)
+        // and pad the content by the bar sizes.
+        WindowCompat.enableEdgeToEdge(window)
         setContentView(R.layout.activity_main)
+        val appBar = findViewById<View>(R.id.appBar)
+        val content = findViewById<View>(R.id.content)
+        val contentBottom = content.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            appBar.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            content.updatePadding(bottom = contentBottom + bars.bottom)
+            (content.parent as View).updatePadding(left = bars.left, right = bars.right)
+            insets
+        }
+        findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.menu_refresh -> refreshAll()
+                R.id.menu_reset -> operatorList.confirmReset()
+                R.id.menu_copy_log -> copyLog()
+                R.id.menu_report -> ReportProblem.show(this)
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
 
         shizukuOk = findViewById(R.id.shizukuOk)
         shizukuCard = findViewById(R.id.shizukuCard)
@@ -121,14 +149,14 @@ class MainActivity : Activity() {
         networkName = findViewById(R.id.networkName)
         networkDetail = findViewById(R.id.networkDetail)
         signalIcon = findViewById(R.id.signalIcon)
-        modeBadge = findViewById(R.id.modeBadge)
+        modeChip = findViewById(R.id.modeChip)
         hopProgress = findViewById(R.id.hopProgress)
         logSection = findViewById(R.id.logSection)
         logChevron = findViewById(R.id.logChevron)
         hopNext = findViewById(R.id.hopNext)
         backAuto = findViewById(R.id.backAuto)
         timeoutLabel = findViewById(R.id.timeoutLabel)
-        timeoutSeek = findViewById(R.id.timeoutSeek)
+        timeoutSlider = findViewById(R.id.timeoutSlider)
         returnAuto = findViewById(R.id.returnAuto)
         logView = findViewById(R.id.log)
 
@@ -152,8 +180,6 @@ class MainActivity : Activity() {
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
-        findViewById<ImageButton>(R.id.refresh).setOnClickListener { refreshAll() }
-        findViewById<ImageButton>(R.id.menuButton).setOnClickListener { showMenu(it) }
         hopNext.setOnClickListener { hop(null) }
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
@@ -164,21 +190,7 @@ class MainActivity : Activity() {
 
         setUpSettings()
 
-        simPicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val sub = sims.getOrNull(position) ?: return
-                // Only save a real choice. While nothing is saved, Sims.chosen keeps
-                // following the suggestion, which matters if the SIMs change.
-                if (Sims.chosen(this@MainActivity)?.subscriptionId != sub.subscriptionId) {
-                    prefs.subId = sub.subscriptionId
-                    log("Chose SIM: ${Sims.describe(sub)}")
-                }
-                watchSim(sub.subscriptionId)
-                refreshNetwork()
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
+        simPicker.setOnItemClickListener { _, _, position, _ -> onSimChosen(position) }
 
         log("SwOp ${BuildConfig.VERSION_NAME} on ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}), build ${Build.DISPLAY}")
 
@@ -222,24 +234,38 @@ class MainActivity : Activity() {
         if (requestCode == REQUEST_PHONE) refreshAll()
     }
 
+    private fun onSimChosen(position: Int) {
+        val sub = sims.getOrNull(position) ?: return
+        simIndex = position
+        // Only save a real choice. While nothing is saved, Sims.chosen keeps
+        // following the suggestion, which matters if the SIMs change.
+        if (Sims.chosen(this)?.subscriptionId != sub.subscriptionId) {
+            prefs.subId = sub.subscriptionId
+            log("Chose SIM: ${Sims.describe(sub)}")
+        }
+        watchSim(sub.subscriptionId)
+        refreshNetwork()
+        updateButtons()
+    }
+
     // Settings
 
     private fun setUpSettings() {
-        // The bar moves in 5 second steps from the minimum to the maximum timeout.
-        val steps = (Prefs.MAX_TIMEOUT_SECONDS - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP
-        timeoutSeek.max = steps
-        timeoutSeek.progress = (prefs.registrationTimeoutSeconds - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP
-        showTimeout(prefs.registrationTimeoutSeconds)
-        timeoutSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                val seconds = Prefs.MIN_TIMEOUT_SECONDS + progress * TIMEOUT_STEP
-                showTimeout(seconds)
-                if (fromUser) prefs.registrationTimeoutSeconds = seconds
-            }
-
-            override fun onStartTrackingTouch(bar: SeekBar) = Unit
-            override fun onStopTrackingTouch(bar: SeekBar) = Unit
-        })
+        // The slider moves in 5 second steps from the minimum to the maximum timeout.
+        timeoutSlider.valueFrom = Prefs.MIN_TIMEOUT_SECONDS.toFloat()
+        timeoutSlider.valueTo = Prefs.MAX_TIMEOUT_SECONDS.toFloat()
+        timeoutSlider.stepSize = TIMEOUT_STEP.toFloat()
+        val saved = prefs.registrationTimeoutSeconds
+            .coerceIn(Prefs.MIN_TIMEOUT_SECONDS, Prefs.MAX_TIMEOUT_SECONDS)
+        timeoutSlider.value = (Prefs.MIN_TIMEOUT_SECONDS +
+            (saved - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP * TIMEOUT_STEP).toFloat()
+        timeoutSlider.setLabelFormatter { getString(R.string.settings_timeout_state, it.toInt()) }
+        showTimeout(timeoutSlider.value.toInt())
+        timeoutSlider.addOnChangeListener { _, value, fromUser ->
+            val seconds = value.toInt()
+            showTimeout(seconds)
+            if (fromUser) prefs.registrationTimeoutSeconds = seconds
+        }
 
         returnAuto.isChecked = prefs.returnToAutomatic
         returnAuto.setOnCheckedChangeListener { _, checked ->
@@ -251,8 +277,6 @@ class MainActivity : Activity() {
     private fun showTimeout(seconds: Int) {
         val text = getString(R.string.settings_timeout, seconds)
         timeoutLabel.text = text
-        // Without this TalkBack reads the bar as a meaningless percentage.
-        timeoutSeek.stateDescription = getString(R.string.settings_timeout_state, seconds)
     }
 
     // Status
@@ -302,22 +326,24 @@ class MainActivity : Activity() {
         val changed = list.map { it.subscriptionId } != sims.map { it.subscriptionId }
         sims = list
         if (list.isEmpty()) {
-            simPicker.adapter = null
+            simIndex = -1
+            simPicker.setText("", false)
+            simPicker.setAdapter(null)
             watchSim(-1)
             return
         }
-        if (!changed && simPicker.adapter != null) return
+        if (!changed && simIndex >= 0) return
 
         val suggested = Sims.suggested(list)
         val labels = list.map {
             val text = Sims.describe(it)
             if (it.subscriptionId == suggested?.subscriptionId) getString(R.string.sim_suggested, text) else text
         }
-        simPicker.adapter = ArrayAdapter(this, R.layout.spinner_selected, labels).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        simPicker.setAdapter(ArrayAdapter(this, R.layout.item_sim_dropdown, labels))
         val chosen = Sims.chosen(this)
-        simPicker.setSelection(list.indexOfFirst { it.subscriptionId == chosen?.subscriptionId }.coerceAtLeast(0))
+        simIndex = list.indexOfFirst { it.subscriptionId == chosen?.subscriptionId }.coerceAtLeast(0)
+        simPicker.setText(labels[simIndex], false)
+        watchSim(list[simIndex].subscriptionId)
         list.forEach { log("Found SIM: ${Sims.describe(it)}") }
     }
 
@@ -328,6 +354,7 @@ class MainActivity : Activity() {
             operatorList.setCurrent(null)
             return
         }
+        watchSim(sub.subscriptionId)
         val tm = Sims.telephony(this, sub.subscriptionId)
         val numeric = tm.networkOperator.orEmpty()
         operatorList.setCurrent(numeric)
@@ -376,8 +403,8 @@ class MainActivity : Activity() {
         networkDetail.text = getString(R.string.main_network_detail, code, signal)
         signalIcon.setImageResource(SIGNAL_ICONS[(level ?: 0).coerceIn(0, 4)])
         signalIcon.visibility = View.VISIBLE
-        modeBadge.text = mode.replaceFirstChar { it.uppercase(Locale.UK) }
-        modeBadge.visibility = View.VISIBLE
+        modeChip.text = mode.replaceFirstChar { it.uppercase(Locale.UK) }
+        modeChip.visibility = View.VISIBLE
         networkSummary.contentDescription = getString(R.string.main_network_summary, name, code, signal, mode)
     }
 
@@ -385,7 +412,7 @@ class MainActivity : Activity() {
         networkName.text = getString(R.string.network_none).replaceFirstChar { it.uppercase(Locale.UK) }
         networkDetail.text = message
         signalIcon.visibility = View.INVISIBLE
-        modeBadge.visibility = View.GONE
+        modeChip.visibility = View.GONE
         networkSummary.contentDescription = message
     }
 
@@ -484,29 +511,11 @@ class MainActivity : Activity() {
         updateButtons()
     }
 
-    private fun selectedSim(): SubscriptionInfo? = sims.getOrNull(simPicker.selectedItemPosition)
+    private fun selectedSim(): SubscriptionInfo? = sims.getOrNull(simIndex)
 
     private fun log(message: String) {
         val time = SimpleDateFormat("HH:mm:ss", Locale.UK).format(Date())
         logView.append("$time $message\n")
-    }
-
-    private fun showMenu(anchor: View) {
-        PopupMenu(this, anchor).apply {
-            menu.add(0, MENU_REFRESH, 0, R.string.main_menu_refresh)
-            menu.add(0, MENU_RESET, 1, R.string.main_menu_reset)
-            menu.add(0, MENU_COPY_LOG, 2, R.string.main_menu_copy_log)
-            menu.add(0, MENU_REPORT, 3, R.string.main_menu_report)
-            setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    MENU_REFRESH -> refreshAll()
-                    MENU_RESET -> operatorList.confirmReset()
-                    MENU_COPY_LOG -> copyLog()
-                    MENU_REPORT -> ReportProblem.show(this@MainActivity)
-                }
-                true
-            }
-        }.show()
     }
 
     private fun setLogOpen(open: Boolean) {
@@ -527,10 +536,6 @@ class MainActivity : Activity() {
         const val REQUEST_PHONE = 2
         const val TIMEOUT_STEP = 5
         const val STATE_LOG_OPEN = "logOpen"
-        const val MENU_REFRESH = 1
-        const val MENU_RESET = 2
-        const val MENU_COPY_LOG = 3
-        const val MENU_REPORT = 4
         val SIGNAL_ICONS = intArrayOf(
             R.drawable.ic_widget_signal_0,
             R.drawable.ic_widget_signal_1,

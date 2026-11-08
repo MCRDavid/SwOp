@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Main screen colour roles (Material 3 names). Static green scheme built from the
-     launcher colour, used on Android 11. Android 12 and later use the wallpaper colours
-     from values-v31 instead. -->
+<!-- Static Material 3 colour roles from the launcher green, used on Android 11.
+     Android 12 and later replace them with the wallpaper colours (DynamicColors). -->
 <resources>
     <color name="swop_primary">#1E6B52</color>
     <color name="swop_on_primary">#FFFFFF</color>

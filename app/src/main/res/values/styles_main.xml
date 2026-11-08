@@ -1,86 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Main screen styles: Material 3 look built from framework widgets (no AndroidX). -->
+<!-- Main screen styles on top of Material 3. -->
 <resources>
-    <style name="SwOp.Heading" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:accessibilityHeading">true</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textColor">@color/swop_on_surface</item>
-    </style>
-
-    <style name="SwOp.Label" parent="">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">0.04</item>
-        <item name="android:textColor">@color/swop_on_surface_variant</item>
-    </style>
-
-    <style name="SwOp.Body" parent="">
-        <item name="android:textSize">14sp</item>
-        <item name="android:lineSpacingMultiplier">1.1</item>
-        <item name="android:textColor">@color/swop_on_surface_variant</item>
-    </style>
-
-    <style name="SwOp.Card" parent="">
+    <style name="SwOp.Card" parent="Widget.Material3.CardView.Filled">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">12dp</item>
-        <item name="android:background">@drawable/bg_card</item>
+        <item name="cardCornerRadius">24dp</item>
+    </style>
+
+    <style name="SwOp.CardBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">vertical</item>
         <item name="android:padding">20dp</item>
     </style>
 
-    <style name="SwOp.Badge" parent="">
-        <item name="android:layout_width">wrap_content</item>
+    <style name="SwOp.Heading" parent="">
+        <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/bg_badge</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingTop">2dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:paddingBottom">2dp</item>
-        <item name="android:textColor">@color/swop_on_primary_container</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <style name="SwOp.Button" parent="android:Widget.Material.Button">
-        <item name="android:minHeight">48dp</item>
-        <item name="android:minWidth">48dp</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="android:elevation">0dp</item>
-        <item name="android:drawablePadding">8dp</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:maxLines">2</item>
+    <style name="SwOp.Body" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="SwOp.Button.Filled">
-        <item name="android:background">@drawable/btn_filled</item>
-        <item name="android:textColor">@color/swop_btn_filled_text</item>
+    <style name="SwOp.Small" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="SwOp.Button.Tonal">
-        <item name="android:background">@drawable/btn_tonal</item>
-        <item name="android:textColor">@color/swop_btn_tonal_text</item>
-    </style>
-
-    <style name="SwOp.Button.Text">
-        <item name="android:background">@drawable/btn_text</item>
-        <item name="android:textColor">@color/swop_btn_text_text</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
-    </style>
-
-    <style name="SwOp.IconButton" parent="">
-        <item name="android:layout_width">48dp</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:background">@drawable/btn_text</item>
-        <item name="android:scaleType">center</item>
+    <style name="SwOp.Label" parent="">
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 </resources>
