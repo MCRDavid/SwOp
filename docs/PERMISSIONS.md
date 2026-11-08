@@ -60,6 +60,7 @@ These are not permissions, but they are listed for completeness.
 - **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
 - **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
 - **`HopReceiver` and `HopService`**: not exported, so other apps cannot start them.
+- **`uk.daviduk.swop.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`**: added automatically by the AndroidX core library (pulled in by Material Components for the main screen). It is a signature permission that only SwOp itself holds, used to keep AndroidX's internal broadcast receivers private. It grants nothing to SwOp or other apps.
 - **`allowBackup="false"`**: SwOp's settings and hop log are not included in Android or Google backups.
 
 ## Report a problem

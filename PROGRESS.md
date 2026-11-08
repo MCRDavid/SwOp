@@ -40,6 +40,8 @@ This file is the hand-over note between sessions. Update it after every working 
 
 - Discover networks: live progress (in review). See "Discover networks and country presets" below.
 
+- Main screen redesign (in review, PR #36): Material 3 with Google's Material Components (`androidx.appcompat` 1.7.1, `com.google.android.material` 1.13.0, Apache-2.0, Google Maven; the maintainer chose the library over framework-only styling). `MainActivity` is now an `AppCompatActivity` and the theme is `Theme.Material3.DayNight.NoActionBar` with a green fallback scheme (`colors_main.xml`); `SwOpApp` calls `DynamicColors.applyToActivitiesIfAvailable` for wallpaper colours on Android 12+. Layout: top bar with menu (`menu/main_menu.xml`: Refresh, Reset network list, Copy log, Report a problem), Shizuku chip when ready or warning card (`shizukuActions` row has room for an "Open Shizuku" button), "Now on" card (SIM exposed dropdown `simPicker` with `item_sim_dropdown`, network name, signal icon reusing the widget signal drawables, mode chip, progress bar, Hop to next and Back to automatic), networks card, settings card (Slider, MaterialSwitch), collapsible log. Edge to edge with insets applied in code. All dialogs use `MaterialAlertDialogBuilder`. The debug APK grew from about 2.7 MB to about 11.8 MB because minify is off; turning on R8 needs keep rules for Shizuku and the hidden API stubs, so it is left for later. AndroidX core adds `android.support.v4` AIDL classes and a signature-only `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; the CI framework class check now allows `android/support/`. Not yet checked on the phone, including Play Protect.
+
 ## Next
 
 - Test the Quick Settings tile on the phone (plan under "Quick Settings tile").
