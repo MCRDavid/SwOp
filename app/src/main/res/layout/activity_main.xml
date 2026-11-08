@@ -95,8 +95,16 @@
                         android:accessibilityLiveRegion="polite"
                         android:textColor="?attr/colorOnErrorContainer" />
 
-                    <!-- Shizuku actions, right aligned. Room for more buttons, such as
-                         one that opens the Shizuku app. -->
+                    <TextView
+                        android:id="@+id/shizukuTip"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/shizuku_tip"
+                        android:textColor="?attr/colorOnErrorContainer" />
+
+                    <!-- Shizuku actions, right aligned. -->
                     <LinearLayout
                         android:id="@+id/shizukuActions"
                         android:layout_width="match_parent"
@@ -106,9 +114,16 @@
                         android:orientation="horizontal">
 
                         <Button
+                            android:id="@+id/openShizuku"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/open_shizuku" />
+
+                        <Button
                             android:id="@+id/grantShizuku"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
                             android:text="@string/grant_shizuku" />
                     </LinearLayout>
                 </LinearLayout>

@@ -9,8 +9,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <!-- Package visibility (Android 11+) so core.MobileNetworks can check which
-         network settings screen exists and is exported before opening it. -->
+         network settings screen exists and is exported before opening it, and so
+         the "Open Shizuku" button can find the Shizuku app's launcher screen. -->
     <queries>
+        <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.samsung.android.app.telephonyui" />
         <intent>
             <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
