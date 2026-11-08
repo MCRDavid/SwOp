@@ -1,8 +1,13 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: still open, November 2026. There are two triggers. The first is the AGP 9 API
-modeling stubs (below), fixed in PR #31. The second arrived with the widget or the tile
-(PR #15 or #16). Bisecting continues.
+Status: cause found, November 2026 (final check pending, build 36). Two triggers:
+
+1. AGP 9 API modeling stubs (below). Fixed in PR #31 with
+   `android.enableApiModelingAndGlobalSynthetics=false`.
+2. A debuggable build that also has `READ_PHONE_STATE` and a Quick Settings tile or home
+   screen widget. Any two of the three pass; all three are blocked, even with an empty
+   tile or widget. Fixed in PR #31 by making debug builds non-debuggable
+   (`isDebuggable = false` in `app/build.gradle.kts`). Release builds are never debuggable.
 
 ## First trigger: AGP 9 API modeling stubs
 
@@ -60,6 +65,9 @@ The signing key is not the cause: the old code with today's key passed.
   with something already in the app. Testing the empty-tile build (28) minus one thing
   each: 32 no HiddenApiBypass, 33 no ShizukuProvider, 34 no READ_PHONE_STATE,
   35 not debuggable.
+- 32 and 33 blocked at once, 34 and 35 passed after a cloud scan. So the bypass and
+  Shizuku are not involved; the permission and the debuggable flag are.
+- 36: today's full app with `isDebuggable = false`. Result pending.
 
 ## Web research (November 2026)
 
