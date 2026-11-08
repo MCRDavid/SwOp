@@ -1,9 +1,10 @@
 # Play Protect: why SwOp builds get flagged
 
-Status: still open, November 2026. The trigger arrived with PR #13, but removing the
-API modeling stubs (below) did not clear it. Bisecting continues.
+Status: still open, November 2026. There are two triggers. The first is the AGP 9 API
+modeling stubs (below), fixed in PR #31. The second arrived with the widget or the tile
+(PR #15 or #16). Bisecting continues.
 
-## First suspect (disproven as the full cause)
+## First trigger: AGP 9 API modeling stubs
 
 The Android Gradle Plugin 9 upgrade (PR #13) turned on D8 "API modeling" stubs in
 debug builds. They add an extra `classes.dex` with about 460 empty, synthetic copies
@@ -40,7 +41,11 @@ The signing key is not the cause: the old code with today's key passed.
   gone (CI checks this) but they were not the trigger, or not the only one.
 - Remaining PR #13 suspects: compileSdk 37, the Kotlin 2.4 standard library, other
   Kotlin 2.4 or AGP 9 code generation. Local test builds: 13 (compileSdk 36),
-  14 (Kotlin stdlib 2.2.21), 15 (both). Results to be added.
+  14 (Kotlin stdlib 2.2.21), 15 (both). All three blocked.
+- Older app versions rebuilt with the stubs removed: 16 (PR #13 code) passed, 17 (adds
+  the widget and the tile, PR #15 and #16) blocked. So the stubs were a real trigger,
+  and a second one came in with the widget or the tile. Next: 20 (widget only) and 21
+  (tile and HopService only).
 
 ## Web research (November 2026)
 
