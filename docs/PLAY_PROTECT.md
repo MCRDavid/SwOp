@@ -44,8 +44,12 @@ The signing key is not the cause: the old code with today's key passed.
   14 (Kotlin stdlib 2.2.21), 15 (both). All three blocked.
 - Older app versions rebuilt with the stubs removed: 16 (PR #13 code) passed, 17 (adds
   the widget and the tile, PR #15 and #16) blocked. So the stubs were a real trigger,
-  and a second one came in with the widget or the tile. Next: 20 (widget only) and 21
-  (tile and HopService only).
+  and a second one came in with the widget or the tile.
+- 20 (widget only) and 21 (tile and HopService only): both blocked. Controls 22 (same as
+  16) and 23 (PR #12 code) passed the next day, so verdicts are repeatable and the cause
+  is in the code. The one thing the widget and tile share is opening Samsung's Mobile
+  networks screen by explicit component name when Shizuku is off. Testing 24 (no
+  settings launch at all) and 25 (no Samsung component, standard Settings intents only).
 
 ## Web research (November 2026)
 
