@@ -1,7 +1,8 @@
 package uk.daviduk.swop.ui
 
 import android.app.Activity
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -101,7 +102,7 @@ class DiscoverController(
         var live: LiveNetworkScan? = null
         var found: List<FoundNetwork> = emptyList()
         var liveMode = true
-        val progress = AlertDialog.Builder(activity)
+        val progress = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.discover_progress_title)
             .setMessage(activity.getString(R.string.discover_progress_message, sim.displayName))
             .setView(body)
@@ -346,7 +347,7 @@ class DiscoverController(
         root.addView(ScrollView(activity).apply { addView(listView) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         fill(initialNetworks, intro)
 
-        AlertDialog.Builder(activity)
+        MaterialAlertDialogBuilder(activity)
             .setTitle(title)
             .setView(root)
             .setPositiveButton(R.string.pick_add) { _, _ ->
@@ -380,7 +381,7 @@ class DiscoverController(
     }
 
     private fun message(title: Int, text: String) {
-        AlertDialog.Builder(activity).setTitle(title).setMessage(text).setPositiveButton(R.string.ok, null).show()
+        MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(text).setPositiveButton(R.string.ok, null).show()
     }
 
     private fun toast(text: Int) = Toast.makeText(activity, text, Toast.LENGTH_SHORT).show()

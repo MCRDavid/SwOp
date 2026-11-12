@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static Material 3 colour roles from the launcher green, used on Android 11.
+     Android 12 and later replace them with the wallpaper colours (DynamicColors). -->
+<resources>
+    <color name="swop_primary">#1E6B52</color>
+    <color name="swop_on_primary">#FFFFFF</color>
+    <color name="swop_primary_container">#A6F2D2</color>
+    <color name="swop_on_primary_container">#002117</color>
+    <color name="swop_secondary_container">#CDE9DC</color>
+    <color name="swop_on_secondary_container">#082018</color>
+    <color name="swop_surface">#F5FBF6</color>
+    <color name="swop_surface_container">#E6EDE8</color>
+    <color name="swop_on_surface">#171D1A</color>
+    <color name="swop_on_surface_variant">#404944</color>
+    <color name="swop_outline">#707974</color>
+    <color name="swop_error_container">#FFDAD6</color>
+    <color name="swop_on_error_container">#410002</color>
+</resources>

@@ -1,208 +1,460 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/scroll"
+<!-- Main screen (Material 3). A top bar with the overflow menu, then cards in one
+     scrolling column: Shizuku status, the SIM's current network with the hop buttons,
+     the networks to hop between, hop settings, and a collapsed activity log.
+     System bar insets are applied in MainActivity (edge to edge). -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        app:liftOnScroll="true"
+        app:liftOnScrollTargetViewId="@id/scroll">
 
-        <!-- Shizuku -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:layout_marginTop="0dp"
-            android:text="@string/shizuku_heading" />
-
-        <TextView
-            android:id="@+id/shizukuStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <Button
-            android:id="@+id/grantShizuku"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/grant_shizuku" />
-
-        <Button
-            android:id="@+id/openShizuku"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/open_shizuku" />
-
-        <TextView
-            android:id="@+id/shizukuTip"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/shizuku_tip" />
+            android:minHeight="?attr/actionBarSize"
+            app:menu="@menu/main_menu"
+            app:subtitle="@string/main_tagline"
+            app:title="@string/app_name"
+            app:titleTextAppearance="?attr/textAppearanceTitleLarge" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-        <!-- SIM -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:text="@string/sim_heading" />
-
-        <Button
-            android:id="@+id/grantPhone"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/grant_phone" />
-
-        <Spinner
-            android:id="@+id/simPicker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/sim_picker_description"
-            android:minHeight="48dp" />
-
-        <!-- Current network -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:text="@string/network_heading" />
-
-        <TextView
-            android:id="@+id/networkStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:textIsSelectable="true" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
+            android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
 
-            <Button
-                android:id="@+id/hopNext"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/main_hop_next" />
+            <!-- Shizuku: a small chip when ready, a warning card otherwise. -->
 
-            <Button
-                android:id="@+id/backAuto"
-                android:layout_width="0dp"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/shizukuOk"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/back_auto" />
+                android:layout_marginTop="4dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:visibility="gone"
+                app:chipIcon="@drawable/ic_check_circle"
+                app:chipIconTint="?attr/colorPrimary" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/shizukuCard"
+                style="@style/SwOp.Card"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorErrorContainer">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_warning" />
+
+                        <TextView
+                            android:id="@+id/shizukuTitle"
+                            style="@style/SwOp.Heading"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:textColor="?attr/colorOnErrorContainer" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/shizukuStatus"
+                        style="@style/SwOp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="?attr/colorOnErrorContainer" />
+
+                    <TextView
+                        android:id="@+id/shizukuTip"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/shizuku_tip"
+                        android:textColor="?attr/colorOnErrorContainer" />
+
+                    <!-- Shizuku actions, right aligned. -->
+                    <LinearLayout
+                        android:id="@+id/shizukuActions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="end"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/openShizuku"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/open_shizuku" />
+
+                        <Button
+                            android:id="@+id/grantShizuku"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="@string/grant_shizuku" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Current network and hop buttons -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/networkCard"
+                style="@style/SwOp.Card"
+                app:cardBackgroundColor="?attr/colorPrimaryContainer">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/simPickerLayout"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/sim_picker_description"
+                        app:startIconDrawable="@drawable/ic_sim">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/simPicker"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none"
+                            android:minHeight="48dp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <Button
+                        android:id="@+id/grantPhone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/grant_phone" />
+
+                    <!-- Grouped for TalkBack: read as one summary, set from code. -->
+                    <LinearLayout
+                        android:id="@+id/networkSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:focusable="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SwOp.Label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:text="@string/main_now_on"
+                            android:textColor="?attr/colorOnPrimaryContainer" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/networkName"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:importantForAccessibility="no"
+                                android:singleLine="true"
+                                android:textAppearance="?attr/textAppearanceDisplaySmall"
+                                android:textColor="?attr/colorOnPrimaryContainer" />
+
+                            <ImageView
+                                android:id="@+id/signalIcon"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_widget_signal_0"
+                                app:tint="?attr/colorOnPrimaryContainer" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/networkDetail"
+                            style="@style/SwOp.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:textColor="?attr/colorOnPrimaryContainer" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/modeChip"
+                            style="@style/Widget.Material3.Chip.Assist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no" />
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/hopProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:indeterminate="true"
+                        android:visibility="invisible"
+                        app:trackCornerRadius="2dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/hopNext"
+                            android:layout_width="0dp"
+                            android:layout_height="64dp"
+                            android:layout_weight="1"
+                            android:text="@string/main_hop_next"
+                            android:textAppearance="?attr/textAppearanceTitleSmall"
+                            app:icon="@drawable/ic_tile_hop" />
+
+                        <Button
+                            android:id="@+id/backAuto"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="64dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="@string/back_auto"
+                            android:textColor="?attr/colorOnPrimaryContainer"
+                            app:strokeColor="?attr/colorOnPrimaryContainer" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Networks to hop between -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout
+                    style="@style/SwOp.CardBody"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:text="@string/operators_heading" />
+
+                    <TextView
+                        style="@style/SwOp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:text="@string/operators_help" />
+
+                    <LinearLayout
+                        android:id="@+id/operatorList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+
+                    <Button
+                        android:id="@+id/addOperator"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/operator_add"
+                        app:icon="@drawable/ic_add" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/discoverNetworks"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/main_discover_short"
+                            app:icon="@drawable/ic_search" />
+
+                        <Button
+                            android:id="@+id/countryNetworks"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="@string/main_country_short"
+                            app:icon="@drawable/ic_globe" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:text="@string/discover_help" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Hop settings -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:text="@string/settings_heading" />
+
+                    <TextView
+                        android:id="@+id/timeoutLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:labelFor="@+id/timeoutSlider"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/timeoutSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:stepSize="5"
+                        android:valueFrom="5"
+                        android:valueTo="120"
+                        app:labelBehavior="floating" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/returnAuto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/settings_return_auto"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <TextView
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_return_auto_help" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Activity log, collapsed until opened -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout
+                    style="@style/SwOp.CardBody"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
+
+                    <LinearLayout
+                        android:id="@+id/logToggle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="56dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/SwOp.Heading"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/log_heading" />
+
+                        <ImageView
+                            android:id="@+id/logChevron"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_expand" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/logSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/copyLog"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/copy_log" />
+
+                            <Button
+                                android:id="@+id/reportProblem"
+                                style="@style/Widget.Material3.Button.TonalButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:text="@string/report_problem" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/log"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="monospace"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textIsSelectable="true"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-
-        <Button
-            android:id="@+id/refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/refresh" />
-
-        <!-- Networks to hop between -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:text="@string/operators_heading" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/operators_help" />
-
-        <LinearLayout
-            android:id="@+id/operatorList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical" />
-
-        <Button
-            android:id="@+id/addOperator"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/operator_add" />
-
-        <Button
-            android:id="@+id/resetOperators"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/operators_reset" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/discover_help" />
-
-        <Button
-            android:id="@+id/discoverNetworks"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/discover_button" />
-
-        <Button
-            android:id="@+id/countryNetworks"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/country_button" />
-
-        <!-- Hop settings -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:text="@string/settings_heading" />
-
-        <TextView
-            android:id="@+id/timeoutLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@+id/timeoutSeek" />
-
-        <SeekBar
-            android:id="@+id/timeoutSeek"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp" />
-
-        <Switch
-            android:id="@+id/returnAuto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/settings_return_auto" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_return_auto_help"
-            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small" />
-
-        <!-- Log -->
-
-        <TextView
-            style="@style/SwOp.Heading"
-            android:text="@string/log_heading" />
-
-        <Button
-            android:id="@+id/copyLog"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/copy_log" />
-
-        <Button
-            android:id="@+id/reportProblem"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/report_problem" />
-
-        <TextView
-            android:id="@+id/log"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textIsSelectable="true"
-            android:textSize="12sp" />
-    </LinearLayout>
-</ScrollView>
+    </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

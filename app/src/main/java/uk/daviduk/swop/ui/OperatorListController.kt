@@ -1,7 +1,8 @@
 package uk.daviduk.swop.ui
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -68,11 +69,14 @@ class OperatorListController(
         rebuild()
     }
 
+    /** The display name of a listed network, for "Hopping to O2". */
+    fun nameOf(numeric: String): String? = operators.firstOrNull { it.numeric == numeric }?.name
+
     fun showAddDialog() {
         val view = inflater.inflate(R.layout.dialog_add_operator, null)
         val nameField = view.findViewById<EditText>(R.id.addName)
         val codeField = view.findViewById<EditText>(R.id.addCode)
-        val dialog = AlertDialog.Builder(context)
+        val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.operator_add_title)
             .setView(view)
             .setPositiveButton(R.string.operator_add_confirm, null)
@@ -98,7 +102,7 @@ class OperatorListController(
     }
 
     fun confirmReset() {
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(R.string.operators_reset_title)
             .setMessage(R.string.operators_reset_message)
             .setPositiveButton(R.string.operators_reset_confirm) { _, _ ->
@@ -138,11 +142,15 @@ class OperatorListController(
         val remove = row.findViewById<ImageButton>(R.id.remove)
         val handle = row.findViewById<ImageView>(R.id.dragHandle)
 
+        val isCurrent = op.numeric == currentNumeric
         name.text = op.name
-        code.text = context.getString(
-            if (op.numeric == currentNumeric) R.string.operator_code_current else R.string.operator_code,
+        code.text = op.numeric
+        // The badge is hidden from TalkBack, so the code line says it instead.
+        code.contentDescription = context.getString(
+            if (isCurrent) R.string.operator_code_current else R.string.operator_code,
             op.numeric,
         )
+        row.findViewById<View>(R.id.currentBadge).visibility = if (isCurrent) View.VISIBLE else View.GONE
 
         enabled.isChecked = op.enabled
         enabled.contentDescription = op.name
@@ -172,7 +180,7 @@ class OperatorListController(
     }
 
     private fun confirmRemove(op: Operator) {
-        AlertDialog.Builder(context)
+        MaterialAlertDialogBuilder(context)
             .setTitle(context.getString(R.string.operator_remove_title, op.name))
             .setMessage(context.getString(R.string.operator_remove_message, op.name, op.numeric))
             .setPositiveButton(R.string.operator_remove_confirm) { _, _ ->

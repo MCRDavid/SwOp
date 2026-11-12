@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Overflow menu on the main screen's top bar. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_refresh"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/main_menu_refresh"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_reset"
+        android:title="@string/main_menu_reset"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_copy_log"
+        android:title="@string/main_menu_copy_log"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_report"
+        android:title="@string/main_menu_report"
+        app:showAsAction="never" />
+</menu>

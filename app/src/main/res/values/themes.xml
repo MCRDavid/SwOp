@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SwOp" parent="android:Theme.DeviceDefault.DayNight" />
+    <!-- Material 3 (Material Components). DynamicColors in SwOpApp swaps in the
+         wallpaper colours on Android 12 and later; these roles are the fallback. -->
+    <style name="Theme.SwOp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/swop_primary</item>
+        <item name="colorOnPrimary">@color/swop_on_primary</item>
+        <item name="colorPrimaryContainer">@color/swop_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/swop_on_primary_container</item>
+        <item name="colorSecondary">@color/swop_primary</item>
+        <item name="colorSecondaryContainer">@color/swop_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/swop_on_secondary_container</item>
+        <item name="colorTertiary">@color/swop_primary</item>
+        <item name="android:colorBackground">@color/swop_surface</item>
+        <item name="colorSurface">@color/swop_surface</item>
+        <item name="colorOnSurface">@color/swop_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/swop_on_surface_variant</item>
+        <item name="colorSurfaceContainerLow">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainer">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/swop_surface_container</item>
+        <item name="colorSurfaceContainerHighest">@color/swop_surface_container</item>
+        <item name="colorOutline">@color/swop_outline</item>
+        <item name="colorErrorContainer">@color/swop_error_container</item>
+        <item name="colorOnErrorContainer">@color/swop_on_error_container</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

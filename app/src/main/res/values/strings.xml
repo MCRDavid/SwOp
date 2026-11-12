@@ -13,7 +13,7 @@
     <string name="hop_three">Hop to Three (23420)</string>
     <string name="hop_next">Hop to next ticked network (as the tile will)</string>
     <string name="back_auto">Back to automatic</string>
-    <string name="log_heading">Log</string>
+    <string name="log_heading">Activity log</string>
     <string name="copy_log">Copy log</string>
     <string name="log_copied">Log copied</string>
     <string name="report_problem">Report a problem</string>

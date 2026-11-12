@@ -96,7 +96,8 @@ jobs:
 
       # Play Protect blocked every build that carried D8's stub copies of Android
       # framework classes (see docs/PLAY_PROTECT.md). Fail if any android.* class
-      # is defined inside the APK again.
+      # is defined inside the APK again. android.support.v4 is allowed: AndroidX core
+      # ships a few AIDL interfaces under that old name (used by every AndroidX app).
       - name: Check for bundled Android framework classes
         if: steps.wrapper.outputs.present == 'true'
         run: |
@@ -104,10 +105,10 @@ jobs:
           echo "Using $dexdump"
           tmp=$(mktemp -d)
           unzip -q -o app/build/outputs/apk/debug/*.apk 'classes*.dex' -d "$tmp"
-          found=$(for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep -c "'Landroid/" || true)
+          found=$(for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep "'Landroid/" | grep -vc "'Landroid/support/" || true)
           echo "Bundled android.* classes: $found"
           if [ "$found" -ne 0 ]; then
-            for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep "'Landroid/" | head -20
+            for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep "'Landroid/" | grep -v "'Landroid/support/" | head -20
             echo "::error::The APK defines $found android.* classes. Play Protect blocks builds like this. Check android.enableApiModelingAndGlobalSynthetics in gradle.properties."
             exit 1
           fi
