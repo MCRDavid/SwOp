@@ -14,7 +14,7 @@
     <string name="tile_needs_permission">Open SwOp</string>
     <string name="tile_no_sim">No SIM</string>
     <string name="tile_description">%1$s, %2$s</string>
-    <string name="tile_toast_open_failed">Could not open the network settings.</string>
+    <string name="tile_toast_open_failed">Could not open SwOp.</string>
     <string name="hop_channel_name">Network hop</string>
     <string name="hop_channel_description">Shown briefly while SwOp changes network.</string>
     <string name="hop_notification_title">Changing network</string>

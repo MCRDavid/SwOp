@@ -16,7 +16,6 @@ import rikka.shizuku.Shizuku
 import uk.daviduk.swop.MainActivity
 import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
-import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.NetworkStatus
@@ -34,9 +33,9 @@ import uk.daviduk.swop.service.HopService
  * the panel closes). While a hop runs the tile shows "Hopping" and the target, then
  * the result for [RESULT_SHOW_MS]. Taps during a hop are ignored by the engine.
  *
- * If Shizuku is not running, a tap opens Mobile networks so the network can still be
- * changed by hand, and a toast points to SwOp for how to start Shizuku. If Shizuku is
- * running but SwOp lacks its permission, a tap opens SwOp to grant it.
+ * If Shizuku is not ready (not running, too old, or SwOp lacks its permission), a tap
+ * opens SwOp. Its main screen explains the problem and has "Open Shizuku" and
+ * "Mobile networks" buttons, so the network can still be changed by hand.
  *
  * On a secure lock screen the tap asks for unlock first, so a stranger cannot change
  * the network from the lock screen.
@@ -124,12 +123,8 @@ class HopTileService : TileService() {
                 HopService.hopNext(this)
                 render()
             }
-            ShizukuState.NOT_RUNNING -> {
-                // Explain how to start Shizuku, then open Mobile networks.
-                Toast.makeText(this, R.string.shizuku_off_opening_settings, Toast.LENGTH_LONG).show()
-                collapseInto(MobileNetworks.intent(this))
-            }
-            ShizukuState.TOO_OLD, ShizukuState.NO_PERMISSION -> {
+            ShizukuState.NOT_RUNNING, ShizukuState.TOO_OLD, ShizukuState.NO_PERMISSION -> {
+                // SwOp's main screen says what is wrong and how to get going again.
                 collapseInto(
                     android.content.Intent(this, MainActivity::class.java)
                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),

@@ -2,11 +2,14 @@
 <!-- Main screen strings. Kept apart from strings.xml so the tile and widget work can
      add their own strings without clashing. -->
 <resources>
-    <string name="shizuku_not_running">Not running. Open the Shizuku app and start it with wireless debugging (Shizuku, Pairing, then Start), then come back here.</string>
+    <string name="shizuku_not_running">Open the Shizuku app and start it with wireless debugging (Shizuku, Pairing, then Start), then come back here. Until then you can change network by hand in Mobile networks.</string>
     <string name="shizuku_too_old">This Shizuku version is too old. Please update Shizuku.</string>
     <string name="shizuku_no_permission">Running, but SwOp does not have permission yet.</string>
     <string name="open_shizuku">Open Shizuku</string>
     <string name="shizuku_tip">Tip: Shizuku stops when wireless debugging turns off, which can happen when your phone changes or loses Wi-Fi. Samsung phones may also close it in the background. In Settings, Apps, Shizuku, Battery, choosing Unrestricted can help. If it stops, open Shizuku and tap Start again.</string>
+    <string name="mobile_networks">Mobile networks</string>
+    <string name="main_menu_mobile_networks">Mobile network settings</string>
+    <string name="mobile_networks_failed">Could not open the phone\'s network settings.</string>
     <string name="shizuku_not_installed">Shizuku is not installed. Opening its download page.</string>
     <string name="shizuku_cannot_open">Could not open Shizuku or its download page.</string>
     <string name="shizuku_ready">Running as %1$s, permission granted.</string>

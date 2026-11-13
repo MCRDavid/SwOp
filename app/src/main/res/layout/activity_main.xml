@@ -113,10 +113,20 @@
                         android:gravity="end"
                         android:orientation="horizontal">
 
+                        <!-- Manual workaround while Shizuku is not running. -->
+                        <Button
+                            android:id="@+id/mobileNetworks"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mobile_networks"
+                            android:textColor="?attr/colorOnErrorContainer" />
+
                         <Button
                             android:id="@+id/openShizuku"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
                             android:text="@string/open_shizuku" />
 
                         <Button
@@ -254,9 +264,7 @@
                             android:layout_height="64dp"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="@string/back_auto"
-                            android:textColor="?attr/colorOnPrimaryContainer"
-                            app:strokeColor="?attr/colorOnPrimaryContainer" />
+                            android:text="@string/back_auto" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

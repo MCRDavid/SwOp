@@ -7,8 +7,8 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 
 /**
- * Picks the phone's Mobile networks screen, used by the tile and widget when Shizuku
- * is not running. Best first:
+ * Opens the phone's Mobile networks screen, the manual workaround offered on the main
+ * screen (most useful when Shizuku is not running). Best first:
  *
  * 1. Samsung's Mobile networks screen, if present and exported (confirmed to open on
  *    the maintainer's S23 Ultra, One UI, Android 17).
@@ -27,11 +27,25 @@ object MobileNetworks {
         "com.samsung.android.app.telephonyui.netsettings.ui.NetSettingsActivity",
     )
 
-    /** The best screen to open, with FLAG_ACTIVITY_NEW_TASK set. */
-    fun intent(context: Context): Intent = candidates(context)
-        .firstOrNull { opens(context, it) }
-        .let { it ?: Intent(Settings.ACTION_WIRELESS_SETTINGS) }
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /**
+     * Opens the best screen that works. A screen that looked fine to the package
+     * manager can still refuse to start, so each one is tried in turn. Returns a short
+     * name for the screen opened (for the log), or null if none could be opened.
+     */
+    fun open(context: Context): String? {
+        val usable = candidates(context).filter { opens(context, it) }
+        for (intent in usable + Intent(Settings.ACTION_SETTINGS)) {
+            try {
+                context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return intent.component?.shortClassName ?: intent.action
+            } catch (e: Exception) {
+                AppLog.w(TAG, "Could not open $intent", e)
+            }
+        }
+        return null
+    }
+
+    private const val TAG = "SwOpMobileNetworks"
 
     /** Screens to try, best first. */
     fun candidates(context: Context): List<Intent> {
