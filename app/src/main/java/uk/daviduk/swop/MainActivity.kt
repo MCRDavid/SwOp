@@ -515,8 +515,8 @@ class MainActivity : AppCompatActivity() {
                     buildString {
                         append(if (r.success) "Hop succeeded" else "Hop failed (${r.failure})")
                         append(": ${r.message} ")
-                        append("Before ${r.beforeName} (${r.beforeNumeric.ifEmpty { "none" }}), ")
-                        append("after ${r.afterName} (${r.afterNumeric.ifEmpty { "none" }}), ")
+                        append("Before ${r.beforeName.ifBlank { "no name" }} (${r.beforeNumeric.ifEmpty { "none" }}), ")
+                        append("after ${r.afterName.ifBlank { "no name" }} (${r.afterNumeric.ifEmpty { "none" }}), ")
                         append("${r.durationMillis} ms, ")
                         append(if (r.returnedToAutomatic) "back to automatic." else "left in manual mode.")
                         r.detail?.let { append(" Detail: $it") }
