@@ -116,11 +116,10 @@
                         <!-- Manual workaround while Shizuku is not running. -->
                         <Button
                             android:id="@+id/mobileNetworks"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/mobile_networks"
-                            android:textColor="?attr/colorOnErrorContainer" />
+                            android:text="@string/mobile_networks" />
 
                         <Button
                             android:id="@+id/openShizuku"
@@ -242,30 +241,26 @@
                         android:visibility="invisible"
                         app:trackCornerRadius="2dp" />
 
-                    <LinearLayout
+                    <!-- Stacked and full width, so neither label wraps on a narrow or
+                         large-font screen. -->
+                    <Button
+                        android:id="@+id/hopNext"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
+                        android:minHeight="56dp"
+                        android:text="@string/main_hop_next"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        app:icon="@drawable/ic_tile_hop"
+                        app:iconGravity="textStart" />
 
-                        <Button
-                            android:id="@+id/hopNext"
-                            android:layout_width="0dp"
-                            android:layout_height="64dp"
-                            android:layout_weight="1"
-                            android:text="@string/main_hop_next"
-                            android:textAppearance="?attr/textAppearanceTitleSmall"
-                            app:icon="@drawable/ic_tile_hop" />
-
-                        <Button
-                            android:id="@+id/backAuto"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="64dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="@string/back_auto" />
-                    </LinearLayout>
+                    <Button
+                        android:id="@+id/backAuto"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/back_auto" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
