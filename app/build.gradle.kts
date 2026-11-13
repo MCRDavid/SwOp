@@ -16,7 +16,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
             // Play Protect blocks the app as harmful when a debuggable build also has a
@@ -24,6 +26,12 @@ android {
             // see docs/PLAY_PROTECT.md). Test APKs are installed on real phones, so keep
             // them non-debuggable like a release. Re-enable locally to attach a debugger.
             isDebuggable = false
+            // Shrink test builds exactly like a release, so what is tested on the
+            // phone is what ships. Without this the APK is about 12 MB, nearly all
+            // of it unused AndroidX and Material code; with it, about a fifth.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 

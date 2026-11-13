@@ -34,6 +34,12 @@ dex (plus the expected Kotlin standard library changes). The stubs come from AGP
 `generateDebugGlobalSynthetics` task.
 
 Fix: `android.enableApiModelingAndGlobalSynthetics=false` in `gradle.properties`.
+
+Since builds are shrunk with R8 (November 2026), a second switch is needed: R8 adds
+stubs for a few framework interfaces on its own, and
+`-Dcom.android.tools.r8.disableApiModeling=true` in `org.gradle.jvmargs` turns that
+off. Not tested: whether three stubs alone would upset Play Protect. They are
+removed anyway.
 A local build with it has no `android.*` classes. CI now fails if any `android.*`
 class is defined in the APK again. Cost: possibly slower class verification on old
 Android versions, with no change in behaviour.
