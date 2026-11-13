@@ -126,7 +126,7 @@ if grep -q "Shizuku" "$OUT/main.xml" 2>/dev/null; then
 else
   fail "main screen UI dump has no Shizuku text"
 fi
-if grep -q "Not running" "$OUT/main.xml" 2>/dev/null; then
+if grep -q "Shizuku is not running" "$OUT/main.xml" 2>/dev/null; then
   pass "main screen says Shizuku is not running"
 else
   fail "main screen did not report Shizuku as not running"
