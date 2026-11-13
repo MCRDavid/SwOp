@@ -11,7 +11,7 @@
     <string name="widget_starting">Starting hop</string>
     <string name="widget_hopping">Hopping to %1$s</string>
     <string name="widget_last">Last hop %1$s: %2$s</string>
-    <string name="widget_shizuku_off">Shizuku is not running. Tap for Mobile networks.</string>
+    <string name="widget_shizuku_off">Shizuku is not running. Tap to open SwOp.</string>
     <string name="widget_shizuku_permission">Tap to open SwOp and allow Shizuku.</string>
     <string name="widget_phone_permission">Tap to open SwOp and allow access to your SIMs.</string>
     <string name="widget_no_sim">No active SIM. Tap to open SwOp.</string>

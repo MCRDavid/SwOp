@@ -219,7 +219,8 @@ object HopEngine {
                 "No signal from ${target.name} after ${prefs.registrationTimeoutSeconds} s.", null, auto, tm)
         }
 
-        val auto = if (prefs.returnToAutomatic) backToAutomatic(subId) else false
+        val wantAuto = prefs.returnToAutomatic
+        val auto = if (wantAuto) backToAutomatic(subId) else false
         return HopResult(
             target = target,
             subId = subId,
@@ -231,7 +232,13 @@ object HopEngine {
             startedAtMillis = wallStart,
             durationMillis = SystemClock.elapsedRealtime() - start,
             failure = null,
-            message = "Now on ${target.name}.",
+            // The hop worked, but if Shizuku stopped before the last step the SIM is
+            // still in manual mode and cannot fall back when coverage drops. Say so.
+            message = if (wantAuto && !auto) {
+                "Now on ${target.name}, but could not return to automatic."
+            } else {
+                "Now on ${target.name}."
+            },
         )
     }
 

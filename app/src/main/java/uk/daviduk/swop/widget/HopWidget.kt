@@ -18,7 +18,6 @@ import uk.daviduk.swop.R
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopResult
 import uk.daviduk.swop.core.HopState
-import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.NetworkStatus
 import uk.daviduk.swop.core.OperatorStore
 import uk.daviduk.swop.core.Operators
@@ -43,6 +42,11 @@ import java.util.concurrent.atomic.AtomicBoolean
  *    start is refused, HopService hops in the process instead, and goAsync (up to
  *    [ASYNC_LIMIT_MS], under the 60 second AOSP limit for background broadcasts such as
  *    widget clicks) keeps the process alive for a normal hop.
+ *
+ * When Shizuku is not ready (not running, too old, or no permission) a tap opens SwOp
+ * instead, where the main screen explains the problem and offers "Open Shizuku" and
+ * "Mobile networks". The widget cannot know Shizuku stopped while SwOp's process was
+ * not running, so a tap on a stale "Tap to hop" also checks first and opens SwOp.
  *
  * The widget redraws itself on every hop state change (from any source, including the
  * main screen and the tile), when Shizuku starts or stops, on the refresh button, and
@@ -102,6 +106,22 @@ class HopWidget : AppWidgetProvider() {
         main.postAtTime(finish, TOKEN, android.os.SystemClock.uptimeMillis() + ASYNC_LIMIT_MS)
 
         whenShizukuSettled {
+            if (ShizukuState.current() != ShizukuState.READY) {
+                // Shizuku stopped since the widget was last drawn. A hop would only
+                // fail, so show the real state and open SwOp, which has the buttons to
+                // fix it. Unverified on One UI: Android may block opening a screen
+                // from a widget broadcast. If so, the redrawn widget says what to do
+                // and the next tap opens SwOp directly.
+                Log.i(TAG, "Widget tap: Shizuku is not ready, opening SwOp")
+                render(app)
+                try {
+                    app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not open SwOp from the widget", e)
+                }
+                finish.run()
+                return@whenShizukuSettled
+            }
             HopEngine.addListener(listener)
             // Through the tile's short foreground service, so the process lives until the
             // SIM is back on automatic. It falls back to an in-process hop if Android
@@ -229,7 +249,7 @@ class HopWidget : AppWidgetProvider() {
                 running -> app.getString(R.string.widget_hopping, (state as HopState.Running).target.name) to hopIntent
                 starting -> app.getString(R.string.widget_starting) to hopIntent
                 shizuku == ShizukuState.NOT_RUNNING || shizuku == ShizukuState.TOO_OLD ->
-                    app.getString(R.string.widget_shizuku_off) to PendingIntent.getActivity(app, 2, MobileNetworks.intent(app), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    app.getString(R.string.widget_shizuku_off) to activity(app, MainActivity::class.java, 3)
                 shizuku == ShizukuState.NO_PERMISSION ->
                     app.getString(R.string.widget_shizuku_permission) to activity(app, MainActivity::class.java, 3)
                 !hasPhone -> app.getString(R.string.widget_phone_permission) to activity(app, MainActivity::class.java, 3)

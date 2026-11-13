@@ -36,6 +36,7 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import rikka.shizuku.Shizuku
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopState
+import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.Operator
 import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
@@ -134,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+                R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
                 R.id.menu_report -> ReportProblem.show(this)
@@ -184,6 +186,7 @@ class MainActivity : AppCompatActivity() {
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
         openShizuku.setOnClickListener { openShizukuApp() }
+        findViewById<Button>(R.id.mobileNetworks).setOnClickListener { openMobileNetworks() }
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
         }
@@ -303,6 +306,7 @@ class MainActivity : AppCompatActivity() {
         grantShizuku.visibility = if (state == ShizukuState.NO_PERMISSION) View.VISIBLE else View.GONE
         val stopped = state == ShizukuState.NOT_RUNNING || state == ShizukuState.TOO_OLD
         openShizuku.visibility = if (stopped) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.mobileNetworks).visibility = if (stopped) View.VISIBLE else View.GONE
         shizukuTip.visibility = if (state == ShizukuState.NOT_RUNNING) View.VISIBLE else View.GONE
         when (state) {
             ShizukuState.NOT_RUNNING -> {
@@ -351,6 +355,20 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, R.string.shizuku_cannot_open, Toast.LENGTH_LONG).show()
             log("Could not open the Shizuku download page: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /**
+     * Opens the phone's own Mobile networks screen, so the network can be changed by
+     * hand when Shizuku is not running.
+     */
+    private fun openMobileNetworks() {
+        val opened = MobileNetworks.open(this)
+        if (opened != null) {
+            log("Opened network settings: $opened")
+        } else {
+            Toast.makeText(this, R.string.mobile_networks_failed, Toast.LENGTH_LONG).show()
+            log("Could not open any network settings screen")
         }
     }
 

@@ -166,7 +166,7 @@ class OperatorListController(
         test.setOnClickListener { onTest(op) }
 
         if (op.builtIn) {
-            remove.visibility = View.INVISIBLE
+            remove.visibility = View.GONE
             remove.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         } else {
             remove.contentDescription = context.getString(R.string.operator_remove, op.name)

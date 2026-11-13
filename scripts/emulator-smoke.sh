@@ -3,7 +3,7 @@
 #
 # What it can check: the app installs, the main screen opens and shows the Shizuku
 # status, the Quick Settings tile can be added and tapped, a tap with Shizuku not
-# running opens the Mobile networks fallback, the widget provider is registered,
+# running opens SwOp, the widget provider is registered,
 # and nothing crashes along the way.
 #
 # What it cannot check: real network hops. The emulator has a simulated SIM but no
@@ -126,7 +126,7 @@ if grep -q "Shizuku" "$OUT/main.xml" 2>/dev/null; then
 else
   fail "main screen UI dump has no Shizuku text"
 fi
-if grep -q "Not running" "$OUT/main.xml" 2>/dev/null; then
+if grep -q "Shizuku is not running" "$OUT/main.xml" 2>/dev/null; then
   pass "main screen says Shizuku is not running"
 else
   fail "main screen did not report Shizuku as not running"
@@ -188,13 +188,13 @@ adb shell cmd statusbar click-tile "$TILE"
 sleep 7
 shot 05-after-tile-tap
 adb logcat -d > "$OUT/logcat-tile-tap.txt"
-# Shizuku is not running here, so the tap must open a network settings screen
-# (Samsung's on One UI, Android's NETWORK_OPERATOR_SETTINGS on the emulator).
-if grep -qE "START u0.*(NETWORK_OPERATOR_SETTINGS|WIRELESS_SETTINGS|telephonyui|com.android.settings)" "$OUT/logcat-tile-tap.txt"; then
-  pass "tile tap opened the Mobile networks fallback"
+# Shizuku is not running here, so the tap must open SwOp's main screen, which
+# explains the problem and offers "Open Shizuku" and "Mobile networks".
+if grep -qE "START u0.*uk\.daviduk\.swop/\.MainActivity" "$OUT/logcat-tile-tap.txt"; then
+  pass "tile tap opened SwOp"
   grep -E "START u0" "$OUT/logcat-tile-tap.txt" | head -5
 else
-  fail "tile tap did not open a network settings screen (see logcat-tile-tap.txt)"
+  fail "tile tap did not open SwOp (see logcat-tile-tap.txt)"
   grep -E "SwOp|ActivityTaskManager" "$OUT/logcat-tile-tap.txt" | tail -30
 fi
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" | head -3

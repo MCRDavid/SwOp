@@ -56,7 +56,7 @@ The manifest also contains a `ShizukuProvider` component. This is part of the Sh
 
 These are not permissions, but they are listed for completeness.
 
-- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the tile or widget, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. SwOp cannot see any other installed apps.
+- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the "Mobile networks" button on the main screen, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. SwOp cannot see any other installed apps.
 - **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
 - **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
 - **`HopReceiver` and `HopService`**: not exported, so other apps cannot start them.
