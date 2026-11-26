@@ -4,6 +4,17 @@
 
 <p>SwOp selects the network directly by its code (MCC+MNC), so no scan is needed. It waits for the phone to register, then returns to automatic selection so the phone can still fall back if coverage drops.</p>
 
+<p><b>Features</b></p>
+<ul>
+<li>Quick Settings tile that shows the SIM's current network. Tap it to hop to the next ticked network.</li>
+<li>Home screen widget with the same one tap hop.</li>
+<li>Network list with tick boxes, drag to reorder, a Test button per network and your own custom codes, useful abroad.</li>
+<li>Discover the networks around you, or add networks by country from built-in data.</li>
+<li>Dual SIM aware: pick which SIM to hop. A SIM whose name contains "Flexi" is suggested.</li>
+<li>Refuses to hop during a call, waits for registration (30 seconds by default) and reports success or failure.</li>
+<li>Report a problem: builds a diagnostics report you can read in full before sharing. Phone numbers and SIM serials are removed.</li>
+</ul>
+
 <p><b>Requirements</b></p>
 <ul>
 <li>Android 11 or later.</li>
@@ -16,6 +27,7 @@
 <p><b>Permissions</b></p>
 <ul>
 <li>Phone: to list your active SIMs and check whether a call is in progress. SwOp cannot make or answer calls.</li>
+<li>Foreground service: keeps a hop running until the SIM is back on automatic, with a small notification.</li>
 <li>Shizuku: to switch network and return to automatic selection on the SIM you choose. Nothing else.</li>
 <li>No internet, location, contacts, SMS or storage access.</li>
 </ul>
@@ -29,5 +41,3 @@
 <li>SwOp is an independent project. It is not affiliated with, endorsed by or connected to any mobile network operator, mobile virtual network operator (MVNO) or SIM provider, including Flexifone, or to any phone maker. Network names are used only to identify networks.</li>
 <li>Only tested on one Samsung phone with a Flexifone SIM. Other multi-network SIMs and phones are untested.</li>
 </ul>
-
-<p>This is an early test version. More features, including a Quick Settings tile and an editable operator list, are planned.</p>
