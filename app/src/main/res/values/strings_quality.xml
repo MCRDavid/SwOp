@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Network test screen and NetworkTests runner. -->
+<resources>
+    <string name="quality_title">Test networks</string>
+    <string name="quality_back">Back</string>
+    <string name="quality_subtitle">Find out if a hop is worth it</string>
+    <string name="main_menu_test_networks">Test networks</string>
+    <string name="main_test_networks">Test networks</string>
+
+    <string name="quality_sim_heading">What SwOp can measure</string>
+    <string name="quality_sim_is_data">%1$s is your mobile data SIM, so SwOp can measure signal, ping and speed on it.</string>
+    <string name="quality_sim_not_data">Mobile data is on %2$s, not %1$s. SwOp can only read signal for %1$s. To measure ping and speed too, make %1$s the mobile data SIM in Settings (on Samsung: Connections, SIM manager, Mobile data), then come back.</string>
+    <string name="quality_sim_data_off">Mobile data is switched off for %1$s, so only signal can be measured.</string>
+    <string name="quality_sim_none">No SIM chosen. Pick one on the main screen.</string>
+    <string name="quality_open_sim_settings">Open connection settings</string>
+
+    <string name="quality_level_heading">How much to measure</string>
+    <string name="quality_level_signal">Signal only (no data)</string>
+    <string name="quality_level_ping">Signal and ping (about 3 KB per network)</string>
+    <string name="quality_level_light">Quick speed test (up to about 0.5 MB per network)</string>
+    <string name="quality_level_standard">Fuller speed test (up to about 2 MB per network)</string>
+    <string name="quality_level_note">Ping and speed tests run over mobile data only, never Wi-Fi. Speeds from small downloads are quick estimates and usually read low on fast connections.</string>
+
+    <string name="quality_server_heading">Test server</string>
+    <string name="quality_server_none">No test server set. SwOp has no built-in server, so choose your own to measure ping and speed.</string>
+    <string name="quality_server_set">Set server</string>
+    <string name="quality_server_change">Change</string>
+    <string name="quality_server_dialog_title">Test server</string>
+    <string name="quality_server_hint">Link, for example https://…/file.bin</string>
+    <string name="quality_server_help">Any http or https link to a file of at least 2 MB, such as a file on your own server, or the garbage.php link of a LibreSpeed server. Ping times the connection to the same server. The server sees your IP address and which network you are on.</string>
+    <string name="quality_server_save">Save</string>
+    <string name="quality_server_clear">Clear</string>
+    <string name="quality_server_bad_empty">Enter a link.</string>
+    <string name="quality_server_bad_link">That is not a valid link.</string>
+    <string name="quality_server_bad_scheme">The link must start with http:// or https://.</string>
+    <string name="quality_server_http_warning">Plain http is fine for a home server, but some networks may alter or cache it.</string>
+
+    <string name="quality_switch_best">Move to the best network when done</string>
+    <string name="quality_switch_best_off">Off: go back to the network you started on.</string>
+    <string name="quality_usage">Test data used this month: %1$s of %2$s</string>
+
+    <string name="quality_check_current">Check this network</string>
+    <string name="quality_compare">Compare networks</string>
+    <string name="quality_stop">Stop</string>
+    <string name="quality_compare_note">Compare hops to each ticked network in turn, which takes about %1$d s per network, and needs Shizuku. Check this network works without Shizuku.</string>
+    <string name="quality_need_server_first">Set a test server first, or choose Signal only.</string>
+    <string name="quality_busy">A hop or test is already running.</string>
+
+    <string name="quality_results_heading">Results</string>
+    <string name="quality_results_none">No results yet.</string>
+    <string name="quality_badge_best">best</string>
+    <string name="quality_row_title">%1$s (%2$s)</string>
+    <string name="quality_row_signal">Signal: %1$s</string>
+    <string name="quality_row_ping">Ping: %1$s</string>
+    <string name="quality_row_speed">Speed: %1$s</string>
+    <string name="quality_row_data">Data used: %1$s</string>
+    <string name="quality_rating_good">good</string>
+    <string name="quality_rating_fair">fair</string>
+    <string name="quality_rating_poor">poor</string>
+    <string name="quality_signal_value">%1$s, %2$d dBm, %3$s</string>
+    <string name="quality_signal_bars">%1$s, %2$d of 4 bars, %3$s</string>
+    <string name="quality_signal_unknown">not reported</string>
+    <string name="quality_modem_estimate">Phone\'s own estimate: %1$s Mbit/s</string>
+    <string name="quality_ping_value">%1$d ms, %2$s</string>
+    <string name="quality_ping_failed">no answer, poor</string>
+    <string name="quality_ping_partial">%1$d of %2$d connects failed</string>
+    <string name="quality_speed_value">about %1$s Mbit/s, %2$s (quick estimate from %3$s)</string>
+    <string name="quality_hop_failed_row">Could not switch to this network.</string>
+
+    <string name="quality_step_testing_current">Testing the current network…</string>
+    <string name="quality_step_hopping">Switching to %1$s…</string>
+    <string name="quality_step_testing">Testing %1$s…</string>
+    <string name="quality_step_moving">Moving to %1$s…</string>
+
+    <string name="quality_verdict_good">No need to hop: %1$s looks good here.</string>
+    <string name="quality_verdict_fair">%1$s is usable here. Comparing may find something better.</string>
+    <string name="quality_verdict_poor">%1$s looks poor here. Try Compare networks to find a better one.</string>
+    <string name="quality_verdict_unknown">Not enough was measured to judge this network.</string>
+    <string name="quality_best">Best here: %1$s.</string>
+    <string name="quality_no_best">No network could be measured.</string>
+    <string name="quality_now_on">Now on %1$s.</string>
+    <string name="quality_move_failed">Could not move to %1$s.</string>
+    <string name="quality_stopped_early">Stopped early.</string>
+    <string name="quality_stopped_call">Stopped because a call is in progress.</string>
+    <string name="quality_needs_shizuku">Comparing needs Shizuku to switch networks. Check this network still works without it.</string>
+    <string name="quality_no_sim">No active SIM.</string>
+    <string name="quality_nothing_to_compare">There is no other ticked network to compare with.</string>
+    <string name="quality_hop_busy">Another hop is already running.</string>
+    <string name="quality_failed">Test failed: %1$s</string>
+    <string name="quality_unknown_network">Unknown network</string>
+    <string name="quality_another_sim">another SIM</string>
+
+    <string name="quality_note_no_server">No test server set, so only signal was measured.</string>
+    <string name="quality_note_not_data_sim">Mobile data is on %1$s, so only signal was measured.</string>
+    <string name="quality_note_data_off">Mobile data is off, so only signal was measured.</string>
+    <string name="quality_note_over_cap">This month\'s test data limit is used up, so only signal was measured.</string>
+    <string name="quality_note_no_link">Mobile data did not come up within %1$d s, so only signal was measured.</string>
+    <string name="quality_note_download_failed">Speed test failed: %1$s</string>
+</resources>
