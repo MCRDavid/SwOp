@@ -50,6 +50,8 @@ This file is the hand-over note between sessions. Update it after every working 
 - Log card buttons (13 November 2026): Copy log and Report a problem are stacked full width, because "Report a problem" wrapped to two lines on the phone and left the two buttons at different heights. The hop result log line prints "no name" when the network name is blank.
 - "Current" badge on the operator list now sits on the code line, right after the network code, instead of floating at the right of the name.
 
+- Tile long press network picker (Milestone 3, in review): a long press on the tile (QS_TILE_PREFERENCES, handled by `MainActivity`) now opens Android's Choose network list for the chosen SIM and closes again without showing SwOp. `core/NetworkPicker` starts `com.android.settings/.Settings$NetworkSelectActivity` with the int extra `android.provider.extra.SUB_ID` as the shell user, through `IActivityManager.startActivityAsUser` over Shizuku (calling package `com.android.shell`, the same path as `am start`). New stubs in `:hidden-api`: `android.app.IActivityManager`, `IApplicationThread`, `ProfilerInfo` (signature checked on AOSP android11, android14 and main). If Shizuku is not ready, there is no SIM, or the start fails, it falls back to `MobileNetworks.open` (Samsung Mobile networks, then `ACTION_NETWORK_OPERATOR_SETTINGS`, then wireless settings) with a toast. Also in the main screen menu as "Choose network (Android list)", which logs what happened. In AOSP main the screen is guarded by `SATELLITE_COMMUNICATION`; whether shell passes on One UI is known only from the maintainer's earlier manual test (it opened, then crashed without the extra). Not yet tested on the phone. Test plan under "Tile long press test plan".
+
 ## Next
 
 - Test the Quick Settings tile on the phone (plan under "Quick Settings tile").
@@ -79,6 +81,14 @@ Tile test plan (tests 1 to 3 passed on the phone, 7 November 2026; the rest stil
 5. Stop Shizuku and tap: Mobile networks should open with a toast.
 6. Lock the phone and tap from the lock screen: it should ask to unlock first.
 7. During a call, tap: expect "Not hopping during a call."
+
+## Tile long press test plan (not yet tested on the phone)
+
+1. With Shizuku running, pick "Choose network (Android list)" in the SwOp menu. Expect Android's network list for the Flexifone SIM (subId 10), and the log to say "Opened Choose network". If Settings crashes, note it: the extra may not be enough on One UI.
+2. Long press the SwOp tile. Expect the same list, with no SwOp screen in between.
+3. In the list, check it is for the Flexifone SIM, not Voxi (pick a network or just back out).
+4. Stop Shizuku and long press the tile. Expect Mobile networks and a toast.
+5. Copy the log or use Report a problem after test 1 if anything fails: the `SwOpNetworkPicker` lines show the start code or the exception.
 
 ## Discover networks and country presets
 

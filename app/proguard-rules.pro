@@ -12,3 +12,8 @@
 # cannot see their real bodies.
 -dontwarn com.android.internal.telephony.**
 -dontwarn android.telephony.**
+
+# Hidden activity manager stubs used by core/NetworkPicker (tile long press).
+-dontwarn android.app.IActivityManager**
+-dontwarn android.app.IApplicationThread
+-dontwarn android.app.ProfilerInfo

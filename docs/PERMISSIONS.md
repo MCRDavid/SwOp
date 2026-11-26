@@ -37,7 +37,13 @@ When you grant SwOp access in Shizuku, SwOp uses it for only these calls to Andr
 | `getCellNetworkScanResults` | Only when you tap "Discover networks": asks the modem to list the networks it can see (name, network code, and whether each is current, available or forbidden). SwOp passes `com.android.shell` as the calling package, because Android checks that the caller holds the location permission and the shell user does. Location must be switched on in Quick Settings for the search to work. SwOp itself still has no location permission and never reads your position. |
 | `requestNetworkScan`, `stopNetworkScan` | Only when you tap "Discover networks": the same search, but reporting networks every few seconds so SwOp can show progress. Same calling package and Location rules as above. If the phone refuses it, SwOp uses `getCellNetworkScanResults` instead. |
 
-Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls above, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
+SwOp also makes one call to Android's activity manager (`IActivityManager`) through Shizuku:
+
+| Call | What it does |
+| --- | --- |
+| `startActivityAsUser` | Only when you long press the Quick Settings tile or pick "Choose network (Android list)" in the menu: opens Android's own Choose network screen (`com.android.settings/.Settings$NetworkSelectActivity`) for the SIM you picked, the same as `adb shell am start` would. Ordinary apps are not allowed to open that screen. SwOp passes `com.android.shell` as the calling package and nothing else is started this way. If it fails, SwOp opens Mobile networks normally instead. |
+
+Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls listed here, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
 
 ## Discover networks and country presets
 

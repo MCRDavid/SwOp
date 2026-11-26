@@ -37,6 +37,7 @@ import rikka.shizuku.Shizuku
 import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.MobileNetworks
+import uk.daviduk.swop.core.NetworkPicker
 import uk.daviduk.swop.core.Operator
 import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
@@ -118,6 +119,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Long press on the Quick Settings tile: open the network picker for the chosen
+        // SIM and close again without showing SwOp. Only on a fresh start, not when
+        // Android recreates this screen.
+        if (savedInstanceState == null && intent?.action == ACTION_QS_TILE_PREFERENCES) {
+            if (openNetworkPicker(fromTile = true)) {
+                finish()
+                return
+            }
+        }
         // Draw behind the status and navigation bars (enforced from Android 15 anyway)
         // and pad the content by the bar sizes.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -135,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+                R.id.menu_choose_network -> openNetworkPicker(fromTile = false)
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
@@ -235,7 +246,8 @@ class MainActivity : AppCompatActivity() {
         Shizuku.removeRequestPermissionResultListener(permissionResult)
         HopEngine.removeListener(hopListener)
         io.shutdown()
-        discover.shutdown()
+        // Not set up when a tile long press closed this screen early in onCreate.
+        if (::discover.isInitialized) discover.shutdown()
         super.onDestroy()
     }
 
@@ -370,6 +382,30 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.mobile_networks_failed, Toast.LENGTH_LONG).show()
             log("Could not open any network settings screen")
         }
+    }
+
+    /**
+     * Opens Android's Choose network list for the chosen SIM through Shizuku, or
+     * Mobile networks if that is not possible. Returns true if any screen opened.
+     * Before setContentView (tile long press) the log view does not exist yet, so
+     * lines go to [AppLog] through NetworkPicker only.
+     */
+    private fun openNetworkPicker(fromTile: Boolean): Boolean {
+        val result = NetworkPicker.open(this)
+        val line = when (result) {
+            NetworkPicker.Result.Picker -> "Opened Choose network"
+            is NetworkPicker.Result.Fallback -> "Choose network not opened (${result.why}), opened ${result.screen}"
+            is NetworkPicker.Result.Failed -> "Could not open Choose network (${result.why}) or any network settings screen"
+        }
+        if (!fromTile) log(line)
+        when (result) {
+            NetworkPicker.Result.Picker -> Unit
+            is NetworkPicker.Result.Fallback ->
+                Toast.makeText(this, R.string.picker_fallback, Toast.LENGTH_LONG).show()
+            is NetworkPicker.Result.Failed ->
+                Toast.makeText(this, R.string.mobile_networks_failed, Toast.LENGTH_LONG).show()
+        }
+        return result !is NetworkPicker.Result.Failed
     }
 
     private fun refreshSims() {
@@ -585,6 +621,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
+        /** TileService.ACTION_QS_TILE_PREFERENCES, sent by a long press on the tile. */
+        const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
         const val REQUEST_SHIZUKU = 1
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
