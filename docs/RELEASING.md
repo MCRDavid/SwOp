@@ -77,7 +77,7 @@ Things that commonly break reproducibility, and their state in SwOp:
 | Risk | State |
 | --- | --- |
 | Dependency metadata blob signed by Google | Off (`dependenciesInfo` in `app/build.gradle.kts`) |
-| Different JDK on F-Droid's server | Checked by the JDK 21 report step. If it differs, pin JDK 17 with `sudo:` lines in the F-Droid metadata |
+| Different JDK on F-Droid's server | JDK 17 and JDK 21 builds were identical on 26 November 2026 (first run of the check). If a future build differs, pin JDK 17 with `sudo:` lines in the F-Droid metadata |
 | `baseline.prof` from AndroidX profileinstaller | Covered by the two-build comparison |
 | VCS info file (`META-INF/version-control-info.textproto`) | Holds the commit hash; F-Droid builds the same tagged commit, so it should match. Unverified until the first F-Droid build |
 | Uncommitted or ignored files at build time | Release workflow builds from a clean checkout of the tag |
