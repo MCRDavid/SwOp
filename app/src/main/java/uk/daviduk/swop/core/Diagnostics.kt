@@ -66,6 +66,26 @@ object Diagnostics {
                     line("Runs as: ${if (uid == 0) "root" else if (uid == 2000) "shell" else "uid $uid"}")
                 }
             }
+            ShizukuWatch.note(app, state)
+            val battery = ShizukuWatch.shizukuBatteryUnrestricted(app)
+            line("Shizuku battery unrestricted: ${battery ?: "unknown (not installed?)"}")
+            val last = ShizukuWatch.lastRunningMillis(app)
+            line("Last seen running: ${if (last > 0) time(last) else "never"}")
+        }
+
+        section("Shizuku starts and stops (oldest first)")
+        safely("Shizuku history") {
+            val events = ShizukuWatch.events(app)
+            if (events.isEmpty()) line("None recorded.")
+            events.forEach {
+                val what = when (it.kind) {
+                    ShizukuWatch.Kind.STARTED -> "seen running"
+                    ShizukuWatch.Kind.STOPPED -> "stopped (seen as it happened)"
+                    ShizukuWatch.Kind.FOUND_STOPPED -> "found stopped"
+                }
+                val before = if (it.lastRunningMillis > 0) ", last seen running ${time(it.lastRunningMillis)}" else ""
+                line("${time(it.atMillis)} $what$before")
+            }
         }
 
         section("SIMs")
