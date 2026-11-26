@@ -1,17 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SwOp</string>
-    <string name="milestone_note">Milestone 1 test build. This screen checks whether network selection through Shizuku works on this phone.</string>
-    <string name="shizuku_heading">Shizuku</string>
     <string name="grant_shizuku">Grant Shizuku permission</string>
-    <string name="sim_heading">SIM</string>
     <string name="grant_phone">Allow SwOp to see your SIMs</string>
-    <string name="network_heading">Current network</string>
-    <string name="refresh">Refresh</string>
-    <string name="hop_o2">Hop to O2 (23410)</string>
-    <string name="hop_ee">Hop to EE (23430)</string>
-    <string name="hop_three">Hop to Three (23420)</string>
-    <string name="hop_next">Hop to next ticked network (as the tile will)</string>
     <string name="back_auto">Back to automatic</string>
     <string name="log_heading">Activity log</string>
     <string name="copy_log">Copy log</string>
