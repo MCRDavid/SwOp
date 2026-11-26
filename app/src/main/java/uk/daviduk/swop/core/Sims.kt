@@ -11,8 +11,8 @@ import android.telephony.TelephonyManager
  * Active SIMs and the chosen one.
  *
  * Always pass [SubscriptionInfo.getSubscriptionId] to ITelephony, never the slot index.
- * On the test phone (One UI, dual SIM) slot 2 is subId 10, so mixing them up would
- * target the wrong SIM or none.
+ * On the test phone (One UI, dual SIM) slot 2 was subId 10, so mixing them up would
+ * target the wrong SIM or none. SubIds change when a SIM or eSIM is replaced.
  */
 object Sims {
 
@@ -31,11 +31,23 @@ object Sims {
         }
     }
 
-    /** A SIM whose display or carrier name contains "Flexi", if any. */
-    fun suggested(list: List<SubscriptionInfo>): SubscriptionInfo? =
+    /**
+     * The SIM to suggest: one whose display or carrier name contains "Flexi" (a known
+     * multi-network SIM), otherwise the phone's mobile data SIM, so other providers
+     * get a sensible default too. Null if neither is in [list].
+     */
+    fun suggested(list: List<SubscriptionInfo>): SubscriptionInfo? {
         list.firstOrNull { "${it.displayName} ${it.carrierName}".contains("flexi", ignoreCase = true) }
+            ?.let { return it }
+        val dataSubId = SubscriptionManager.getDefaultDataSubscriptionId()
+        return list.firstOrNull { it.subscriptionId == dataSubId }
+    }
 
-    /** The saved choice if still active, otherwise the suggested SIM, otherwise the first. */
+    /**
+     * The saved choice if still active, otherwise the suggested SIM, otherwise the
+     * first. A saved subId that is no longer active (for example after moving to a
+     * new eSIM, which gets a new subId) is ignored, so the detected SIM is used.
+     */
     fun chosen(context: Context): SubscriptionInfo? {
         val list = active(context)
         val saved = Prefs(context).subId
