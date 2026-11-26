@@ -43,13 +43,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Hop history (core.HopLog), opened from the main screen menu. -->
-        <activity
-            android:name=".history.HopHistoryActivity"
-            android:exported="false"
-            android:label="@string/history_title"
-            android:parentActivityName=".MainActivity" />
-
         <!-- Shared hop trigger for the widget and shortcuts. Not exported: only our own
              PendingIntents can reach it. -->
         <receiver

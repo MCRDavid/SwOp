@@ -439,11 +439,39 @@
                             android:layout_height="wrap_content"
                             android:text="@string/report_problem" />
 
+                        <!-- Saved hops (core.HopLog, kept between launches and including
+                             tile and widget hops), then this session's lines. -->
+                        <TextView
+                            style="@style/SwOp.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:accessibilityHeading="true"
+                            android:text="@string/saved_hops_heading" />
+
+                        <TextView
+                            android:id="@+id/savedHops"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textIsSelectable="true"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            style="@style/SwOp.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:accessibilityHeading="true"
+                            android:text="@string/session_log_heading" />
+
                         <TextView
                             android:id="@+id/log"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="monospace"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textIsSelectable="true"

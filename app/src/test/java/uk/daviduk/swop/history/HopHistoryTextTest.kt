@@ -14,10 +14,39 @@ class HopHistoryTextTest {
         success = "Success",
         failures = mapOf("TIMEOUT" to "Failed: timed out"),
         failedOther = "Failed",
+        simFormat = "%1${'$'}s, slot %2${'$'}d",
+        unknownSim = "unknown SIM",
+        routeFormat = "From %1${'$'}s to %2${'$'}s.",
+        backToAutomatic = "Back to automatic.",
+        leftManual = "Left on manual.",
     )
 
-    private fun entry(t: Long = 0, failure: String? = null, targetName: String = "O2", targetNumeric: String = "23410") =
-        HopLog.Entry(t, 10, targetNumeric, targetName, "23430", "EE", "23410", "O2", 4200, true, failure, "Now on O2", null)
+    private fun entry(
+        t: Long = 0,
+        failure: String? = null,
+        targetName: String = "O2",
+        targetNumeric: String = "23410",
+        simName: String = "",
+        simSlot: Int = 0,
+    ) = HopLog.Entry(t, 10, targetNumeric, targetName, "23430", "EE", "23410", "O2", 4200, true, failure, "Now on O2.", null, simName, simSlot)
+
+    @Test
+    fun simPrefersCurrentThenSaved() {
+        assertEquals("Flexi, slot 2", HopHistoryText.sim(entry(simName = "Old", simSlot = 1), "Flexi" to 2, words))
+        assertEquals("Old, slot 1", HopHistoryText.sim(entry(simName = "Old", simSlot = 1), null, words))
+        assertEquals("unknown SIM", HopHistoryText.sim(entry(), null, words))
+    }
+
+    @Test
+    fun lineForSuccessAndFailure() {
+        assertEquals(
+            "25 Nov 21:51  O2 (23410): Success, 4.2 s\nFlexi, slot 2. From EE (23430) to O2 (23410). Back to automatic.",
+            HopHistoryText.line(entry(), "25 Nov 21:51", "Flexi" to 2, words),
+        )
+        val failed = HopHistoryText.line(entry(failure = "TIMEOUT"), "t", null, words)
+        assertTrue(failed.startsWith("t  O2 (23410): Failed: timed out, 4.2 s\nunknown SIM."))
+        assertTrue(failed.endsWith("Back to automatic. Now on O2."))
+    }
 
     @Test
     fun networkLabel() {
@@ -57,9 +86,9 @@ class HopHistoryTextTest {
     /** Every HopFailure needs its own label on the screen. */
     @Test
     fun everyFailureHasAString() {
-        val strings = File("src/main/res/values/strings_history.xml").readText()
+        val strings = File("src/main/res/values/strings_saved_hops.xml").readText()
         HopHistoryText.failureNames.forEach {
-            assertTrue("Missing label for $it", strings.contains("name=\"history_failed_${it.lowercase()}\""))
+            assertTrue("Missing label for $it", strings.contains("name=\"saved_hops_failed_${it.lowercase()}\""))
         }
     }
 }
