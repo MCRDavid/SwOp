@@ -34,6 +34,8 @@ This file is the hand-over note between sessions. Update it after every working 
 
 ## In progress
 
+- v1.0 release preparation (26 November 2026, in review): version is now 1.0.0 (versionCode 2) with changelog `2.txt`; store description lists the real features. `release.yml` signs with build-tools 34.0.0 apksigner (F-Droid says 35+ gives APKs its signature copy cannot verify), turns off v4 signing and checks the release APK for bundled framework classes. New `reproducible.yml` builds the unsigned release APK twice in different directories and fails if they differ (`scripts/compare-apks.py`), plus a JDK 21 report-only build. `docs/RELEASING.md` (key creation, secrets, tagging, F-Droid steps), `docs/fdroid/uk.daviduk.swop.yml` (draft fdroiddata metadata using upstream-signed reproducible builds) and `docs/DEVELOPER_VERIFICATION.md`. Still needed from the maintainer: release key and secrets, repo made public, tag push, fdroiddata merge request, Google verification. Shizuku is not in the main F-Droid repo (package page 404), so README now points to Shizuku's download page.
+
 - Milestone 1 is confirmed on the target phone (test 2 below).
 - Milestone 2 step 1, shared core, is in review (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
 
