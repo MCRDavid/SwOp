@@ -19,13 +19,10 @@
     <string name="sim_none">No active SIM found.</string>
     <string name="sim_needs_permission">Allow SwOp to see your SIMs first.</string>
 
-    <string name="network_line">Network: %1$s (%2$s)</string>
     <string name="network_none">none</string>
     <string name="network_no_code">no code</string>
-    <string name="signal_line">Signal: %1$s</string>
     <string name="signal_level">%1$d of 4</string>
     <string name="signal_unknown">unknown</string>
-    <string name="mode_line">Selection mode: %1$s</string>
     <string name="mode_checking">checking</string>
     <string name="mode_automatic">automatic</string>
     <string name="mode_manual">manual</string>
@@ -54,7 +51,6 @@
     <string name="operator_add_code_hint">Network code (MCC and MNC), for example 20801</string>
     <string name="operator_add_help">The network code is 5 or 6 digits: the 3 digit country code followed by the network code. Your SIM must be allowed to use the network.</string>
     <string name="operator_add_confirm">Add</string>
-    <string name="operators_reset">Reset to defaults</string>
     <string name="operators_reset_title">Reset the network list?</string>
     <string name="operators_reset_message">This puts back EE, O2, Three and Vodafone in the default order and ticks, and removes any networks you added.</string>
     <string name="operators_reset_confirm">Reset</string>
@@ -68,7 +64,6 @@
 
     <!-- Redesigned main screen -->
     <string name="main_tagline">Switch or swap operator</string>
-    <string name="main_more_options">More options</string>
     <string name="main_now_on">NOW ON</string>
     <string name="main_network_detail">%1$s  ·  Signal %2$s</string>
     <string name="main_network_summary">Now on %1$s, code %2$s. Signal %3$s. Selection mode %4$s.</string>
