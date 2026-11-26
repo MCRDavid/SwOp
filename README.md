@@ -55,7 +55,7 @@ Note: these are hidden Android APIs. They can change between Android versions an
 3. Open Shizuku and follow its "Start via Wireless debugging" steps to pair it.
 4. Open SwOp and grant it Shizuku permission when asked.
 
-Shizuku stops when the phone restarts, so you need to start it again after each reboot. Shizuku's own guide has the most up to date steps.
+Shizuku stops when the phone restarts, so you need to start it again after each reboot. Shizuku's own guide has the most up to date steps. If Shizuku keeps stopping, or you need to start it without Wi-Fi, see [Keeping Shizuku running](docs/SHIZUKU.md).
 
 ## Requirements
 
