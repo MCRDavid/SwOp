@@ -135,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+                R.id.menu_test_networks -> openNetworkTests()
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
@@ -192,6 +193,7 @@ class MainActivity : AppCompatActivity() {
         }
         hopNext.setOnClickListener { hop(null) }
         backAuto.setOnClickListener { backToAutomatic() }
+        findViewById<Button>(R.id.testNetworks).setOnClickListener { openNetworkTests() }
         findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
         findViewById<Button>(R.id.reportProblem).setOnClickListener { ReportProblem.show(this) }
@@ -362,6 +364,10 @@ class MainActivity : AppCompatActivity() {
      * Opens the phone's own Mobile networks screen, so the network can be changed by
      * hand when Shizuku is not running.
      */
+    private fun openNetworkTests() {
+        startActivity(Intent(this, uk.daviduk.swop.quality.NetworkTestActivity::class.java))
+    }
+
     private fun openMobileNetworks() {
         val opened = MobileNetworks.open(this)
         if (opened != null) {

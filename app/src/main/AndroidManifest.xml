@@ -8,6 +8,15 @@
          shortService type needs no extra permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
+    <!-- Network tests only (Test networks screen): ping and capped speed tests to the
+         user's own test server over mobile data. Nothing is sent unless the user
+         sets a server and taps a test button. CHANGE_NETWORK_STATE lets SwOp ask for
+         the mobile data network so tests skip Wi-Fi. All three are normal permissions,
+         granted at install. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+
     <!-- Package visibility (Android 11+) so core.MobileNetworks can check which
          network settings screen exists and is exported before opening it, and so
          the "Open Shizuku" button can find the Shizuku app's launcher screen. -->
@@ -42,6 +51,12 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".quality.NetworkTestActivity"
+            android:exported="false"
+            android:label="@string/quality_title"
+            android:parentActivityName=".MainActivity" />
 
         <!-- Shared hop trigger for the widget and shortcuts. Not exported: only our own
              PendingIntents can reach it. -->
