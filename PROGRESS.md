@@ -36,6 +36,8 @@ This file is the hand-over note between sessions. Update it after every working 
 
 - Nothing on `main` is waiting for review. Parallel threads (26 November 2026): Milestone 3 tile long press picker, v1.0 release prep, and a hop log viewer.
 
+- Network tests, start of Milestone 5 (26 November 2026, in review). Asked for: an automated ping or throughput test to tell whether a hop is needed and which network is best, for any provider, not only Flexifone. See "Network tests" below.
+
 ## Merged since Milestone 2 (moved from "In progress" on 26 November 2026)
 
 - Milestone 2 step 1, shared core, merged (PR #12) (see "Shared core" below). The test screen now hops through it and has a "Hop to next ticked network" button that behaves like the tile will.
@@ -215,3 +217,30 @@ Test 4, 7 November 2026, same phone, build from main after PR #21 (discover and 
 - Drag to reorder uses plain views: the dragged row follows the finger and neighbours are moved round it, never the dragged row itself, because removing a view mid touch cancels the gesture. No auto scroll while dragging, which is fine for a short list but may need adding if people keep many custom codes.
 - The main screen watches the chosen SIM with the deprecated `PhoneStateListener` (works on every version from minSdk 30). It only triggers a refresh and reads the network from `TelephonyManager`, because Android may blank the operator fields in `ServiceState` for apps without location permission (my understanding of AOSP, not checked on the phone).
 - CI debug builds are signed with one fixed debug key from the repository secret `DEBUG_KEYSTORE_BASE64` (base64 of a PKCS12 keystore, alias `androiddebugkey`, passwords `android`, the Android Gradle plugin defaults). It is never committed. Without the secret, CI falls back to a cached key per branch, which caused "App not installed" when updating between builds from different branches (found on the phone, 7 November 2026). Uninstall once after switching to the fixed key.
+
+
+## Network tests (Milestone 5 start)
+
+- New screen `quality/NetworkTestActivity`, opened from "Test networks" on the main screen's network card and the menu. Work runs in `quality/NetworkTests` (single background thread, listeners on the main thread, like HopEngine).
+- Levels (`TestLevel`, saved in prefs file `swop_quality`): Signal only (default, no data), Signal and ping (5 TCP connects, about 3 KB), Quick speed (up to 500 KB or 3 s), Fuller speed (up to 2 MB or 5 s). Monthly total of test data, data tests refuse once it reaches 25 MB.
+- Signal: `quality/SignalReader` reads RSRP, RSRQ and SINR from `SignalStrength.getCellSignalStrengths()` (5G NR first, then 4G, 3G, 2G). No data.
+- Data SIM check: `quality/DataSim` compares the chosen SIM with `SubscriptionManager.getDefaultDataSubscriptionId()` and reads `isDataEnabled`. Nothing is assumed about the provider, and the subId is always read live (the Flexifone SIM is now a V3 eSIM, so the old subId 10 may have changed). If the chosen SIM is not the data SIM, only signal is measured and the screen says how to switch the data SIM. SwOp never changes the data SIM itself.
+- Traffic goes over mobile data only: `quality/CellularLink` uses `requestNetwork` with `TRANSPORT_CELLULAR` and a `TelephonyNetworkSpecifier` for the subId, and probes are bound to that `Network`. Unverified on One UI whether this works while on Wi-Fi.
+- Ping is TCP connect time to the test server's host and port (median of 5), because apps cannot send ICMP. Speed reads a capped download (Range header plus byte and time caps) and uses the second half of the transfer, labelled "quick estimate". Body bytes are counted; connect and TLS overhead are estimates (`Probes.CONNECT_COST_BYTES`, `REQUEST_OVERHEAD_BYTES`).
+- No default server: the user enters any http or https link (a large file, or a LibreSpeed `garbage.php` link). The diagnostics report says only whether a server is set, never the link.
+- "Check this network" needs no Shizuku, so it still works when Shizuku has stopped. It rates the network good, fair or poor (worst of signal, ping and speed) and says whether a hop looks worth trying.
+- "Compare networks" needs Shizuku: tests the current network, hops to each other ticked network with `HopEngine.hopToNow` (new, blocking, same safety checks) and tests it after a 3 s settle, then moves to the best (score in `Assess.score`, speed counts double) or back to the start (setting). Stops on a call. Each hop returns to automatic (hop setting), so a killed process leaves the SIM on a working network. Screen stays on while it runs. No foreground service yet.
+- Thresholds (`quality/Quality.kt`) are guesses, not measured: RSRP good from -95 dBm, fair from -110; ping good under 80 ms, fair under 200; speed good from 10 Mbit/s, fair from 2. Tune from real results. Unit tests in `QualityTest`.
+- New permissions: `INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE` (all normal, granted at install). README, store text and `docs/PERMISSIONS.md` updated. Check Play Protect still accepts the build.
+
+Network test plan (on the phone):
+
+1. Install the PR build. Check Play Protect accepts it (new internet permission).
+2. Open Test networks. The top card should name your mobile data SIM correctly. Note whether it says the chosen SIM is the data SIM.
+3. With Signal only, tap Check this network. Expect signal in dBm with a rating and a verdict. Repeat with Shizuku stopped: it should still work.
+4. Set a test server (a link to a file of 2 MB or more), choose Quick speed, turn Wi-Fi on, and tap Check this network. Ping and speed should appear. Check in Settings, Data usage that the bytes went over mobile data, not Wi-Fi.
+5. With Shizuku running, tap Compare networks. Each ticked network should be hopped to and tested, then the SIM should move to the one marked best. Note how long the whole run took.
+6. Pick the SIM that is not the data SIM and run Check this network with Quick speed: it should measure signal only and explain why.
+7. Copy the log (main screen) and paste it into the report.
+
+Open questions: does `requestNetwork` for the data SIM work while on Wi-Fi on One UI; is the phone's own speed estimate meaningful; how close is the 500 KB estimate to a full speed test; how long after a hop does data come back.
