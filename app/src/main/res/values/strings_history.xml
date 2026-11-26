@@ -17,7 +17,7 @@
     <string name="history_after">After</string>
     <string name="history_sim">SIM</string>
     <string name="history_sim_known">%1$s, slot %2$d</string>
-    <string name="history_sim_unknown">SIM no longer active (id %d)</string>
+    <string name="history_sim_unknown">Unknown SIM</string>
     <string name="history_took">Took %s</string>
     <string name="history_auto_yes">Back to automatic</string>
     <string name="history_auto_no">Left on manual</string>

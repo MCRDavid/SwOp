@@ -90,8 +90,10 @@ class HopHistoryActivity : AppCompatActivity() {
                 val attr = if (entry.failure == null) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError
                 setTextColor(MaterialColors.getColor(this, attr))
             }
-            row.findViewById<TextView>(R.id.hopSim).text =
-                sims[entry.subId] ?: getString(R.string.history_sim_unknown, entry.subId)
+            row.findViewById<TextView>(R.id.hopSim).text = sims[entry.subId]
+                ?: entry.simName.takeIf { it.isNotBlank() && entry.simSlot > 0 }
+                    ?.let { getString(R.string.history_sim_known, it, entry.simSlot) }
+                ?: getString(R.string.history_sim_unknown)
             row.findViewById<TextView>(R.id.hopBefore).text =
                 HopHistoryText.network(entry.beforeName, entry.beforeNumeric, words)
             row.findViewById<TextView>(R.id.hopAfter).text =
@@ -100,9 +102,11 @@ class HopHistoryActivity : AppCompatActivity() {
                 getString(R.string.history_took, HopHistoryText.seconds(entry.durationMillis)),
                 getString(if (entry.returnedToAutomatic) R.string.history_auto_yes else R.string.history_auto_no),
             ).joinToString(". ", postfix = ".")
+            // On success the message ("Now on O2.") repeats the After row, so only
+            // failures show it.
             row.findViewById<TextView>(R.id.hopMessage).apply {
                 text = entry.message
-                visibility = if (entry.message.isBlank()) View.GONE else View.VISIBLE
+                visibility = if (entry.failure == null || entry.message.isBlank()) View.GONE else View.VISIBLE
             }
             list.addView(row)
         }
