@@ -87,7 +87,7 @@ class HopHistoryActivity : AppCompatActivity() {
             )
             row.findViewById<TextView>(R.id.hopOutcome).apply {
                 text = HopHistoryText.outcome(entry, words)
-                val attr = if (entry.failure == null) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorError
+                val attr = if (entry.failure == null) androidx.appcompat.R.attr.colorPrimary else androidx.appcompat.R.attr.colorError
                 setTextColor(MaterialColors.getColor(this, attr))
             }
             row.findViewById<TextView>(R.id.hopSim).text =
