@@ -42,6 +42,7 @@ import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.history.HopHistoryActivity
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
 import java.text.SimpleDateFormat
@@ -135,6 +136,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+                R.id.menu_history -> startActivity(Intent(this, HopHistoryActivity::class.java))
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
