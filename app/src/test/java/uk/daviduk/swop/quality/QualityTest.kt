@@ -1,0 +1,101 @@
+package uk.daviduk.swop.quality
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class QualityTest {
+
+    private fun sig(dbm: Int?, level: Int = 3, radio: String = "4G") = SignalReading(level, radio, dbm)
+
+    @Test fun median() {
+        assertNull(QualityMath.median(emptyList()))
+        assertEquals(5L, QualityMath.median(listOf(9, 5, 1)))
+        assertEquals(4L, QualityMath.median(listOf(1, 3, 5, 9)))
+    }
+
+    @Test fun signalRatingUsesRsrpOn4gAnd5g() {
+        assertEquals(Rating.GOOD, Assess.signal(sig(-90)))
+        assertEquals(Rating.FAIR, Assess.signal(sig(-105)))
+        assertEquals(Rating.POOR, Assess.signal(sig(-118, level = 4)))
+        assertEquals(Rating.GOOD, Assess.signal(sig(-80, radio = "5G")))
+    }
+
+    @Test fun signalRatingFallsBackToBars() {
+        assertEquals(Rating.POOR, Assess.signal(sig(null, level = 1)))
+        assertEquals(Rating.FAIR, Assess.signal(sig(-70, level = 2, radio = "3G")))
+        assertEquals(Rating.UNKNOWN, Assess.signal(sig(null, level = -1)))
+        assertEquals(Rating.UNKNOWN, Assess.signal(null))
+    }
+
+    @Test fun latencyAndSpeedRatings() {
+        assertEquals(Rating.GOOD, Assess.latency(LatencyResult(listOf(40, 50, 60), 0)))
+        assertEquals(Rating.POOR, Assess.latency(LatencyResult(listOf(400), 0)))
+        assertEquals(Rating.POOR, Assess.latency(LatencyResult(emptyList(), 5)))
+        assertEquals(Rating.UNKNOWN, Assess.latency(null))
+        assertEquals(Rating.FAIR, Assess.speed(SpeedResult(1, 1, 5.0, null)))
+    }
+
+    @Test fun overallIsTheWorstMeasured() {
+        val r = QualityResult("23410", "O2", signal = sig(-85), latency = LatencyResult(listOf(300), 0))
+        assertEquals(Rating.POOR, Assess.overall(r))
+        assertEquals(Rating.UNKNOWN, Assess.overall(QualityResult("1", "x")))
+        assertEquals(Rating.POOR, Assess.overall(QualityResult("1", "x", hopFailed = true)))
+    }
+
+    @Test fun bestPrefersFasterNetwork() {
+        val slow = QualityResult("23410", "O2", signal = sig(-85), latency = LatencyResult(listOf(40), 0),
+            speed = SpeedResult(500_000, 3000, 1.5, 100))
+        val fast = QualityResult("23420", "Three", signal = sig(-100), latency = LatencyResult(listOf(60), 0),
+            speed = SpeedResult(500_000, 300, 30.0, 80))
+        val failed = QualityResult("23430", "EE", hopFailed = true)
+        assertEquals("23420", Assess.best(listOf(slow, failed, fast))?.numeric)
+        assertNull(Assess.best(listOf(failed)))
+    }
+
+    @Test fun bestOnSignalOnly() {
+        val a = QualityResult("1", "A", signal = sig(-112))
+        val b = QualityResult("2", "B", signal = sig(-92))
+        assertEquals("2", Assess.best(listOf(a, b))?.numeric)
+    }
+
+    @Test fun speedUsesSecondHalf() {
+        // First half slow (250 KB in 900 ms), second half fast (250 KB in 100 ms).
+        val samples = listOf(0L to 16_000L, 900L to 250_000L, 1000L to 500_000L)
+        assertEquals(20.0, QualityMath.estimateMbps(samples), 0.01)
+    }
+
+    @Test fun speedFallsBackToWholeTransfer() {
+        val samples = listOf(0L to 10_000L, 50L to 20_000L, 200L to 40_000L)
+        assertEquals(1.6, QualityMath.estimateMbps(samples), 0.01)
+        assertEquals(0.0, QualityMath.estimateMbps(emptyList()), 0.0)
+        assertEquals(0.0, QualityMath.estimateMbps(listOf(0L to 1000L)), 0.0)
+    }
+
+    @Test fun serverUrl() {
+        val ok = ServerUrl.parse(" https://speed.example.org/backend/garbage.php?ckSize=1 ")
+        assertTrue(ok is ServerUrl.Parsed.Ok)
+        ok as ServerUrl.Parsed.Ok
+        assertEquals("speed.example.org", ok.host)
+        assertEquals(443, ok.port)
+        assertEquals(8080, (ServerUrl.parse("http://192.168.1.2:8080/f.bin") as ServerUrl.Parsed.Ok).port)
+        assertEquals(ServerUrl.Parsed.Bad(ServerUrl.Reason.EMPTY), ServerUrl.parse("  "))
+        assertEquals(ServerUrl.Parsed.Bad(ServerUrl.Reason.NOT_HTTP), ServerUrl.parse("ftp://x.org/f"))
+        assertEquals(ServerUrl.Parsed.Bad(ServerUrl.Reason.NOT_A_LINK), ServerUrl.parse("speed test"))
+    }
+
+    @Test fun dataUsageResetsEachMonth() {
+        val u = DataUsage("2026-11", 1000)
+        assertEquals(DataUsage("2026-11", 1500), u.plus("2026-11", 500))
+        assertEquals(DataUsage("2026-12", 500), u.plus("2026-12", 500))
+        assertEquals(0L, u.forMonth("2027-01").bytes)
+    }
+
+    @Test fun levels() {
+        assertEquals(TestLevel.SIGNAL, TestLevel.fromName(null))
+        assertEquals(TestLevel.LIGHT, TestLevel.fromName("LIGHT"))
+        assertTrue(!TestLevel.SIGNAL.usesData)
+        assertTrue(TestLevel.PING.needsServer)
+    }
+}
