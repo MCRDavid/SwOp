@@ -279,7 +279,7 @@ class NetworkTestActivity : AppCompatActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .create()
         dialog.setOnShowListener {
-            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 when (val p = ServerUrl.parse(input.text?.toString().orEmpty())) {
                     is ServerUrl.Parsed.Ok -> {
                         prefs.serverUrl = p.url
