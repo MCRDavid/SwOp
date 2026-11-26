@@ -1,6 +1,6 @@
 # SwOp roadmap: UI polish and a low-data network comparison
 
-Status: design only. Nothing here is built yet. Milestones 1 to 3 in `PROGRESS.md` come first, and nothing below starts until Milestone 1 is confirmed on a real phone.
+Status: design only. Milestones 1 and 2 are done and Milestone 1 is confirmed on a real phone (see `PROGRESS.md`). Some Part A items were delivered early by the Material 3 redesign (PR #36): system light and dark theme, wallpaper colours on Android 12 and later, and strings in resource files. Nothing in Part B is built yet.
 
 Items marked **Unverified** are educated guesses that need checking on a device or against current documentation before any code depends on them.
 
@@ -24,9 +24,9 @@ Items marked **Unverified** are educated guesses that need checking on a device 
 - Large touch targets, content descriptions on every icon, and text that survives 200% font scale.
 - Move all strings into `res/values/strings.xml` (en-GB) so the app can be translated.
 
-### Open decision: views or Compose
+### Views or Compose (decided)
 
-The app currently uses plain framework views and no AndroidX. Jetpack Compose would make the card list and charts much easier but adds AndroidX dependencies (Apache-2.0, from Google's Maven, which F-Droid accepts). Recommendation: decide at the start of Milestone 2, because switching later means rewriting the screen. Either choice is F-Droid friendly.
+The app currently uses plain framework views and no AndroidX. Jetpack Compose would make the card list and charts much easier but adds AndroidX dependencies (Apache-2.0, from Google's Maven, which F-Droid accepts). Decided (November 2026): views with AndroidX AppCompat and Google's Material Components, not Compose. Charts, if added, would still use the framework `Canvas`.
 
 ### History
 

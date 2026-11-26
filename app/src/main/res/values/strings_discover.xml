@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings for "Discover networks" and "Add networks by country". -->
 <resources>
-    <string name="discover_button">Discover networks</string>
-    <string name="country_button">Add networks by country</string>
     <string name="discover_help">Discover networks asks the phone to search for every network it can see on the chosen SIM. Add networks by country lists known network codes, which helps abroad.</string>
 
     <string name="discover_needs_shizuku">Start Shizuku and grant SwOp permission first.</string>
