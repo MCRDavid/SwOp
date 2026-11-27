@@ -56,6 +56,7 @@ object NetworkPicker {
     fun open(context: Context): Result {
         val why = tryPicker(context) ?: return Result.Picker
         Log.i(TAG, "Choose network not opened: $why. Trying Mobile networks.")
+        logCandidates(context)
         val screen = MobileNetworks.open(context)
         return if (screen != null) Result.Fallback(screen, why) else Result.Failed(why)
     }
@@ -91,6 +92,33 @@ object NetworkPicker {
             0, 0, null, null, currentUserId(),
         )
     }
+
+    /**
+     * Logs the network selection screens the phone has, with whether each is exported
+     * and which permission guards it, so a failed open can be diagnosed from the log
+     * or a problem report. Phones differ: One UI may move or guard these screens.
+     */
+    private fun logCandidates(context: Context) {
+        for (pkg in listOf(CHOOSE_NETWORK.packageName, "com.samsung.android.app.telephonyui")) {
+            try {
+                @Suppress("DEPRECATION")
+                val info = context.packageManager.getPackageInfo(
+                    pkg, android.content.pm.PackageManager.GET_ACTIVITIES or android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS,
+                )
+                val found = info.activities.orEmpty().filter { a ->
+                    KEYWORDS.any { a.name.contains(it, ignoreCase = true) }
+                }
+                if (found.isEmpty()) Log.i(TAG, "$pkg: no network selection screens found")
+                for (a in found) {
+                    Log.i(TAG, "$pkg: ${a.name} exported=${a.exported} permission=${a.permission ?: "none"} enabled=${a.enabled}")
+                }
+            } catch (e: Exception) {
+                Log.i(TAG, "$pkg: cannot list screens (${e.javaClass.simpleName})")
+            }
+        }
+    }
+
+    private val KEYWORDS = listOf("NetworkSelect", "NetworkOperator", "ChooseNetwork", "NetworkSearch", "ManualSelect")
 
     /** Android user id of this process (UserHandle.myUserId is hidden). */
     private fun currentUserId(): Int = Process.myUid() / 100_000

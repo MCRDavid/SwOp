@@ -14,6 +14,7 @@
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.samsung.android.app.telephonyui" />
+        <package android:name="com.android.settings" />
         <intent>
             <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
         </intent>
@@ -37,10 +38,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Long press on the Quick Settings tile opens SwOp instead of App info. -->
+            <!-- Long press on the Quick Settings tile (stock Android) opens the network
+                 picker. One UI uses long press to edit tiles instead, hence the
+                 "Choose network" tile and launcher shortcut below. -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Shared hop trigger for the widget and shortcuts. Not exported: only our own
@@ -55,6 +61,18 @@
             android:exported="true"
             android:icon="@drawable/ic_tile_hop"
             android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Second Quick Settings tile: tap opens Android's Choose network list. -->
+        <service
+            android:name=".tile.PickerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_globe"
+            android:label="@string/picker_tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

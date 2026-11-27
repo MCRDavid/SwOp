@@ -122,7 +122,8 @@ class MainActivity : AppCompatActivity() {
         // Long press on the Quick Settings tile: open the network picker for the chosen
         // SIM and close again without showing SwOp. Only on a fresh start, not when
         // Android recreates this screen.
-        if (savedInstanceState == null && intent?.action == ACTION_QS_TILE_PREFERENCES) {
+        // The "Choose network" tile and launcher shortcut do the same.
+        if (savedInstanceState == null && intent?.action?.let { it in PICKER_ACTIONS } == true) {
             if (openNetworkPicker(fromTile = true)) {
                 finish()
                 return
@@ -620,16 +621,20 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
     }
 
-    private companion object {
+    companion object {
+        /** Sent by the "Choose network" tile and launcher shortcut (res/xml/shortcuts.xml). */
+        const val ACTION_CHOOSE_NETWORK = "uk.daviduk.swop.action.CHOOSE_NETWORK"
+
         /** TileService.ACTION_QS_TILE_PREFERENCES, sent by a long press on the tile. */
-        const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
-        const val REQUEST_SHIZUKU = 1
-        const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
-        const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
-        const val REQUEST_PHONE = 2
-        const val TIMEOUT_STEP = 5
-        const val STATE_LOG_OPEN = "logOpen"
-        val SIGNAL_ICONS = intArrayOf(
+        private const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
+        private val PICKER_ACTIONS = setOf(ACTION_CHOOSE_NETWORK, ACTION_QS_TILE_PREFERENCES)
+        private const val REQUEST_SHIZUKU = 1
+        private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        private const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
+        private const val REQUEST_PHONE = 2
+        private const val TIMEOUT_STEP = 5
+        private const val STATE_LOG_OPEN = "logOpen"
+        private val SIGNAL_ICONS = intArrayOf(
             R.drawable.ic_widget_signal_0,
             R.drawable.ic_widget_signal_1,
             R.drawable.ic_widget_signal_2,
