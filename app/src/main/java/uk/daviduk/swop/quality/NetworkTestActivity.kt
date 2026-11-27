@@ -6,9 +6,7 @@ import android.provider.Settings
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
-import android.view.WindowManager
 import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
@@ -20,17 +18,18 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import uk.daviduk.swop.R
 import uk.daviduk.swop.core.AppLog as Log
-import uk.daviduk.swop.core.HopEngine
 import uk.daviduk.swop.core.MobileNetworks
-import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.Sims
 
-/** Network test screen. The work is done by [NetworkTests]; this only shows it. */
+/**
+ * Network test settings: what to measure, the test server and what to do after a
+ * comparison. The test buttons and results live on the main screen, and the work is
+ * done by [NetworkTests].
+ */
 class NetworkTestActivity : AppCompatActivity() {
 
     private val prefs by lazy { QualityPrefs(this) }
@@ -43,15 +42,10 @@ class NetworkTestActivity : AppCompatActivity() {
     private lateinit var switchBest: MaterialSwitch
     private lateinit var switchBestNote: TextView
     private lateinit var usage: TextView
-    private lateinit var checkCurrent: Button
-    private lateinit var compare: Button
-    private lateinit var compareNote: TextView
-    private lateinit var progress: LinearProgressIndicator
-    private lateinit var status: TextView
-    private lateinit var stop: Button
-    private lateinit var results: LinearLayout
 
     private val listener = NetworkTests.Listener { show(it) }
+
+    // Settings only. The test buttons and results are on the main screen.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,13 +71,6 @@ class NetworkTestActivity : AppCompatActivity() {
         switchBest = findViewById(R.id.switchBest)
         switchBestNote = findViewById(R.id.switchBestNote)
         usage = findViewById(R.id.usage)
-        checkCurrent = findViewById(R.id.checkCurrent)
-        compare = findViewById(R.id.compare)
-        compareNote = findViewById(R.id.compareNote)
-        progress = findViewById(R.id.progress)
-        status = findViewById(R.id.status)
-        stop = findViewById(R.id.stop)
-        results = findViewById(R.id.results)
 
         levelGroup.check(idFor(prefs.level))
         levelGroup.setOnCheckedChangeListener { _, id -> prefs.level = levelFor(id) }
@@ -95,13 +82,6 @@ class NetworkTestActivity : AppCompatActivity() {
         }
         setServer.setOnClickListener { showServerDialog() }
         openSimSettings.setOnClickListener { openConnectionSettings() }
-        checkCurrent.setOnClickListener { start(compareAll = false) }
-        compare.setOnClickListener { start(compareAll = true) }
-        stop.setOnClickListener {
-            NetworkTests.stop()
-            stop.isEnabled = false
-        }
-        compareNote.text = getString(R.string.quality_compare_note, Prefs(this).registrationTimeoutSeconds.coerceAtMost(30) / 3 + 10)
         NetworkTests.addListener(listener)
     }
 
@@ -155,111 +135,12 @@ class NetworkTestActivity : AppCompatActivity() {
         )
     }
 
-    private fun start(compareAll: Boolean) {
-        if (prefs.level.needsServer && ServerUrl.parse(prefs.serverUrl) !is ServerUrl.Parsed.Ok) {
-            Toast.makeText(this, R.string.quality_need_server_first, Toast.LENGTH_LONG).show()
-            showServerDialog()
-            return
-        }
-        val started = if (compareAll) NetworkTests.compare(this) else NetworkTests.checkCurrent(this)
-        if (!started) Toast.makeText(this, R.string.quality_busy, Toast.LENGTH_SHORT).show()
-        if (HopEngine.isRunning && !started) Log.i(TAG, "Test not started: a hop is running")
-    }
-
+    /** Settings are locked while a test runs, so a run keeps the settings it started with. */
     private fun show(state: NetworkTests.State) {
         val running = state is NetworkTests.State.Running
-        progress.visibility = if (running) View.VISIBLE else View.GONE
-        stop.visibility = if (running) View.VISIBLE else View.GONE
-        if (!running) stop.isEnabled = true
-        checkCurrent.isEnabled = !running
-        compare.isEnabled = !running
-        levelGroup.isEnabled = !running
         for (i in 0 until levelGroup.childCount) levelGroup.getChildAt(i).isEnabled = !running
         setServer.isEnabled = !running
-        // Keep the screen on while a test runs, so the phone does not sleep mid-comparison.
-        if (running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        when (state) {
-            NetworkTests.State.Idle -> {
-                status.text = ""
-                showResults(emptyList(), null)
-            }
-            is NetworkTests.State.Running -> {
-                status.text = state.step
-                showResults(state.results, null)
-            }
-            is NetworkTests.State.Done -> {
-                status.text = state.summary
-                showResults(state.results, state.best)
-                refreshSetup()
-            }
-        }
-    }
-
-    private fun showResults(list: List<QualityResult>, best: QualityResult?) {
-        results.removeAllViews()
-        if (list.isEmpty()) {
-            results.addView(line(getString(R.string.quality_results_none), small = true))
-            return
-        }
-        for (r in list) {
-            val row = LayoutInflater.from(this).inflate(R.layout.item_quality_result, results, false)
-            val title = getString(R.string.quality_row_title, r.name, r.numeric.ifEmpty { "?" })
-            row.findViewById<TextView>(R.id.resultTitle).text = title
-            row.findViewById<View>(R.id.resultBest).visibility =
-                if (best != null && best.numeric == r.numeric && list.size > 1) View.VISIBLE else View.GONE
-            row.findViewById<TextView>(R.id.resultDetail).text = describe(r)
-            results.addView(row)
-        }
-    }
-
-    private fun describe(r: QualityResult): String = buildList {
-        if (r.hopFailed) add(getString(R.string.quality_hop_failed_row))
-        if (!r.hopFailed) add(getString(R.string.quality_row_signal, signalText(r.signal)))
-        r.signal?.estimateDownKbps?.let { add(getString(R.string.quality_modem_estimate, QualityMath.roundMbps(it / 1000.0))) }
-        r.latency?.let { l ->
-            val median = l.medianMs
-            val text = if (median == null) getString(R.string.quality_ping_failed)
-            else getString(R.string.quality_ping_value, median.toInt(), ratingText(Assess.latency(l)))
-            add(getString(R.string.quality_row_ping, text))
-            if (median != null && l.failures > 0) {
-                add(getString(R.string.quality_ping_partial, l.failures, l.failures + l.samplesMs.size))
-            }
-        }
-        r.speed?.let { s ->
-            add(getString(R.string.quality_row_speed, getString(
-                R.string.quality_speed_value,
-                QualityMath.roundMbps(s.estimateMbps),
-                ratingText(Assess.speed(s)),
-                Formatter.formatShortFileSize(this@NetworkTestActivity, s.bytes),
-            )))
-        }
-        if (r.dataBytes > 0) add(getString(R.string.quality_row_data, Formatter.formatShortFileSize(this@NetworkTestActivity, r.dataBytes)))
-        r.note?.let { add(it) }
-    }.joinToString("\n")
-
-    private fun signalText(s: SignalReading?): String {
-        if (s == null) return getString(R.string.quality_signal_unknown)
-        val rating = ratingText(Assess.signal(s))
-        val radio = s.radio.ifEmpty { "?" }
-        return when {
-            s.dbm != null -> getString(R.string.quality_signal_value, radio, s.dbm, rating)
-            s.level >= 0 -> getString(R.string.quality_signal_bars, radio, s.level, rating)
-            else -> getString(R.string.quality_signal_unknown)
-        }
-    }
-
-    private fun ratingText(r: Rating) = when (r) {
-        Rating.GOOD -> getString(R.string.quality_rating_good)
-        Rating.FAIR -> getString(R.string.quality_rating_fair)
-        Rating.POOR -> getString(R.string.quality_rating_poor)
-        Rating.UNKNOWN -> getString(R.string.quality_signal_unknown)
-    }
-
-    private fun line(text: String, small: Boolean): TextView = TextView(this).apply {
-        this.text = text
-        setTextAppearance(if (small) R.style.SwOp_Small else R.style.SwOp_Body)
-        setPadding(0, 8, 0, 0)
+        if (state is NetworkTests.State.Done) refreshSetup()
     }
 
     private fun showServerDialog() {
@@ -268,7 +149,6 @@ class NetworkTestActivity : AppCompatActivity() {
         val input = view.findViewById<TextInputEditText>(R.id.serverInput)
         input.setText(prefs.serverUrl)
         view.findViewById<Button>(R.id.presetLibreSpeed).setOnClickListener { input.setText(PRESET_LIBRESPEED) }
-        view.findViewById<Button>(R.id.presetThinkbroadband).setOnClickListener { input.setText(PRESET_THINKBROADBAND) }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.quality_server_dialog_title)
             .setView(view)
@@ -313,12 +193,12 @@ class NetworkTestActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "SwOpTestScreen"
 
-        // Suggestions the user can tap to fill the field. Never used unless chosen,
-        // so SwOp still has no default server. Both answered on 27 November 2026;
-        // either may change or go away. The LibreSpeed one is from the public list at
+        // A suggestion the user can tap to fill the field. Never used unless chosen,
+        // so SwOp still has no default server. Only an open source, self-hostable
+        // LibreSpeed server is suggested, to keep clear of F-Droid's Non-Free Network
+        // Services anti-feature. Answered on 27 November 2026; it may change or go away. The LibreSpeed one is from the public list at
         // https://librespeed.org/backend-servers/servers.php (London, run by Clouvider).
         // garbage.php ignores Range, so the byte and time caps end the transfer.
         const val PRESET_LIBRESPEED = "https://lon.speedtest.clouvider.net/backend/garbage.php?ckSize=4"
-        const val PRESET_THINKBROADBAND = "http://ipv4.download.thinkbroadband.com/5MB.zip"
     }
 }

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Network test screen and NetworkTests runner. -->
 <resources>
-    <string name="quality_title">Network quality</string>
+    <string name="quality_title">Network test settings</string>
     <string name="quality_back">Back</string>
-    <string name="quality_subtitle">Is a hop worth it?</string>
-    <string name="main_menu_test_networks">Network quality</string>
-    <string name="main_test_networks">Check network quality</string>
+    <string name="quality_subtitle">What to measure and where</string>
+    <string name="main_menu_test_networks">Network test settings</string>
+    <string name="main_test_networks">Network test settings</string>
+    <string name="main_find_best">Find and switch to the best network</string>
+    <string name="main_check_current">Check this network</string>
+    <string name="main_test_heading">Network test</string>
+    <string name="main_test_level">Measuring: %1$s</string>
 
     <string name="quality_sim_heading">What SwOp can measure</string>
     <string name="quality_sim_is_data">%1$s is your mobile data SIM, so SwOp can measure signal, ping and speed on it.</string>
@@ -27,9 +31,8 @@
     <string name="quality_server_change">Change</string>
     <string name="quality_server_dialog_title">Test server</string>
     <string name="quality_server_hint">Link, for example https://…/file.bin</string>
-    <string name="quality_server_presets">Or pick one (not run by SwOp):</string>
+    <string name="quality_server_presets">Or use a public LibreSpeed server (open source, run by volunteers and hosts, not by SwOp):</string>
     <string name="quality_preset_librespeed">LibreSpeed, London</string>
-    <string name="quality_preset_thinkbroadband">thinkbroadband, UK</string>
     <string name="quality_server_help">Any http or https link to a file of at least 2 MB, such as a file on your own server, or the garbage.php link of a LibreSpeed server. Ping times the connection to the same server. The server sees your IP address and which network you are on.</string>
     <string name="quality_server_save">Save</string>
     <string name="quality_server_clear">Clear</string>
@@ -45,8 +48,8 @@
     <string name="quality_check_current">Check this network</string>
     <string name="quality_compare">Compare networks</string>
     <string name="quality_stop">Stop</string>
-    <string name="quality_compare_note">Compare hops to each ticked network in turn, which takes about %1$d s per network, and needs Shizuku. Check this network works without Shizuku.</string>
-    <string name="quality_need_server_first">Set a test server first, or choose Signal only.</string>
+    <string name="quality_compare_note">Find the best network switches to each ticked network in turn (about %1$d s each) and needs Shizuku. Check this network works without Shizuku.</string>
+    <string name="quality_need_server_first">Set a test server in Network test settings first, or choose Signal only there.</string>
     <string name="quality_busy">A hop or test is already running.</string>
 
     <string name="quality_results_heading">Results</string>

@@ -32,7 +32,7 @@ SwOp aims to make that one tap. It selects a network directly by its code (MCC+M
 - "Add networks by country": pick a country (the UK by default) and tick its networks to add. The UK list is SwOp's own; other countries come from Android's open source carrier list (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
 - A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped. Long press opens the system network picker.
 - Safety checks: no hop while a call is active on either SIM, a configurable registration timeout (30 seconds by default), and a return to automatic selection if registration fails.
-- "Network quality" (in testing): checks whether the network you are on is good enough, or compares every ticked network and moves to the best. Signal only by default, which uses no data. Optional ping and small capped speed tests to a test server you choose; SwOp has no default server. Ping and speed only work on the SIM that carries mobile data, whichever provider that is.
+- Network tests (in testing): from the main screen, "Check this network" checks whether the network you are on is good enough, and "Find and switch to the best network" compares every ticked network and moves to the best. What to measure is set in Network test settings. Signal only by default, which uses no data. Optional ping and small capped speed tests to a test server you choose; SwOp has no default server. Ping and speed only work on the SIM that carries mobile data, whichever provider that is.
 - Later: launcher shortcuts such as "Hop to O2", a widget and a hop log.
 
 ## Status
@@ -43,7 +43,7 @@ Early development. Milestone 1 is a single test screen used to confirm the appro
 
 Changing network selection needs the `MODIFY_PHONE_STATE` permission, which normal apps cannot hold. The ADB shell user does have it. [Shizuku](https://shizuku.rikka.app/) lets an app make system calls as the shell user, started over wireless debugging, with no root needed.
 
-SwOp uses Shizuku only to call the phone service's network selection methods. It contains no analytics or tracking. The only internet use is the optional ping and speed test on the "Network quality" screen, to a test server you choose.
+SwOp uses Shizuku only to call the phone service's network selection methods. It contains no analytics or tracking. The only internet use is the optional ping and speed test from the main screen, to a test server you choose.
 
 See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for every permission SwOp asks for and why.
 
