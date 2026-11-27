@@ -20,6 +20,10 @@
         android:title="@string/main_menu_reset"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menu_clear_hops"
+        android:title="@string/saved_hops_menu_clear"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_copy_log"
         android:title="@string/main_menu_copy_log"
         app:showAsAction="never" />

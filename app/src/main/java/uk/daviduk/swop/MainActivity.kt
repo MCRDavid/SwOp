@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.slider.Slider
@@ -48,6 +49,8 @@ import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.ShizukuState
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.core.HopLog
+import uk.daviduk.swop.history.HopHistoryText
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
 import java.text.SimpleDateFormat
@@ -89,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var timeoutSlider: Slider
     private lateinit var returnAuto: MaterialSwitch
     private lateinit var logView: TextView
+    private lateinit var savedHopsView: TextView
     private lateinit var operatorList: OperatorListController
     private lateinit var findBest: Button
     private lateinit var checkCurrent: Button
@@ -151,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
                 R.id.menu_test_networks -> openNetworkTests()
+                R.id.menu_clear_hops -> confirmClearHops()
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
@@ -191,6 +196,7 @@ class MainActivity : AppCompatActivity() {
         testStatus = findViewById(R.id.testStatus)
         testResults = findViewById(R.id.testResults)
         testStop = findViewById(R.id.testStop)
+        savedHopsView = findViewById(R.id.savedHops)
 
         operatorList = OperatorListController(
             context = this,
@@ -256,6 +262,8 @@ class MainActivity : AppCompatActivity() {
         operatorList.reload()
         refreshAll()
         showTest(NetworkTests.state)
+        // Hops from the tile or widget may have run while SwOp was in the background.
+        showSavedHops()
     }
 
     override fun onPause() {
@@ -618,6 +626,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 )
                 Toast.makeText(this, r.message, Toast.LENGTH_SHORT).show()
+                showSavedHops()
                 runningTo = null
                 setBusy(false)
                 refreshNetwork()
@@ -673,9 +682,60 @@ class MainActivity : AppCompatActivity() {
             getString(if (open) R.string.main_log_collapse else R.string.main_log_expand)
     }
 
+    /** Fills the "Saved hops" part of the log card from HopLog, newest first. */
+    private fun showSavedHops() {
+        val hops = HopHistoryText.newestFirst(HopLog.recent(this))
+        if (hops.isEmpty()) {
+            savedHopsView.setText(R.string.saved_hops_none)
+            return
+        }
+        val words = HopHistoryText.Words(
+            noNetwork = getString(R.string.saved_hops_no_network),
+            unknownTarget = getString(R.string.saved_hops_unknown_target),
+            success = getString(R.string.saved_hops_success),
+            failures = mapOf(
+                "SHIZUKU_NOT_RUNNING" to getString(R.string.saved_hops_failed_shizuku_not_running),
+                "SHIZUKU_NO_PERMISSION" to getString(R.string.saved_hops_failed_shizuku_no_permission),
+                "NO_PHONE_PERMISSION" to getString(R.string.saved_hops_failed_no_phone_permission),
+                "NO_SIM" to getString(R.string.saved_hops_failed_no_sim),
+                "IN_CALL" to getString(R.string.saved_hops_failed_in_call),
+                "NO_TARGET" to getString(R.string.saved_hops_failed_no_target),
+                "REJECTED" to getString(R.string.saved_hops_failed_rejected),
+                "TIMEOUT" to getString(R.string.saved_hops_failed_timeout),
+                "ERROR" to getString(R.string.saved_hops_failed_error),
+            ),
+            failedOther = getString(R.string.saved_hops_failed_other),
+            simFormat = getString(R.string.saved_hops_sim),
+            unknownSim = getString(R.string.saved_hops_unknown_sim),
+            routeFormat = getString(R.string.saved_hops_route),
+            backToAutomatic = getString(R.string.saved_hops_auto_yes),
+            leftManual = getString(R.string.saved_hops_auto_no),
+        )
+        val simNames = sims.associate { it.subscriptionId to (it.displayName?.toString().orEmpty() to Sims.slotLabel(it)) }
+        val time = SimpleDateFormat("d MMM HH:mm", Locale.UK)
+        savedHopsView.text = hops.joinToString("\n\n") { e ->
+            HopHistoryText.line(e, time.format(Date(e.startedAtMillis)), simNames[e.subId], words)
+        }
+    }
+
+    private fun confirmClearHops() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.saved_hops_clear_title)
+            .setMessage(R.string.saved_hops_clear_message)
+            .setNegativeButton(R.string.saved_hops_clear_cancel, null)
+            .setPositiveButton(R.string.saved_hops_clear_confirm) { _, _ ->
+                HopLog.clear(this)
+                log("Saved hops cleared")
+                showSavedHops()
+            }
+            .show()
+    }
+
     private fun copyLog() {
+        val text = "${getString(R.string.saved_hops_heading)}\n${savedHopsView.text}\n\n" +
+            "${getString(R.string.session_log_heading)}\n${logView.text}"
         getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText("SwOp log", logView.text))
+            .setPrimaryClip(ClipData.newPlainText("SwOp log", text))
         Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
     }
 

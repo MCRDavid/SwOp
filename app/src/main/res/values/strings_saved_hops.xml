@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saved hops section of the main screen's log card (core.HopLog). -->
+<resources>
+    <string name="saved_hops_heading">Saved hops (last 20, newest first)</string>
+    <string name="session_log_heading">Since SwOp was opened</string>
+    <string name="saved_hops_none">No hops saved yet. Hops from the app, the Quick Settings tile and the widget are kept here.</string>
+    <string name="saved_hops_menu_clear">Clear saved hops</string>
+    <string name="saved_hops_clear_title">Clear saved hops?</string>
+    <string name="saved_hops_clear_message">This removes the saved hop list from this phone. It cannot be undone.</string>
+    <string name="saved_hops_clear_confirm">Clear</string>
+    <string name="saved_hops_clear_cancel">Cancel</string>
+
+    <string name="saved_hops_no_network">no network</string>
+    <string name="saved_hops_unknown_target">next network</string>
+    <string name="saved_hops_success">OK</string>
+    <string name="saved_hops_failed_other">Failed</string>
+    <string name="saved_hops_sim">%1$s, slot %2$d</string>
+    <string name="saved_hops_unknown_sim">unknown SIM</string>
+    <string name="saved_hops_route">From %1$s to %2$s.</string>
+    <string name="saved_hops_auto_yes">Back to automatic.</string>
+    <string name="saved_hops_auto_no">Left on manual.</string>
+    <string name="saved_hops_failed_shizuku_not_running">Failed: Shizuku not running</string>
+    <string name="saved_hops_failed_shizuku_no_permission">Failed: no Shizuku permission</string>
+    <string name="saved_hops_failed_no_phone_permission">Failed: no phone permission</string>
+    <string name="saved_hops_failed_no_sim">Failed: no SIM</string>
+    <string name="saved_hops_failed_in_call">Refused: call in progress</string>
+    <string name="saved_hops_failed_no_target">Failed: no network to hop to</string>
+    <string name="saved_hops_failed_rejected">Failed: network refused</string>
+    <string name="saved_hops_failed_timeout">Failed: timed out</string>
+    <string name="saved_hops_failed_error">Failed: error</string>
+</resources>
