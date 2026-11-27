@@ -8,7 +8,7 @@
 <ul>
 <li>Quick Settings tile that shows the SIM's current network. Tap it to hop to the next ticked network.</li>
 <li>Home screen widget with the same one tap hop.</li>
-<li>Network list with tick boxes, drag to reorder, a Test button per network and your own custom codes, useful abroad.</li>
+<li>Network list with tick boxes, drag to reorder, a Switch button per network and your own custom codes, useful abroad.</li>
 <li>Discover the networks around you, or add networks by country from built-in data.</li>
 <li>Dual SIM aware: pick which SIM to hop. A SIM whose name contains "Flexi" is suggested.</li>
 <li>Refuses to hop during a call, waits for registration (30 seconds by default) and reports success or failure.</li>

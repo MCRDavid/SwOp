@@ -30,4 +30,25 @@
             android:inputType="textUri"
             android:maxLines="3" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        style="@style/SwOp.Small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/quality_server_presets" />
+
+    <Button
+        android:id="@+id/presetLibreSpeed"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/quality_preset_librespeed" />
+
+    <Button
+        android:id="@+id/presetThinkbroadband"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/quality_preset_thinkbroadband" />
 </LinearLayout>

@@ -8,7 +8,7 @@
          shortService type needs no extra permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
-    <!-- Network tests only (Test networks screen): ping and capped speed tests to the
+    <!-- Network tests only (Network quality screen): ping and capped speed tests to the
          user's own test server over mobile data. Nothing is sent unless the user
          sets a server and taps a test button. CHANGE_NETWORK_STATE lets SwOp ask for
          the mobile data network so tests skip Wi-Fi. All three are normal permissions,

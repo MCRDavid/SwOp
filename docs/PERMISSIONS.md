@@ -9,7 +9,7 @@ This page lists everything SwOp asks for and why. It is written from the app's `
 | Phone (`READ_PHONE_STATE`) | Android runtime permission | You tap "Allow SwOp to see your SIMs" | To list your active SIMs and check whether a call is in progress |
 | Shizuku | Permission inside the Shizuku app | You tap "Grant Shizuku permission" | To change network selection, which normal apps are not allowed to do |
 | Foreground service (`FOREGROUND_SERVICE`) | Granted automatically at install | Never asked | So a hop started from the tile or widget can finish (a few seconds) without Android stopping it |
-| Internet (`INTERNET`), network state (`ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`) | Granted automatically at install | Never asked | Only for the optional ping and speed tests on the "Test networks" screen, to the test server you choose |
+| Internet (`INTERNET`), network state (`ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`) | Granted automatically at install | Never asked | Only for the optional ping and speed tests on the "Network quality" screen, to the test server you choose |
 
 SwOp does **not** ask for location (see "Discover networks" below for how the network search relates to Location), contacts, SMS, storage, notifications or anything else. It only connects to the internet when you set your own test server and tap a ping or speed test (see "Network tests" below).
 
@@ -47,13 +47,13 @@ Please be aware that Shizuku access is powerful. While it is granted, an app cou
 
 ## Network tests (`INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`)
 
-The "Test networks" screen can measure the chosen SIM's network:
+The "Network quality" screen can measure the chosen SIM's network:
 
 - **Signal only** (the default) uses no data and no internet. It reads signal strength from Android (`TelephonyManager.getSignalStrength`).
 - **Ping and speed** connect to a test server **you** enter. SwOp has no built-in or default server and sends nothing until you set one and tap a test. Ping times a few TCP connections to that server; the speed test downloads from your link, stopping at 0.5 MB or 2 MB (your choice) or after a few seconds, whichever comes first.
 - `CHANGE_NETWORK_STATE` lets SwOp ask Android for the SIM's mobile data network (`ConnectivityManager.requestNetwork` for that SIM), so tests go over mobile data and never over Wi-Fi. `ACCESS_NETWORK_STATE` reads that network's details, including the phone's own speed estimate.
 - SwOp checks which SIM is the mobile data SIM (`SubscriptionManager.getDefaultDataSubscriptionId`). If it is not the SIM you are testing, SwOp only measures signal and says why. It never changes your data SIM.
-- The test server sees your IP address and which network you came from. Results stay on your phone. SwOp keeps a monthly total of test data and refuses to run data tests once it reaches 25 MB.
+- The test server sees your IP address and which network you came from. Results stay on your phone. The screen shows how much data these checks have used this month. There is no limit, so choose Signal only if you are short of data.
 - "Compare networks" switches the SIM between your ticked networks with the same Shizuku calls as a normal hop.
 
 ## Foreground service (`FOREGROUND_SERVICE`)

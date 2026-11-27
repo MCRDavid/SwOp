@@ -130,7 +130,7 @@ Open questions for the tile and widget threads (unverified, test on the phone):
 
 1. Drag EE below Three by its handle. Leave and reopen SwOp: the order must stick. "Hop to next" should follow the new order.
 2. Untick O2 and tap "Hop to next" a few times: O2 must be skipped.
-3. Tap Test on Three, then on EE. Each should switch and show a toast; the list marks the current network.
+3. Tap Switch on Three, then on EE. Each should switch and show a toast; the list marks the current network.
 4. Add a network with a bad code (for example 123): the dialog should stay open with an error. Add "Test" 23499 and remove it again with the cross.
 5. Set the wait to 10 seconds and switch "Return to automatic" off, hop, then check the selection mode says manual. Switch it back on.
 6. With TalkBack on (optional), check the drag handle offers "Move up" and "Move down".
@@ -222,12 +222,14 @@ Test 4, 7 November 2026, same phone, build from main after PR #21 (discover and 
 
 ## Network tests (Milestone 5 start)
 
-- New screen `quality/NetworkTestActivity`, opened from "Test networks" on the main screen's network card and the menu. Work runs in `quality/NetworkTests` (single background thread, listeners on the main thread, like HopEngine).
-- Levels (`TestLevel`, saved in prefs file `swop_quality`): Signal only (default, no data), Signal and ping (5 TCP connects, about 3 KB), Quick speed (up to 500 KB or 3 s), Fuller speed (up to 2 MB or 5 s). Monthly total of test data, data tests refuse once it reaches 25 MB.
+- New screen `quality/NetworkTestActivity`, opened from "Check network quality" on the main screen's network card and the menu. Work runs in `quality/NetworkTests` (single background thread, listeners on the main thread, like HopEngine).
+- Levels (`TestLevel`, saved in prefs file `swop_quality`): Signal only (default, no data), Signal and ping (5 TCP connects, about 3 KB), Quick speed (up to 500 KB or 3 s), Fuller speed (up to 2 MB or 5 s). Monthly total of test data is shown on the screen. No cap (the maintainer asked for none, 27 November 2026).
 - Signal: `quality/SignalReader` reads RSRP, RSRQ and SINR from `SignalStrength.getCellSignalStrengths()` (5G NR first, then 4G, 3G, 2G). No data.
 - Data SIM check: `quality/DataSim` compares the chosen SIM with `SubscriptionManager.getDefaultDataSubscriptionId()` and reads `isDataEnabled`. Nothing is assumed about the provider, and the subId is always read live (the Flexifone SIM is now a V3 eSIM, so the old subId 10 may have changed). If the chosen SIM is not the data SIM, only signal is measured and the screen says how to switch the data SIM. SwOp never changes the data SIM itself.
 - Traffic goes over mobile data only: `quality/CellularLink` uses `requestNetwork` with `TRANSPORT_CELLULAR` and a `TelephonyNetworkSpecifier` for the subId, and probes are bound to that `Network`. Unverified on One UI whether this works while on Wi-Fi.
 - Ping is TCP connect time to the test server's host and port (median of 5), because apps cannot send ICMP. Speed reads a capped download (Range header plus byte and time caps) and uses the second half of the transfer, labelled "quick estimate". Body bytes are counted; connect and TLS overhead are estimates (`Probes.CONNECT_COST_BYTES`, `REQUEST_OVERHEAD_BYTES`).
+- Server dialog offers two tap-to-fill suggestions, never used unless picked (checked answering 27 November 2026): LibreSpeed London `https://lon.speedtest.clouvider.net/backend/garbage.php?ckSize=4` (from the public list at librespeed.org/backend-servers/servers.php, ignores Range) and thinkbroadband `http://ipv4.download.thinkbroadband.com/5MB.zip` (honours Range).
+- Wording (asked 27 November 2026): the per-network "Test" button is now "Switch", and the screen is "Network quality", so "test" no longer means two things.
 - No default server: the user enters any http or https link (a large file, or a LibreSpeed `garbage.php` link). The diagnostics report says only whether a server is set, never the link.
 - "Check this network" needs no Shizuku, so it still works when Shizuku has stopped. It rates the network good, fair or poor (worst of signal, ping and speed) and says whether a hop looks worth trying.
 - "Compare networks" needs Shizuku: tests the current network, hops to each other ticked network with `HopEngine.hopToNow` (new, blocking, same safety checks) and tests it after a 3 s settle, then moves to the best (score in `Assess.score`, speed counts double) or back to the start (setting). Stops on a call. Each hop returns to automatic (hop setting), so a killed process leaves the SIM on a working network. Screen stays on while it runs. No foreground service yet.
@@ -237,7 +239,7 @@ Test 4, 7 November 2026, same phone, build from main after PR #21 (discover and 
 Network test plan (on the phone):
 
 1. Install the PR build. Check Play Protect accepts it (new internet permission).
-2. Open Test networks. The top card should name your mobile data SIM correctly. Note whether it says the chosen SIM is the data SIM.
+2. Open Network quality (button "Check network quality"). The top card should name your mobile data SIM correctly. Note whether it says the chosen SIM is the data SIM.
 3. With Signal only, tap Check this network. Expect signal in dBm with a rating and a verdict. Repeat with Shizuku stopped: it should still work.
 4. Set a test server (a link to a file of 2 MB or more), choose Quick speed, turn Wi-Fi on, and tap Check this network. Ping and speed should appear. Check in Settings, Data usage that the bytes went over mobile data, not Wi-Fi.
 5. With Shizuku running, tap Compare networks. Each ticked network should be hopped to and tested, then the SIM should move to the one marked best. Note how long the whole run took.

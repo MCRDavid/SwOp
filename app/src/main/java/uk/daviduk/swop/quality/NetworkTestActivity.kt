@@ -152,7 +152,6 @@ class NetworkTestActivity : AppCompatActivity() {
         usage.text = getString(
             R.string.quality_usage,
             Formatter.formatShortFileSize(this, prefs.usage().bytes),
-            Formatter.formatShortFileSize(this, prefs.monthlyCapBytes),
         )
     }
 
@@ -268,6 +267,8 @@ class NetworkTestActivity : AppCompatActivity() {
         val layout = view.findViewById<TextInputLayout>(R.id.serverLayout)
         val input = view.findViewById<TextInputEditText>(R.id.serverInput)
         input.setText(prefs.serverUrl)
+        view.findViewById<Button>(R.id.presetLibreSpeed).setOnClickListener { input.setText(PRESET_LIBRESPEED) }
+        view.findViewById<Button>(R.id.presetThinkbroadband).setOnClickListener { input.setText(PRESET_THINKBROADBAND) }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.quality_server_dialog_title)
             .setView(view)
@@ -311,5 +312,13 @@ class NetworkTestActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "SwOpTestScreen"
+
+        // Suggestions the user can tap to fill the field. Never used unless chosen,
+        // so SwOp still has no default server. Both answered on 27 November 2026;
+        // either may change or go away. The LibreSpeed one is from the public list at
+        // https://librespeed.org/backend-servers/servers.php (London, run by Clouvider).
+        // garbage.php ignores Range, so the byte and time caps end the transfer.
+        const val PRESET_LIBRESPEED = "https://lon.speedtest.clouvider.net/backend/garbage.php?ckSize=4"
+        const val PRESET_THINKBROADBAND = "http://ipv4.download.thinkbroadband.com/5MB.zip"
     }
 }

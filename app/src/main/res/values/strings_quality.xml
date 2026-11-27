@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Network test screen and NetworkTests runner. -->
 <resources>
-    <string name="quality_title">Test networks</string>
+    <string name="quality_title">Network quality</string>
     <string name="quality_back">Back</string>
-    <string name="quality_subtitle">Find out if a hop is worth it</string>
-    <string name="main_menu_test_networks">Test networks</string>
-    <string name="main_test_networks">Test networks</string>
+    <string name="quality_subtitle">Is a hop worth it?</string>
+    <string name="main_menu_test_networks">Network quality</string>
+    <string name="main_test_networks">Check network quality</string>
 
     <string name="quality_sim_heading">What SwOp can measure</string>
     <string name="quality_sim_is_data">%1$s is your mobile data SIM, so SwOp can measure signal, ping and speed on it.</string>
@@ -27,6 +27,9 @@
     <string name="quality_server_change">Change</string>
     <string name="quality_server_dialog_title">Test server</string>
     <string name="quality_server_hint">Link, for example https://…/file.bin</string>
+    <string name="quality_server_presets">Or pick one (not run by SwOp):</string>
+    <string name="quality_preset_librespeed">LibreSpeed, London</string>
+    <string name="quality_preset_thinkbroadband">thinkbroadband, UK</string>
     <string name="quality_server_help">Any http or https link to a file of at least 2 MB, such as a file on your own server, or the garbage.php link of a LibreSpeed server. Ping times the connection to the same server. The server sees your IP address and which network you are on.</string>
     <string name="quality_server_save">Save</string>
     <string name="quality_server_clear">Clear</string>
@@ -37,7 +40,7 @@
 
     <string name="quality_switch_best">Move to the best network when done</string>
     <string name="quality_switch_best_off">Off: go back to the network you started on.</string>
-    <string name="quality_usage">Test data used this month: %1$s of %2$s</string>
+    <string name="quality_usage">Data used by these checks this month: %1$s</string>
 
     <string name="quality_check_current">Check this network</string>
     <string name="quality_compare">Compare networks</string>
@@ -93,7 +96,6 @@
     <string name="quality_note_no_server">No test server set, so only signal was measured.</string>
     <string name="quality_note_not_data_sim">Mobile data is on %1$s, so only signal was measured.</string>
     <string name="quality_note_data_off">Mobile data is off, so only signal was measured.</string>
-    <string name="quality_note_over_cap">This month\'s test data limit is used up, so only signal was measured.</string>
     <string name="quality_note_no_link">Mobile data did not come up within %1$d s, so only signal was measured.</string>
     <string name="quality_note_download_failed">Speed test failed: %1$s</string>
 </resources>

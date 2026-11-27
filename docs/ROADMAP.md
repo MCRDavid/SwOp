@@ -1,6 +1,6 @@
 # SwOp roadmap: UI polish and a low-data network comparison
 
-Status: design only. Milestones 1 and 2 are done and Milestone 1 is confirmed on a real phone (see `PROGRESS.md`). Some Part A items were delivered early by the Material 3 redesign (PR #36): system light and dark theme, wallpaper colours on Android 12 and later, and strings in resource files. Part B has started (26 November 2026): the "Test networks" screen with signal, ping (TCP connect time) and capped speed tests, a data SIM check and a comparison across ticked networks. See "Network tests" in `PROGRESS.md` for what is built and what is still open.
+Status: design only. Milestones 1 and 2 are done and Milestone 1 is confirmed on a real phone (see `PROGRESS.md`). Some Part A items were delivered early by the Material 3 redesign (PR #36): system light and dark theme, wallpaper colours on Android 12 and later, and strings in resource files. Part B has started (26 November 2026): the "Network quality" screen with signal, ping (TCP connect time) and capped speed tests, a data SIM check and a comparison across ticked networks. See "Network tests" in `PROGRESS.md` for what is built and what is still open.
 
 Items marked **Unverified** are educated guesses that need checking on a device or against current documentation before any code depends on them.
 
@@ -73,7 +73,7 @@ The user chooses a level. Figures are per network tested and are design targets,
 Rules that keep the budget honest:
 
 - Every transfer has both a byte cap and a time cap; whichever is hit first ends it. This is what makes the cost predictable on a fast 5G cell.
-- A running total is shown during the test, and a monthly total in settings. The user can set a monthly cap (default 25 MB) after which tests refuse to start.
+- A running total is shown during the test, and a monthly total in settings. No monthly cap (the maintainer chose to show the total only).
 - Upload is off by default, because it is the least useful number for most people.
 - Bytes are counted from the socket, not guessed.
 

@@ -5,7 +5,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Settings and the monthly data total for network tests. Separate file from [uk.daviduk.swop.core.Prefs]. */
+/** Settings and the monthly data total (shown, not limited) for network tests. Separate file from [uk.daviduk.swop.core.Prefs]. */
 class QualityPrefs(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -24,10 +24,6 @@ class QualityPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_SWITCH_BEST, true)
         set(value) = prefs.edit().putBoolean(KEY_SWITCH_BEST, value).apply()
 
-    /** Tests refuse to start once this month's total reaches the cap. */
-    val monthlyCapBytes: Long
-        get() = prefs.getLong(KEY_CAP, DEFAULT_CAP_BYTES)
-
     fun usage(): DataUsage =
         DataUsage(prefs.getString(KEY_USAGE_MONTH, "").orEmpty(), prefs.getLong(KEY_USAGE_BYTES, 0)).forMonth(thisMonth())
 
@@ -38,8 +34,6 @@ class QualityPrefs(context: Context) {
         prefs.edit().putString(KEY_USAGE_MONTH, u.month).putLong(KEY_USAGE_BYTES, u.bytes).apply()
     }
 
-    fun overCap(): Boolean = usage().bytes >= monthlyCapBytes
-
     private fun thisMonth(): String = SimpleDateFormat("yyyy-MM", Locale.UK).format(Date())
 
     companion object {
@@ -47,9 +41,7 @@ class QualityPrefs(context: Context) {
         private const val KEY_LEVEL = "level"
         private const val KEY_SERVER = "server_url"
         private const val KEY_SWITCH_BEST = "switch_to_best"
-        private const val KEY_CAP = "monthly_cap_bytes"
         private const val KEY_USAGE_MONTH = "usage_month"
         private const val KEY_USAGE_BYTES = "usage_bytes"
-        const val DEFAULT_CAP_BYTES = 25L * 1000 * 1000
     }
 }

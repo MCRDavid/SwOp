@@ -196,7 +196,6 @@ object NetworkTests {
             )
         }
         if (!ds.dataOn) return base.copy(note = app.getString(R.string.quality_note_data_off))
-        if (prefs.overCap()) return base.copy(note = app.getString(R.string.quality_note_over_cap))
 
         val link = CellularLink.open(app, subId, LINK_TIMEOUT_MS)
             ?: return base.copy(note = app.getString(R.string.quality_note_no_link, LINK_TIMEOUT_MS / 1000))
