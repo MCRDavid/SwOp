@@ -148,7 +148,17 @@ class NetworkTestActivity : AppCompatActivity() {
         val layout = view.findViewById<TextInputLayout>(R.id.serverLayout)
         val input = view.findViewById<TextInputEditText>(R.id.serverInput)
         input.setText(prefs.serverUrl)
-        view.findViewById<Button>(R.id.presetLibreSpeed).setOnClickListener { input.setText(PRESET_LIBRESPEED) }
+        view.findViewById<Button>(R.id.presetLibreSpeed).setOnClickListener {
+            val servers = LibreSpeedServers.LIST
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.quality_pick_librespeed_title)
+                .setItems(servers.map { it.name }.toTypedArray()) { _, which ->
+                    input.setText(servers[which].url)
+                    layout.error = null
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.quality_server_dialog_title)
             .setView(view)
@@ -192,13 +202,5 @@ class NetworkTestActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "SwOpTestScreen"
-
-        // A suggestion the user can tap to fill the field. Never used unless chosen,
-        // so SwOp still has no default server. Only an open source, self-hostable
-        // LibreSpeed server is suggested, to keep clear of F-Droid's Non-Free Network
-        // Services anti-feature. Answered on 27 November 2026; it may change or go away. The LibreSpeed one is from the public list at
-        // https://librespeed.org/backend-servers/servers.php (London, run by Clouvider).
-        // garbage.php ignores Range, so the byte and time caps end the transfer.
-        const val PRESET_LIBRESPEED = "https://lon.speedtest.clouvider.net/backend/garbage.php?ckSize=4"
     }
 }

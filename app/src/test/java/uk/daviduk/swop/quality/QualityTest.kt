@@ -85,6 +85,14 @@ class QualityTest {
         assertEquals(ServerUrl.Parsed.Bad(ServerUrl.Reason.NOT_A_LINK), ServerUrl.parse("speed test"))
     }
 
+    @Test fun libreSpeedServersAreValidHttpsLinks() {
+        assertTrue(LibreSpeedServers.LIST.first().name.contains("UK"))
+        LibreSpeedServers.LIST.forEach {
+            val p = ServerUrl.parse(it.url)
+            assertTrue(it.url, p is ServerUrl.Parsed.Ok && p.https)
+        }
+    }
+
     @Test fun dataUsageResetsEachMonth() {
         val u = DataUsage("2026-11", 1000)
         assertEquals(DataUsage("2026-11", 1500), u.plus("2026-11", 500))
