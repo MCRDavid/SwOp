@@ -51,7 +51,7 @@ Note: these are hidden Android APIs. They can change between Android versions an
 
 ### Starting Shizuku
 
-1. Install Shizuku from F-Droid, GitHub or Google Play.
+1. Install Shizuku from its [download page](https://shizuku.rikka.app/download/) (GitHub or Google Play).
 2. Turn on Developer options on your phone, then Wireless debugging.
 3. Open Shizuku and follow its "Start via Wireless debugging" steps to pair it.
 4. Open SwOp and grant it Shizuku permission when asked.
@@ -95,7 +95,7 @@ SwOp keeps a short history of recent hops and the last crash on the phone, only 
 
 Every push to GitHub builds a debug APK in GitHub Actions. Open the workflow run and download the `swop-debug-apk` artifact.
 
-SwOp is written in Kotlin and its only libraries are the Shizuku API and HiddenApiBypass, both from Maven Central. It has no proprietary libraries, so it can be published on F-Droid. Store listing text lives in [`fastlane/metadata/android/en-GB`](fastlane/metadata/android/en-GB).
+SwOp is written in Kotlin. Its libraries are the Shizuku API and HiddenApiBypass from Maven Central, and AndroidX AppCompat and Material Components (Apache-2.0) from Google's Maven. It has no proprietary libraries, so it can be published on F-Droid. Release steps are in [docs/RELEASING.md](docs/RELEASING.md). Store listing text lives in [`fastlane/metadata/android/en-GB`](fastlane/metadata/android/en-GB).
 
 ## Contributing
 
