@@ -1,4 +1,4 @@
-package uk.daviduk.swop.quality
+package uk.daviduk.swop
 
 import android.content.Intent
 import android.os.Bundle
@@ -20,17 +20,25 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import uk.daviduk.swop.R
+import com.google.android.material.slider.Slider
+import uk.daviduk.swop.quality.DataSim
+import uk.daviduk.swop.quality.LibreSpeedServers
+import uk.daviduk.swop.quality.NetworkTests
+import uk.daviduk.swop.quality.QualityPrefs
+import uk.daviduk.swop.quality.RankMode
+import uk.daviduk.swop.quality.ServerUrl
+import uk.daviduk.swop.quality.TestLevel
+import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.AppLog as Log
 import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.Sims
 
 /**
- * Network test settings: what to measure, the test server and what to do after a
- * comparison. The test buttons and results live on the main screen, and the work is
- * done by [NetworkTests].
+ * Every SwOp setting on one screen: hop settings, the data SIM check, and network
+ * test settings (level, server, how to rank networks, move to best). The test
+ * buttons and results live on the main screen; the work is done by [NetworkTests].
  */
-class NetworkTestActivity : AppCompatActivity() {
+class SettingsActivity : AppCompatActivity() {
 
     private val prefs by lazy { QualityPrefs(this) }
 
@@ -42,6 +50,11 @@ class NetworkTestActivity : AppCompatActivity() {
     private lateinit var switchBest: MaterialSwitch
     private lateinit var switchBestNote: TextView
     private lateinit var usage: TextView
+    private lateinit var rankGroup: RadioGroup
+    private lateinit var timeoutLabel: TextView
+    private lateinit var timeoutSlider: Slider
+    private lateinit var returnAuto: MaterialSwitch
+    private val hopPrefs by lazy { Prefs(this) }
 
     private val listener = NetworkTests.Listener { show(it) }
 
@@ -50,7 +63,7 @@ class NetworkTestActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(R.layout.activity_network_test)
+        setContentView(R.layout.activity_settings)
         val appBar = findViewById<View>(R.id.appBar)
         val content = findViewById<View>(R.id.content)
         val contentBottom = content.paddingBottom
@@ -71,6 +84,25 @@ class NetworkTestActivity : AppCompatActivity() {
         switchBest = findViewById(R.id.switchBest)
         switchBestNote = findViewById(R.id.switchBestNote)
         usage = findViewById(R.id.usage)
+        rankGroup = findViewById(R.id.rankGroup)
+        timeoutLabel = findViewById(R.id.timeoutLabel)
+        timeoutSlider = findViewById(R.id.timeoutSlider)
+        returnAuto = findViewById(R.id.returnAuto)
+        setUpHopSettings()
+        rankGroup.check(
+            when (prefs.rankMode) {
+                RankMode.SPEED_FIRST -> R.id.rankSpeed
+                RankMode.BALANCED -> R.id.rankBalanced
+                RankMode.SIGNAL_FIRST -> R.id.rankSignal
+            },
+        )
+        rankGroup.setOnCheckedChangeListener { _, id ->
+            prefs.rankMode = when (id) {
+                R.id.rankBalanced -> RankMode.BALANCED
+                R.id.rankSignal -> RankMode.SIGNAL_FIRST
+                else -> RankMode.SPEED_FIRST
+            }
+        }
 
         levelGroup.check(idFor(prefs.level))
         levelGroup.setOnCheckedChangeListener { _, id -> prefs.level = levelFor(id) }
@@ -94,6 +126,27 @@ class NetworkTestActivity : AppCompatActivity() {
     override fun onDestroy() {
         NetworkTests.removeListener(listener)
         super.onDestroy()
+    }
+
+    private fun setUpHopSettings() {
+        // The slider moves in 5 second steps from the minimum to the maximum timeout.
+        timeoutSlider.valueFrom = Prefs.MIN_TIMEOUT_SECONDS.toFloat()
+        timeoutSlider.valueTo = Prefs.MAX_TIMEOUT_SECONDS.toFloat()
+        timeoutSlider.stepSize = TIMEOUT_STEP.toFloat()
+        val saved = hopPrefs.registrationTimeoutSeconds.coerceIn(Prefs.MIN_TIMEOUT_SECONDS, Prefs.MAX_TIMEOUT_SECONDS)
+        timeoutSlider.value = (Prefs.MIN_TIMEOUT_SECONDS +
+            (saved - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP * TIMEOUT_STEP).toFloat()
+        timeoutSlider.setLabelFormatter { getString(R.string.settings_timeout_state, it.toInt()) }
+        timeoutLabel.text = getString(R.string.settings_timeout, timeoutSlider.value.toInt())
+        timeoutSlider.addOnChangeListener { _, value, fromUser ->
+            timeoutLabel.text = getString(R.string.settings_timeout, value.toInt())
+            if (fromUser) hopPrefs.registrationTimeoutSeconds = value.toInt()
+        }
+        returnAuto.isChecked = hopPrefs.returnToAutomatic
+        returnAuto.setOnCheckedChangeListener { _, checked ->
+            hopPrefs.returnToAutomatic = checked
+            Log.i(TAG, if (checked) "Will return to automatic after a hop" else "Will stay in manual mode after a successful hop")
+        }
     }
 
     private fun idFor(level: TestLevel) = when (level) {
@@ -139,6 +192,7 @@ class NetworkTestActivity : AppCompatActivity() {
     private fun show(state: NetworkTests.State) {
         val running = state is NetworkTests.State.Running
         for (i in 0 until levelGroup.childCount) levelGroup.getChildAt(i).isEnabled = !running
+        for (i in 0 until rankGroup.childCount) rankGroup.getChildAt(i).isEnabled = !running
         setServer.isEnabled = !running
         if (state is NetworkTests.State.Done) refreshSetup()
     }
@@ -201,6 +255,7 @@ class NetworkTestActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val TAG = "SwOpTestScreen"
+        private const val TAG = "SwOpSettings"
+        private const val TIMEOUT_STEP = 5
     }
 }

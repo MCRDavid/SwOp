@@ -1,6 +1,6 @@
 # SwOp roadmap: UI polish and a low-data network comparison
 
-Status: design only. Milestones 1 and 2 are done and Milestone 1 is confirmed on a real phone (see `PROGRESS.md`). Some Part A items were delivered early by the Material 3 redesign (PR #36): system light and dark theme, wallpaper colours on Android 12 and later, and strings in resource files. Part B has started (26 November 2026): network tests (main screen buttons plus a "Network test settings" screen) with signal, ping (TCP connect time) and capped speed tests, a data SIM check and a comparison across ticked networks. See "Network tests" in `PROGRESS.md` for what is built and what is still open.
+Status: design only. Milestones 1 and 2 are done and Milestone 1 is confirmed on a real phone (see `PROGRESS.md`). Some Part A items were delivered early by the Material 3 redesign (PR #36): system light and dark theme, wallpaper colours on Android 12 and later, and strings in resource files. Part B has started (26 November 2026): network tests (main screen buttons plus a Settings screen) with signal, ping (TCP connect time) and capped speed tests, a data SIM check and a comparison across ticked networks. See "Network tests" in `PROGRESS.md` for what is built and what is still open.
 
 Items marked **Unverified** are educated guesses that need checking on a device or against current documentation before any code depends on them.
 

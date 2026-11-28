@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Network test screen and NetworkTests runner. -->
 <resources>
-    <string name="quality_title">Network test settings</string>
     <string name="quality_back">Back</string>
-    <string name="quality_subtitle">What to measure and where</string>
-    <string name="main_menu_test_networks">Network test settings</string>
-    <string name="main_test_networks">Network test settings</string>
+    <string name="main_menu_test_networks">Settings</string>
+    <string name="main_test_networks">Settings</string>
+    <string name="settings_screen_title">Settings</string>
     <string name="main_find_best">Find and switch to the best network</string>
     <string name="main_check_current">Check this network</string>
     <string name="main_test_heading">Network test</string>
@@ -50,7 +49,7 @@
     <string name="quality_compare">Compare networks</string>
     <string name="quality_stop">Stop</string>
     <string name="quality_compare_note">Find the best network switches to each ticked network in turn (about %1$d s each) and needs Shizuku. Check this network works without Shizuku.</string>
-    <string name="quality_need_server_first">Set a test server in Network test settings first, or choose Signal only there.</string>
+    <string name="quality_need_server_first">Set a test server in Settings first, or choose Signal only there.</string>
     <string name="quality_busy">A hop or test is already running.</string>
 
     <string name="quality_results_heading">Results</string>
@@ -85,13 +84,6 @@
     <string name="quality_verdict_fair">%1$s is usable here. Comparing may find something better.</string>
     <string name="quality_verdict_poor">%1$s looks poor here. Try Compare networks to find a better one.</string>
     <string name="quality_verdict_unknown">Not enough was measured to judge this network.</string>
-    <string name="quality_best_because">Best here: %1$s, %2$s.</string>
-    <string name="quality_why_fastest">fastest (%1$s was %2$d%% slower)</string>
-    <string name="quality_why_fastest_alone">fastest</string>
-    <string name="quality_why_similar">similar speed to %1$s, so better ping and signal decided</string>
-    <string name="quality_why_ping">lowest ping</string>
-    <string name="quality_why_signal">strongest signal</string>
-    <string name="quality_why_only">the only one that could be measured well</string>
     <string name="quality_no_best">No network could be measured.</string>
     <string name="quality_now_on">Now on %1$s.</string>
     <string name="quality_move_failed">Could not move to %1$s.</string>
@@ -110,4 +102,27 @@
     <string name="quality_note_data_off">Mobile data is off, so only signal was measured.</string>
     <string name="quality_note_no_link">Mobile data did not come up within %1$d s, so only signal was measured.</string>
     <string name="quality_note_download_failed">Speed test failed: %1$s</string>
+
+    <string name="rank_heading">How to pick the best network</string>
+    <string name="rank_speed_first">Speed first</string>
+    <string name="rank_balanced">Balanced</string>
+    <string name="rank_signal_first">Signal first</string>
+    <string name="rank_speed_first_help">Speed first: download speed counts four times as much as signal or ping.</string>
+    <string name="rank_balanced_help">Balanced: signal, ping and speed count the same.</string>
+    <string name="rank_signal_first_help">Signal first: signal strength counts four times as much as ping or speed. A strong signal is less likely to drop.</string>
+    <string name="rank_note">The main screen shows each part\'s score and the final score for every network, so you can see what decided it.</string>
+
+    <string name="quality_best_scored">Best here: %1$s, score %2$d against %3$s %4$d (%5$s).</string>
+    <string name="quality_best_alone">Best here: %1$s, score %2$d (%3$s).</string>
+
+    <string name="score_signal">Signal</string>
+    <string name="score_ping">Ping</string>
+    <string name="score_speed">Speed</string>
+    <string name="score_total">Score</string>
+    <string name="score_value">%1$s %2$d</string>
+    <string name="score_missing">%1$s n/a</string>
+    <string name="score_missing_spoken">%1$s not measured</string>
+    <string name="score_spoken_best">%1$s %2$d, best so far</string>
+    <string name="score_spoken_behind">%1$s %2$d, behind another network</string>
+    <string name="score_spoken_alone">%1$s %2$d, nothing to compare yet</string>
 </resources>

@@ -42,8 +42,14 @@ object NetworkTests {
 
     sealed interface State {
         data object Idle : State
-        data class Running(val step: String, val results: List<QualityResult>) : State
-        data class Done(val results: List<QualityResult>, val best: QualityResult?, val summary: String) : State
+        /** [results] includes the network being measured, filled in part by part. */
+        data class Running(val step: String, val results: List<QualityResult>, val mode: RankMode = RankMode.DEFAULT) : State
+        data class Done(
+            val results: List<QualityResult>,
+            val best: QualityResult?,
+            val summary: String,
+            val mode: RankMode = RankMode.DEFAULT,
+        ) : State
     }
 
     fun interface Listener {
@@ -93,14 +99,17 @@ object NetworkTests {
     private fun runCheck(app: Context): State.Done {
         val sub = Sims.chosen(app) ?: return State.Done(emptyList(), null, app.getString(R.string.quality_no_sim))
         publish(State.Running(app.getString(R.string.quality_step_testing_current), emptyList()))
-        val r = testOne(app, sub.subscriptionId, afterHop = false)
+        val step = app.getString(R.string.quality_step_testing_current)
+        val r = testOne(app, sub.subscriptionId, afterHop = false) { partial ->
+            publish(State.Running(step, listOf(partial), QualityPrefs(app).rankMode))
+        }
         val summary = when (Assess.overall(r)) {
             Rating.GOOD -> app.getString(R.string.quality_verdict_good, r.name)
             Rating.FAIR -> app.getString(R.string.quality_verdict_fair, r.name)
             Rating.POOR -> app.getString(R.string.quality_verdict_poor, r.name)
             Rating.UNKNOWN -> app.getString(R.string.quality_verdict_unknown)
         }
-        return State.Done(listOf(r), null, summary)
+        return State.Done(listOf(r), null, summary, QualityPrefs(app).rankMode)
     }
 
     private fun runCompare(app: Context): State.Done {
@@ -118,13 +127,15 @@ object NetworkTests {
         if (others.isEmpty()) return State.Done(emptyList(), null, app.getString(R.string.quality_nothing_to_compare))
 
         val results = mutableListOf<QualityResult>()
-        publish(State.Running(app.getString(R.string.quality_step_testing_current), results.toList()))
-        results += testOne(app, subId, afterHop = false)
+        val mode = QualityPrefs(app).rankMode
+        val firstStep = app.getString(R.string.quality_step_testing_current)
+        publish(State.Running(firstStep, results.toList(), mode))
+        results += testOne(app, subId, afterHop = false) { partial -> publish(State.Running(firstStep, results + partial, mode)) }
 
         var stoppedByCall = false
         for (op in others) {
             if (cancel.get()) break
-            publish(State.Running(app.getString(R.string.quality_step_hopping, op.name), results.toList()))
+            publish(State.Running(app.getString(R.string.quality_step_hopping, op.name), results.toList(), mode))
             val hop = HopEngine.hopToNow(app, op)
                 ?: return State.Done(results, null, app.getString(R.string.quality_hop_busy))
             if (!hop.success) {
@@ -137,13 +148,14 @@ object NetworkTests {
                 }
                 continue
             }
-            publish(State.Running(app.getString(R.string.quality_step_testing, op.name), results.toList()))
-            results += testOne(app, subId, afterHop = true)
+            val step = app.getString(R.string.quality_step_testing, op.name)
+            publish(State.Running(step, results.toList(), mode))
+            results += testOne(app, subId, afterHop = true) { partial -> publish(State.Running(step, results + partial, mode)) }
         }
 
-        val pick = Assess.pick(results)
+        val pick = Assess.pick(results, mode)
         val best = pick?.best
-        if (stoppedByCall) return State.Done(results, best, app.getString(R.string.quality_stopped_call))
+        if (stoppedByCall) return State.Done(results, best, app.getString(R.string.quality_stopped_call), mode)
 
         val prefs = QualityPrefs(app)
         val target = if (prefs.switchToBest) {
@@ -153,12 +165,12 @@ object NetworkTests {
         }
         var moved = true
         if (target != null && tm.networkOperator != target.numeric) {
-            publish(State.Running(app.getString(R.string.quality_step_moving, target.name), results.toList()))
+            publish(State.Running(app.getString(R.string.quality_step_moving, target.name), results.toList(), mode))
             moved = HopEngine.hopToNow(app, target)?.success == true
         }
         val now = tm.networkOperatorName.orEmpty().ifEmpty { tm.networkOperator.orEmpty() }
         val summary = buildString {
-            append(if (pick != null) bestText(app, pick) else app.getString(R.string.quality_no_best))
+            append(if (pick != null) bestText(app, pick, mode) else app.getString(R.string.quality_no_best))
             append(' ')
             append(
                 if (moved) app.getString(R.string.quality_now_on, Operators.nameFor(list, tm.networkOperator) ?: now)
@@ -166,24 +178,33 @@ object NetworkTests {
             )
             if (cancel.get()) append(' ').append(app.getString(R.string.quality_stopped_early))
         }
-        return State.Done(results, best, summary)
+        return State.Done(results, best, summary, mode)
     }
 
-    private fun bestText(app: Context, p: Assess.Pick): String {
-        val other = p.runnerUp?.name.orEmpty()
-        val why = when (p.reason) {
-            Assess.Reason.FASTEST -> if (p.runnerUp != null) app.getString(R.string.quality_why_fastest, other, p.slowerPercent)
-            else app.getString(R.string.quality_why_fastest_alone)
-            Assess.Reason.SIMILAR_SPEED -> app.getString(R.string.quality_why_similar, other)
-            Assess.Reason.LOWEST_PING -> app.getString(R.string.quality_why_ping)
-            Assess.Reason.STRONGEST_SIGNAL -> app.getString(R.string.quality_why_signal)
-            Assess.Reason.ONLY_ONE -> app.getString(R.string.quality_why_only)
+    private fun bestText(app: Context, p: Assess.Pick, mode: RankMode): String {
+        val modeName = app.getString(
+            when (mode) {
+                RankMode.SPEED_FIRST -> R.string.rank_speed_first
+                RankMode.BALANCED -> R.string.rank_balanced
+                RankMode.SIGNAL_FIRST -> R.string.rank_signal_first
+            },
+        )
+        val runnerUp = p.runnerUp
+        val runnerScore = p.runnerUpScore
+        return if (runnerUp != null && runnerScore != null) {
+            app.getString(R.string.quality_best_scored, p.best.name, Assess.percent(p.bestScore), runnerUp.name, Assess.percent(runnerScore), modeName)
+        } else {
+            app.getString(R.string.quality_best_alone, p.best.name, Assess.percent(p.bestScore), modeName)
         }
-        return app.getString(R.string.quality_best_because, p.best.name, why)
     }
 
     /** Measures the network [subId] is on now, at the level the user chose. */
-    private fun testOne(app: Context, subId: Int, afterHop: Boolean): QualityResult {
+    private fun testOne(
+        app: Context,
+        subId: Int,
+        afterHop: Boolean,
+        onPartial: (QualityResult) -> Unit = {},
+    ): QualityResult {
         if (afterHop) Thread.sleep(SETTLE_MS)
         val prefs = QualityPrefs(app)
         val level = prefs.level
@@ -193,6 +214,7 @@ object NetworkTests {
             ?: tm.networkOperatorName.orEmpty().ifEmpty { app.getString(R.string.quality_unknown_network) }
         val signal = SignalReader.read(tm)
         val base = QualityResult(numeric, name, signal = signal)
+        onPartial(base)
         if (!level.usesData) return base
 
         val server = ServerUrl.parse(prefs.serverUrl) as? ServerUrl.Parsed.Ok
@@ -221,6 +243,7 @@ object NetworkTests {
             } else {
                 null
             }
+            onPartial(base.copy(signal = withEstimate, latency = latency))
             val wifi = CellularLink.wifiIsMain(app)
             val speed = if (level.downloadCapBytes > 0 && !cancel.get()) {
                 val started = android.os.SystemClock.elapsedRealtime()

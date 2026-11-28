@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One network's test result. Text set from NetworkTestActivity. -->
+<!-- One network's test result. Text and score colours set by quality/ResultText. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -34,6 +34,34 @@
             android:textAppearance="?attr/textAppearanceLabelSmall"
             android:textColor="?attr/colorOnPrimaryContainer"
             android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Scores: signal, ping, speed, final. Background tint set in code. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/scoreSignal"
+            style="@style/SwOp.ScoreChip" />
+
+        <TextView
+            android:id="@+id/scorePing"
+            style="@style/SwOp.ScoreChip"
+            android:layout_marginStart="4dp" />
+
+        <TextView
+            android:id="@+id/scoreSpeed"
+            style="@style/SwOp.ScoreChip"
+            android:layout_marginStart="4dp" />
+
+        <TextView
+            android:id="@+id/scoreTotal"
+            style="@style/SwOp.ScoreChip"
+            android:layout_marginStart="4dp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <TextView

@@ -30,9 +30,7 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import rikka.shizuku.Shizuku
 import android.view.WindowManager
@@ -90,9 +88,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logChevron: ImageView
     private lateinit var hopNext: Button
     private lateinit var backAuto: Button
-    private lateinit var timeoutLabel: TextView
-    private lateinit var timeoutSlider: Slider
-    private lateinit var returnAuto: MaterialSwitch
     private lateinit var logView: TextView
     private lateinit var savedHopsView: TextView
     private lateinit var operatorList: OperatorListController
@@ -186,9 +181,6 @@ class MainActivity : AppCompatActivity() {
         logChevron = findViewById(R.id.logChevron)
         hopNext = findViewById(R.id.hopNext)
         backAuto = findViewById(R.id.backAuto)
-        timeoutLabel = findViewById(R.id.timeoutLabel)
-        timeoutSlider = findViewById(R.id.timeoutSlider)
-        returnAuto = findViewById(R.id.returnAuto)
         logView = findViewById(R.id.log)
         findBest = findViewById(R.id.findBest)
         checkCurrent = findViewById(R.id.checkCurrent)
@@ -245,7 +237,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.logToggle).setOnClickListener { setLogOpen(logSection.visibility != View.VISIBLE) }
         setLogOpen(savedInstanceState?.getBoolean(STATE_LOG_OPEN) ?: false)
 
-        setUpSettings()
 
         simPicker.setOnItemClickListener { _, _, position, _ -> onSimChosen(position) }
 
@@ -311,35 +302,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Settings
-
-    private fun setUpSettings() {
-        // The slider moves in 5 second steps from the minimum to the maximum timeout.
-        timeoutSlider.valueFrom = Prefs.MIN_TIMEOUT_SECONDS.toFloat()
-        timeoutSlider.valueTo = Prefs.MAX_TIMEOUT_SECONDS.toFloat()
-        timeoutSlider.stepSize = TIMEOUT_STEP.toFloat()
-        val saved = prefs.registrationTimeoutSeconds
-            .coerceIn(Prefs.MIN_TIMEOUT_SECONDS, Prefs.MAX_TIMEOUT_SECONDS)
-        timeoutSlider.value = (Prefs.MIN_TIMEOUT_SECONDS +
-            (saved - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP * TIMEOUT_STEP).toFloat()
-        timeoutSlider.setLabelFormatter { getString(R.string.settings_timeout_state, it.toInt()) }
-        showTimeout(timeoutSlider.value.toInt())
-        timeoutSlider.addOnChangeListener { _, value, fromUser ->
-            val seconds = value.toInt()
-            showTimeout(seconds)
-            if (fromUser) prefs.registrationTimeoutSeconds = seconds
-        }
-
-        returnAuto.isChecked = prefs.returnToAutomatic
-        returnAuto.setOnCheckedChangeListener { _, checked ->
-            prefs.returnToAutomatic = checked
-            log(if (checked) "Will return to automatic after a hop" else "Will stay in manual mode after a successful hop")
-        }
-    }
-
-    private fun showTimeout(seconds: Int) {
-        val text = getString(R.string.settings_timeout, seconds)
-        timeoutLabel.text = text
-    }
 
     // Status
 
@@ -443,7 +405,7 @@ class MainActivity : AppCompatActivity() {
      * hand when Shizuku is not running.
      */
     private fun openNetworkTests() {
-        startActivity(Intent(this, uk.daviduk.swop.quality.NetworkTestActivity::class.java))
+        startActivity(Intent(this, SettingsActivity::class.java))
     }
 
     private fun openMobileNetworks() {
@@ -625,9 +587,14 @@ class MainActivity : AppCompatActivity() {
             is NetworkTests.State.Running -> Triple(state.step, state.results, null)
             is NetworkTests.State.Done -> Triple(state.summary, state.results, state.best)
         }
+        val mode = when (state) {
+            is NetworkTests.State.Running -> state.mode
+            is NetworkTests.State.Done -> state.mode
+            NetworkTests.State.Idle -> QualityPrefs(this).rankMode
+        }
         testStatus.text = text
         testStatus.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
-        resultText.fill(testResults, results, best)
+        resultText.fill(testResults, results, best, mode)
         updateButtons()
     }
 
@@ -781,7 +748,6 @@ class MainActivity : AppCompatActivity() {
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
         const val REQUEST_PHONE = 2
-        const val TIMEOUT_STEP = 5
         const val DAY_MS = 24L * 60 * 60 * 1000
         const val STATE_LOG_OPEN = "logOpen"
         val SIGNAL_ICONS = intArrayOf(

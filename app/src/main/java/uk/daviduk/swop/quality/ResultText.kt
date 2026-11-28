@@ -1,6 +1,7 @@
 package uk.daviduk.swop.quality
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
@@ -11,17 +12,59 @@ import uk.daviduk.swop.R
 /** Turns network test results into rows of text. Shared by the main screen. */
 class ResultText(private val context: Context) {
 
-    /** Replaces the rows in [container] with one row per result. */
-    fun fill(container: LinearLayout, list: List<QualityResult>, best: QualityResult?) {
+    /**
+     * Replaces the rows in [container] with one row per result. Each row has a strip of
+     * scores (signal, ping, speed and the final score for [mode]). A score is green when
+     * it is the best of the networks measured so far for that part, red when another
+     * network did better, and grey while there is nothing to compare it with yet.
+     */
+    fun fill(container: LinearLayout, list: List<QualityResult>, best: QualityResult?, mode: RankMode) {
         container.removeAllViews()
         if (list.isEmpty()) return
         val inflater = LayoutInflater.from(context)
+        val parts: List<(QualityResult) -> Double?> = listOf(
+            { Assess.signalScore(it.signal) },
+            { Assess.pingScore(it.latency) },
+            { Assess.speedScore(it.speed) },
+            { Assess.total(it, mode) },
+        )
+        val labels = listOf(R.string.score_signal, R.string.score_ping, R.string.score_speed, R.string.score_total)
+        val chipIds = listOf(R.id.scoreSignal, R.id.scorePing, R.id.scoreSpeed, R.id.scoreTotal)
         for (r in list) {
             val row = inflater.inflate(R.layout.item_quality_result, container, false)
             row.findViewById<TextView>(R.id.resultTitle).text =
                 context.getString(R.string.quality_row_title, r.name, r.numeric.ifEmpty { "?" })
             row.findViewById<View>(R.id.resultBest).visibility =
                 if (best != null && best.numeric == r.numeric && list.size > 1) View.VISIBLE else View.GONE
+            for (i in parts.indices) {
+                val chip = row.findViewById<TextView>(chipIds[i])
+                val value = if (r.hopFailed) null else parts[i](r)
+                val others = list.filter { !it.hopFailed }.mapNotNull { parts[i](it) }
+                val label = context.getString(labels[i])
+                if (value == null) {
+                    chip.text = context.getString(R.string.score_missing, label)
+                    chip.backgroundTintList = ColorStateList.valueOf(context.getColor(R.color.score_grey))
+                    chip.contentDescription = context.getString(R.string.score_missing_spoken, label)
+                    continue
+                }
+                val percent = Assess.percent(value)
+                chip.text = context.getString(R.string.score_value, label, percent)
+                val colour = when {
+                    others.size < 2 -> R.color.score_grey
+                    value >= others.max() - 0.005 -> R.color.score_green
+                    else -> R.color.score_red
+                }
+                chip.backgroundTintList = ColorStateList.valueOf(context.getColor(colour))
+                chip.contentDescription = context.getString(
+                    when (colour) {
+                        R.color.score_green -> R.string.score_spoken_best
+                        R.color.score_red -> R.string.score_spoken_behind
+                        else -> R.string.score_spoken_alone
+                    },
+                    label,
+                    percent,
+                )
+            }
             row.findViewById<TextView>(R.id.resultDetail).text = describe(r)
             container.addView(row)
         }

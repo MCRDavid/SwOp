@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Network test screen: which SIM carries data, what to measure, the test server,
-     the two test buttons and the results. Insets applied in NetworkTestActivity. -->
+<!-- Settings screen: every SwOp setting in one place. Hop settings, which SIM carries
+     data, and network test settings. Insets applied in SettingsActivity. -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -21,8 +21,7 @@
             android:minHeight="?attr/actionBarSize"
             app:navigationContentDescription="@string/quality_back"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:subtitle="@string/quality_subtitle"
-            app:title="@string/quality_title"
+                        app:title="@string/settings_screen_title"
             app:titleTextAppearance="?attr/textAppearanceTitleLarge" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -41,6 +40,49 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
+
+            <!-- Hop settings -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:text="@string/settings_heading" />
+
+                    <TextView
+                        android:id="@+id/timeoutLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:labelFor="@+id/timeoutSlider"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/timeoutSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:stepSize="5"
+                        android:valueFrom="5"
+                        android:valueTo="120"
+                        app:labelBehavior="floating" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/returnAuto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/settings_return_auto"
+                        android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+                    <TextView
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_return_auto_help" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Data SIM status -->
             <com.google.android.material.card.MaterialCardView
@@ -126,6 +168,46 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="@string/quality_level_note" />
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/rank_heading" />
+
+                    <RadioGroup
+                        android:id="@+id/rankGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp">
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rankSpeed"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/rank_speed_first_help" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rankBalanced"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/rank_balanced_help" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rankSignal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/rank_signal_first_help" />
+                    </RadioGroup>
+
+                    <TextView
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/rank_note" />
 
                     <TextView
                         style="@style/SwOp.Heading"

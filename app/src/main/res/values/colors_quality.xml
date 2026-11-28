@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Score backgrounds. Dark enough for white text in light and dark themes. -->
+<resources>
+    <color name="score_green">#1E7B34</color>
+    <color name="score_red">#B3261E</color>
+    <color name="score_grey">#5F6368</color>
+</resources>

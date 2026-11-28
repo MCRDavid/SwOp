@@ -65,33 +65,32 @@ class QualityTest {
         assertEquals(Rating.POOR, Assess.speed(o2.speed))
     }
 
-    @Test fun fasterWinsOverStrongerSignal() {
+    @Test fun rankModeChangesTheWinner() {
         // Phone, 28 November 2026 18:55: EE faster with better ping, O2 stronger signal.
         val o2 = QualityResult("23410", "O2", signal = sig(-84), latency = LatencyResult(listOf(107), 0),
             speed = SpeedResult(2_000_000, 1343, 31.0, 486))
         val ee = QualityResult("23430", "EE", signal = sig(-102), latency = LatencyResult(listOf(39), 0),
             speed = SpeedResult(2_000_000, 825, 41.0, 223))
-        val p = Assess.pick(listOf(o2, ee))!!
-        assertEquals("23430", p.best.numeric)
-        assertEquals(Assess.Reason.FASTEST, p.reason)
-        assertEquals(24, p.slowerPercent)
+        val both = listOf(o2, ee)
+        assertEquals("23430", Assess.best(both, RankMode.SPEED_FIRST)?.numeric)
+        assertEquals("23410", Assess.best(both, RankMode.BALANCED)?.numeric)
+        assertEquals("23410", Assess.best(both, RankMode.SIGNAL_FIRST)?.numeric)
+        val p = Assess.pick(both, RankMode.SPEED_FIRST)!!
+        assertEquals("23410", p.runnerUp?.numeric)
+        assertTrue(p.bestScore > p.runnerUpScore!!)
     }
 
-    @Test fun similarSpeedsAreDecidedByPingAndSignal() {
-        val a = QualityResult("1", "A", signal = sig(-110), latency = LatencyResult(listOf(120), 0),
-            speed = SpeedResult(2_000_000, 1000, 20.0, 300))
-        val b = QualityResult("2", "B", signal = sig(-85), latency = LatencyResult(listOf(40), 0),
-            speed = SpeedResult(2_000_000, 1000, 18.0, 300))
-        val p = Assess.pick(listOf(a, b))!!
-        assertEquals("2", p.best.numeric)
-        assertEquals(Assess.Reason.SIMILAR_SPEED, p.reason)
-    }
-
-    @Test fun veryWeakSignalIsLeftOutUnlessNothingElse() {
-        val weakFast = QualityResult("1", "A", signal = sig(-120), speed = SpeedResult(1, 1, 50.0, null))
-        val ok = QualityResult("2", "B", signal = sig(-95), speed = SpeedResult(1, 1, 10.0, null))
-        assertEquals("2", Assess.best(listOf(weakFast, ok))?.numeric)
-        assertEquals("1", Assess.best(listOf(weakFast))?.numeric)
+    @Test fun scoreParts() {
+        assertEquals(1.0, Assess.speedScore(SpeedResult(1, 1, 100.0, null))!!, 0.0)
+        assertEquals(0.5, Assess.speedScore(SpeedResult(1, 1, 25.0, null))!!, 0.001)
+        assertEquals(0.0, Assess.speedScore(SpeedResult.failed(10))!!, 0.0)
+        assertEquals(1.0, Assess.pingScore(LatencyResult(listOf(20), 0))!!, 0.0)
+        assertEquals(0.5, Assess.pingScore(LatencyResult(listOf(20), 1))!!, 0.001)
+        assertEquals(0.0, Assess.pingScore(LatencyResult(emptyList(), 5))!!, 0.0)
+        assertNull(Assess.pingScore(null))
+        assertEquals(1.0, Assess.signalScore(sig(-70))!!, 0.0)
+        assertNull(Assess.total(QualityResult("1", "x", signal = sig(-90), hopFailed = true), RankMode.BALANCED))
+        assertEquals(72, Assess.percent(0.724))
     }
 
     @Test fun bestOnSignalOnly() {

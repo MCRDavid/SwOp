@@ -53,9 +53,9 @@
         </activity>
 
         <activity
-            android:name=".quality.NetworkTestActivity"
+            android:name=".SettingsActivity"
             android:exported="false"
-            android:label="@string/quality_title"
+            android:label="@string/settings_screen_title"
             android:parentActivityName=".MainActivity" />
 
         <!-- Shared hop trigger for the widget and shortcuts. Not exported: only our own
