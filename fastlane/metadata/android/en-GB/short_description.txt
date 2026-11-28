@@ -1,1 +1,1 @@
-Move a multi-network SIM to another mobile network in one tap, using Shizuku
+Swap mobile networks in one tap on a multi-network SIM, using Shizuku

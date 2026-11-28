@@ -27,4 +27,8 @@
         android:id="@+id/menu_report"
         android:title="@string/main_menu_report"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_about"
+        android:title="@string/main_menu_about"
+        app:showAsAction="never" />
 </menu>

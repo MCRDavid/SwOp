@@ -1,4 +1,9 @@
-# SwOp
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/wordmark-dark.svg">
+    <img src="docs/branding/wordmark-light.svg" alt="SwOp, switch or swap operator" width="480">
+  </picture>
+</h1>
 
 [![Build debug APK](https://github.com/MCRDavid/SwOp/actions/workflows/build-debug.yml/badge.svg)](https://github.com/MCRDavid/SwOp/actions/workflows/build-debug.yml)
 [![GitHub release downloads](https://img.shields.io/github/downloads/MCRDavid/SwOp/total?label=GitHub%20downloads)](https://github.com/MCRDavid/SwOp/releases)
@@ -6,7 +11,7 @@
 
 **Latest test build:** [swop-debug.apk](https://github.com/MCRDavid/SwOp/releases/download/latest-debug/swop-debug.apk) (debug build of `main`, for testing only).
 
-**Switch or Swap Operator.** A small open source Android app that moves a multi-network SIM to a different mobile network in one tap.
+**Swap mobile networks in one tap.** SwOp (say it like "swap") is a small open source Android app that moves a multi-network SIM to a different mobile network in one tap.
 
 > [!IMPORTANT]
 > **Not affiliated with any network.** SwOp is an independent project. It is not affiliated with, endorsed by, sponsored by or connected to any mobile network operator (MNO), mobile virtual network operator (MVNO) or SIM provider, including Flexifone, EE, O2, Three and Vodafone, or to any phone maker such as Samsung. Network and company names are used only to identify networks and are the property of their owners.

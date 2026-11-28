@@ -63,7 +63,7 @@
     <string name="settings_return_auto_help">Recommended. The phone stays on the network you hopped to, but can still move to another one if coverage drops. After a failed hop SwOp always returns to automatic.</string>
 
     <!-- Redesigned main screen -->
-    <string name="main_tagline">Switch or swap operator</string>
+    <string name="main_tagline">Swap mobile networks in one tap</string>
     <string name="main_now_on">NOW ON</string>
     <string name="main_network_detail">%1$s  ·  Signal %2$s</string>
     <string name="main_network_summary">Now on %1$s, code %2$s. Signal %3$s. Selection mode %4$s.</string>
@@ -75,6 +75,9 @@
     <string name="main_menu_reset">Reset network list</string>
     <string name="main_menu_copy_log">Copy log</string>
     <string name="main_menu_report">Report a problem</string>
+    <string name="main_menu_about">About SwOp</string>
+    <string name="about_logo_description">SwOp, switch or swap operator</string>
+    <string name="about_body">%1$s\n\nVersion %2$s\n\nFree software under the GNU GPL version 3. Not affiliated with any mobile network or SIM provider. Provided as is, with no warranty.</string>
     <string name="main_log_expand">Show activity log</string>
     <string name="main_log_collapse">Hide activity log</string>
     <string name="operator_current_badge">Current</string>

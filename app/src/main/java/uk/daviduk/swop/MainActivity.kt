@@ -146,6 +146,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
                 R.id.menu_report -> ReportProblem.show(this)
+                R.id.menu_about -> AboutDialog.show(this)
                 else -> return@setOnMenuItemClickListener false
             }
             true
