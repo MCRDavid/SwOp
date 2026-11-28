@@ -15,7 +15,8 @@ import java.security.MessageDigest
  */
 object GitHubClient {
 
-    private const val RELEASES_URL = "https://api.github.com/repos/MCRDavid/SwOp/releases?per_page=50"
+    // 30 is plenty: open pull requests, latest-debug and recent stable releases.
+    private const val RELEASES_URL = "https://api.github.com/repos/MCRDavid/SwOp/releases?per_page=30"
     private const val USER_AGENT = "SwOp-updater"
     private const val TIMEOUT_MS = 20_000
     /** SwOp is about 3 MB; refuse anything absurdly large. */
