@@ -1,8 +1,10 @@
-<p><b>SwOp</b> (Switch or Swap Operator) moves a multi-network SIM to a different mobile network in one tap.</p>
+<p><b>SwOp</b> (short for Swap Operators, said like "swap") is for multi-network SIMs. It moves your SIM to the mobile network you choose in one tap, and can test the networks around you to find the best one.</p>
 
-<p>Some multi-network SIMs can roam on several networks but have no preferred network list, so the phone sticks to whatever network it registered on, even when the signal is weak or congested. Normally you fix this by turning off automatic network selection, waiting for a scan, picking a network and turning automatic back on. SwOp does it for you.</p>
+<p>Multi-network SIMs can use several networks, but the phone is "sticky": it stays on whichever network it registered on first, and usually only moves when the signal is lost completely, even when another network nearby has a better signal or faster data. Changing network by hand means turning off automatic network selection, waiting for a scan, picking a network and turning automatic back on.</p>
 
-<p>SwOp selects the network directly by its code (MCC+MNC), so no scan is needed. It waits for the phone to register, then returns to automatic selection so the phone can still fall back if coverage drops.</p>
+<p><b>Switch quickly.</b> SwOp moves your SIM to another network in one tap, without going through the phone's network settings. It selects the network directly by its code (MCC+MNC), so no scan is needed. Once the phone has registered, it returns to automatic selection so the phone can still fall back if coverage drops, and "Back to automatic" is always one tap away.</p>
+
+<p><b>Find the best network.</b> SwOp can also compare the networks your SIM can use by signal strength, ping and download speed, then move to the best one. Signal only is the default and uses no data. Ping and speed tests are optional, small and capped, use a test server you choose, and only work on the SIM that carries your mobile data.</p>
 
 <p><b>Features</b></p>
 <ul>
