@@ -169,9 +169,86 @@ object Assess {
         return if (s.level in 0..4) s.level / 4.0 else null
     }
 
-    /** Best result by [score], or null if none could be scored. Ties keep list order. */
-    fun best(results: List<QualityResult>): QualityResult? =
-        results.mapNotNull { r -> score(r)?.let { r to it } }.maxByOrNull { it.second }?.first
+    /** Why [pick] chose its network. */
+    enum class Reason {
+        /** Clearly the fastest download. */
+        FASTEST,
+        /** Downloads within [TIE_FRACTION] of each other; ping and signal decided. */
+        SIMILAR_SPEED,
+        /** No speed measured; lowest ping won. */
+        LOWEST_PING,
+        /** Only signal was measured. */
+        STRONGEST_SIGNAL,
+        /** Nothing else could be measured. */
+        ONLY_ONE,
+    }
+
+    data class Pick(
+        val best: QualityResult,
+        val reason: Reason,
+        /** The next best network, if any. */
+        val runnerUp: QualityResult?,
+        /** How much slower the runner-up was, in percent, for [Reason.FASTEST]. */
+        val slowerPercent: Int = 0,
+    )
+
+    /** Downloads within 15% of the fastest count as a tie, since one 2 MB sample varies a lot. */
+    const val TIE_FRACTION = 0.85
+
+    /** 4G and 5G RSRP below this is likely to drop, so such a network only wins if nothing else works. */
+    const val WEAK_SIGNAL_DBM = -115
+
+    private fun mbps(r: QualityResult): Double? = r.speed?.let { if (it.failed) 0.0 else it.estimateMbps }
+
+    private fun veryWeak(r: QualityResult): Boolean {
+        val s = r.signal ?: return false
+        val dbm = s.dbm ?: return false
+        return (s.radio == "4G" || s.radio == "5G") && dbm < WEAK_SIGNAL_DBM
+    }
+
+    /**
+     * Picks the best network, speed first:
+     * 1. Leave out networks SwOp could not switch to, and those with very weak signal
+     *    (unless that leaves none).
+     * 2. If speed was measured, the fastest wins. Anything within [TIE_FRACTION] of it
+     *    is a tie, broken by the blended [score] (ping and signal).
+     * 3. Otherwise the lowest ping wins, with ties (within 15%) broken by [score].
+     * 4. Otherwise the strongest signal wins.
+     */
+    fun pick(results: List<QualityResult>): Pick? {
+        val usable = results.filter { !it.hopFailed && score(it) != null }
+        if (usable.isEmpty()) return null
+        val pool = usable.filterNot { veryWeak(it) }.ifEmpty { usable }
+        if (pool.size == 1) return Pick(pool[0], Reason.ONLY_ONE, null)
+
+        val withSpeed = pool.filter { mbps(it) != null }
+        if (withSpeed.isNotEmpty()) {
+            val ranked = withSpeed.sortedByDescending { mbps(it)!! }
+            val top = mbps(ranked[0])!!
+            val tied = ranked.filter { mbps(it)!! >= top * TIE_FRACTION }
+            return if (tied.size > 1) {
+                val ordered = tied.sortedByDescending { score(it) ?: 0.0 }
+                Pick(ordered[0], Reason.SIMILAR_SPEED, ordered[1])
+            } else {
+                val second = ranked.getOrNull(1)
+                val slower = second?.let { if (top <= 0.0) 0 else ((1.0 - mbps(it)!! / top) * 100).toInt() } ?: 0
+                Pick(ranked[0], Reason.FASTEST, second, slower)
+            }
+        }
+        val withPing = pool.filter { it.latency?.medianMs != null }
+        if (withPing.isNotEmpty()) {
+            val ranked = withPing.sortedBy { it.latency!!.medianMs!! }
+            val low = ranked[0].latency!!.medianMs!!
+            val tied = ranked.filter { it.latency!!.medianMs!! <= low / TIE_FRACTION }
+            val ordered = if (tied.size > 1) tied.sortedByDescending { score(it) ?: 0.0 } else ranked
+            return Pick(ordered[0], Reason.LOWEST_PING, ordered.getOrNull(1) ?: ranked.getOrNull(1))
+        }
+        val ranked = pool.sortedByDescending { score(it) ?: 0.0 }
+        return Pick(ranked[0], Reason.STRONGEST_SIGNAL, ranked.getOrNull(1))
+    }
+
+    /** Best result by [pick], or null if none could be measured. */
+    fun best(results: List<QualityResult>): QualityResult? = pick(results)?.best
 }
 
 object QualityMath {

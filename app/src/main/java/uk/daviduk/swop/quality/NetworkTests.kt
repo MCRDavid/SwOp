@@ -141,7 +141,8 @@ object NetworkTests {
             results += testOne(app, subId, afterHop = true)
         }
 
-        val best = Assess.best(results)
+        val pick = Assess.pick(results)
+        val best = pick?.best
         if (stoppedByCall) return State.Done(results, best, app.getString(R.string.quality_stopped_call))
 
         val prefs = QualityPrefs(app)
@@ -157,10 +158,7 @@ object NetworkTests {
         }
         val now = tm.networkOperatorName.orEmpty().ifEmpty { tm.networkOperator.orEmpty() }
         val summary = buildString {
-            append(
-                if (best != null) app.getString(R.string.quality_best, best.name)
-                else app.getString(R.string.quality_no_best),
-            )
+            append(if (pick != null) bestText(app, pick) else app.getString(R.string.quality_no_best))
             append(' ')
             append(
                 if (moved) app.getString(R.string.quality_now_on, Operators.nameFor(list, tm.networkOperator) ?: now)
@@ -169,6 +167,19 @@ object NetworkTests {
             if (cancel.get()) append(' ').append(app.getString(R.string.quality_stopped_early))
         }
         return State.Done(results, best, summary)
+    }
+
+    private fun bestText(app: Context, p: Assess.Pick): String {
+        val other = p.runnerUp?.name.orEmpty()
+        val why = when (p.reason) {
+            Assess.Reason.FASTEST -> if (p.runnerUp != null) app.getString(R.string.quality_why_fastest, other, p.slowerPercent)
+            else app.getString(R.string.quality_why_fastest_alone)
+            Assess.Reason.SIMILAR_SPEED -> app.getString(R.string.quality_why_similar, other)
+            Assess.Reason.LOWEST_PING -> app.getString(R.string.quality_why_ping)
+            Assess.Reason.STRONGEST_SIGNAL -> app.getString(R.string.quality_why_signal)
+            Assess.Reason.ONLY_ONE -> app.getString(R.string.quality_why_only)
+        }
+        return app.getString(R.string.quality_best_because, p.best.name, why)
     }
 
     /** Measures the network [subId] is on now, at the level the user chose. */

@@ -30,7 +30,8 @@ class ResultText(private val context: Context) {
     fun describe(r: QualityResult): String = buildList {
         if (r.hopFailed) add(context.getString(R.string.quality_hop_failed_row))
         else add(context.getString(R.string.quality_row_signal, signalText(r.signal)))
-        r.signal?.estimateDownKbps?.let { add(context.getString(R.string.quality_modem_estimate, QualityMath.roundMbps(it / 1000.0))) }
+        // Below 1 Mbit/s the phone figure is a placeholder, not an estimate (seen as 0.0 on One UI).
+        r.signal?.estimateDownKbps?.takeIf { it >= 1000 }?.let { add(context.getString(R.string.quality_modem_estimate, QualityMath.roundMbps(it / 1000.0))) }
         r.latency?.let { l ->
             val median = l.medianMs
             val text = if (median == null) context.getString(R.string.quality_ping_failed)

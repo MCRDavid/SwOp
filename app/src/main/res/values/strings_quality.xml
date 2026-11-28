@@ -85,7 +85,13 @@
     <string name="quality_verdict_fair">%1$s is usable here. Comparing may find something better.</string>
     <string name="quality_verdict_poor">%1$s looks poor here. Try Compare networks to find a better one.</string>
     <string name="quality_verdict_unknown">Not enough was measured to judge this network.</string>
-    <string name="quality_best">Best here: %1$s.</string>
+    <string name="quality_best_because">Best here: %1$s, %2$s.</string>
+    <string name="quality_why_fastest">fastest (%1$s was %2$d%% slower)</string>
+    <string name="quality_why_fastest_alone">fastest</string>
+    <string name="quality_why_similar">similar speed to %1$s, so better ping and signal decided</string>
+    <string name="quality_why_ping">lowest ping</string>
+    <string name="quality_why_signal">strongest signal</string>
+    <string name="quality_why_only">the only one that could be measured well</string>
     <string name="quality_no_best">No network could be measured.</string>
     <string name="quality_now_on">Now on %1$s.</string>
     <string name="quality_move_failed">Could not move to %1$s.</string>
