@@ -29,7 +29,7 @@ Multi-network SIMs (for example Flexifone in the UK) can use several networks, s
 
 **Switch quickly.** At its simplest, SwOp moves your SIM to another network you choose in one tap, from the app, a Quick Settings tile or a home screen widget, without going through the phone's network settings. It selects the network directly by its code (MCC+MNC, for example `23410` for O2 UK), so no network scan is needed. Once the phone has registered, SwOp hands control back to automatic selection, so the phone can still fall back if coverage drops. A "Back to automatic" button is always one tap away.
 
-**Find the best network.** SwOp can also test the networks your SIM can use and tell you which is best where you are. It checks the current network, or hops through each of your chosen networks in turn and compares signal strength, ping and download speed, then moves to the best one. Signal only is the default and uses no data. Ping and speed tests are optional, small and capped, go to a test server you choose, and only work on the SIM that carries your mobile data. (Network tests are in testing, see pull request #48.)
+**Find the best network.** SwOp can also test the networks your SIM can use and tell you which is best where you are. It checks the current network, or hops through each of your chosen networks in turn and compares signal strength, ping and download speed, then moves to the best one. Signal only is the default and uses no data. Ping and speed tests are optional, small and capped, go to a test server you choose, and only work on the SIM that carries your mobile data.
 
 ### Planned features
 
