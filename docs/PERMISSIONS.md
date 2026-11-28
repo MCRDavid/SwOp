@@ -37,13 +37,7 @@ When you grant SwOp access in Shizuku, SwOp uses it for only these calls to Andr
 | `getCellNetworkScanResults` | Only when you tap "Discover networks": asks the modem to list the networks it can see (name, network code, and whether each is current, available or forbidden). SwOp passes `com.android.shell` as the calling package, because Android checks that the caller holds the location permission and the shell user does. Location must be switched on in Quick Settings for the search to work. SwOp itself still has no location permission and never reads your position. |
 | `requestNetworkScan`, `stopNetworkScan` | Only when you tap "Discover networks": the same search, but reporting networks every few seconds so SwOp can show progress. Same calling package and Location rules as above. If the phone refuses it, SwOp uses `getCellNetworkScanResults` instead. |
 
-SwOp also makes one call to Android's activity manager (`IActivityManager`) through Shizuku:
-
-| Call | What it does |
-| --- | --- |
-| `startActivityAsUser` | Only when you long press the Quick Settings tile (stock Android; One UI uses long press to edit tiles) or pick "Choose network (Android list)" in the menu: opens Android's own Choose network screen (`com.android.settings/.Settings$NetworkSelectActivity`) for the SIM you picked, the same as `adb shell am start` would. Ordinary apps are not allowed to open that screen. SwOp passes `com.android.shell` as the calling package and nothing else is started this way. If it fails, SwOp opens Mobile networks normally instead. |
-
-Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls listed here, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
+Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls above, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
 
 ## Discover networks and country presets
 
@@ -62,7 +56,7 @@ The manifest also contains a `ShizukuProvider` component. This is part of the Sh
 
 These are not permissions, but they are listed for completeness.
 
-- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the "Mobile networks" button on the main screen, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. The same entry lets SwOp ask Android whether Shizuku is exempt from battery optimisation (`PowerManager.isIgnoringBatteryOptimizations`, no permission needed), so it can warn that the phone may close Shizuku. It also lets SwOp list which network selection screens Settings (`com.android.settings`) and Samsung's telephony app have, written to the log when the Choose network list cannot be opened. SwOp cannot see any other installed apps.
+- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the "Mobile networks" button on the main screen, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. The same entry lets SwOp ask Android whether Shizuku is exempt from battery optimisation (`PowerManager.isIgnoringBatteryOptimizations`, no permission needed), so it can warn that the phone may close Shizuku. SwOp cannot see any other installed apps.
 - **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
 - **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
 - **`HopReceiver` and `HopService`**: not exported, so other apps cannot start them.

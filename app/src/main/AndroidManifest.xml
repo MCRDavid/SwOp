@@ -14,7 +14,6 @@
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.samsung.android.app.telephonyui" />
-        <package android:name="com.android.settings" />
         <intent>
             <action android:name="android.settings.NETWORK_OPERATOR_SETTINGS" />
         </intent>
@@ -38,9 +37,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Long press on the Quick Settings tile (stock Android) opens the network
-                 picker. One UI uses long press to edit tiles, so on Samsung the picker
-                 is reached from SwOp's menu only (the maintainer's choice). -->
+            <!-- Long press on the Quick Settings tile opens SwOp instead of App info. -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>

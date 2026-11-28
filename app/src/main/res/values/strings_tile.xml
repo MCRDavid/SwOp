@@ -18,6 +18,4 @@
     <string name="hop_channel_name">Network hop</string>
     <string name="hop_channel_description">Shown briefly while SwOp changes network.</string>
     <string name="hop_notification_title">Changing network</string>
-    <string name="main_menu_choose_network">Choose network (Android list)</string>
-    <string name="picker_fallback">Could not open the network list, so opened Mobile networks instead. If Shizuku is off, start it in the Shizuku app.</string>
 </resources>

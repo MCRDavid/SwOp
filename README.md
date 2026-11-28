@@ -30,7 +30,7 @@ SwOp aims to make that one tap. It selects a network directly by its code (MCC+M
 - An operator list with tick boxes and drag to reorder. UK defaults: EE (`23430`), O2 (`23410`) and Three (`23420`) ticked, Vodafone (`23415`) listed but unticked. You can add your own codes with a name, which is useful abroad.
 - "Discover networks": asks the phone to search for every network it can see, so you can add the ones you want. This needs Location switched on (see [docs/PERMISSIONS.md](docs/PERMISSIONS.md)).
 - "Add networks by country": pick a country (the UK by default) and tick its networks to add. The UK list is SwOp's own; other countries come from Android's open source carrier list (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
-- A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped. Long press opens the system network picker.
+- A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped.
 - Safety checks: no hop while a call is active on either SIM, a configurable registration timeout (30 seconds by default), and a return to automatic selection if registration fails.
 - Later: launcher shortcuts such as "Hop to O2", a widget and a hop log.
 
