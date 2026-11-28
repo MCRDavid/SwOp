@@ -6,7 +6,7 @@ Items marked **Unverified** are educated guesses that need checking on a device 
 
 ## Goals
 
-1. Make the main screen and tile clearer once the core hop works.
+1. Make the main screen and tile clearer once the core swap works.
 2. Let the user compare the networks their SIM can use (signal, latency, throughput) and pick the best one, without using much of their data allowance.
 
 ## Part A: UI improvements (Milestone 4)
@@ -30,7 +30,7 @@ The app currently uses plain framework views and no AndroidX. Jetpack Compose wo
 
 ### History
 
-- A local hop and test log (already planned as a "nice to have"): time, SIM, before and after network, signal, latency, speed, and data used.
+- A local swap and test log (already planned as a "nice to have"): time, SIM, before and after network, signal, latency, speed, and data used.
 - A simple chart per operator drawn with the framework `Canvas`, so no chart library is needed.
 - Export as CSV through the system share sheet. Nothing leaves the phone otherwise.
 
@@ -40,7 +40,7 @@ The app currently uses plain framework views and no AndroidX. Jetpack Compose wo
 
 For each ticked operator, in the user's order:
 
-1. Hop to it (existing hop logic, including the active call check).
+1. Swap to it (existing swap logic, including the active call check).
 2. Wait for registration **and** for mobile data to come up on that network.
 3. Read signal: RSRP, RSRQ and SINR (or the 5G equivalents), radio type, and band if available.
 4. Measure latency.
@@ -57,7 +57,7 @@ Some useful numbers cost no data at all:
 - The modem's own bandwidth estimate from `NetworkCapabilities.getLinkDownstreamBandwidthKbps()` and `getLinkUpstreamBandwidthKbps()`. **Unverified** how meaningful these are on Samsung; on many devices they are coarse values per radio type rather than real measurements.
 - Passive throughput: if the user is already using data, `TrafficStats` byte counters over time give a rough real-world speed for free.
 
-The UI should offer a "Signal only" comparison that uses just these and costs nothing except the hops themselves.
+The UI should offer a "Signal only" comparison that uses just these and costs nothing except the swaps themselves.
 
 ### Data budget
 
@@ -122,12 +122,12 @@ Recommendation: ship with **no default third-party endpoint**. On first use, off
 - Location is not recorded. If a future version adds it (for example "best network at home"), it would be opt-in and stored only on the device.
 - The CSV export is the only way data leaves the app, and only when the user shares it.
 
-### Safety rules carried over from hop logic
+### Safety rules carried over from swap logic
 
 - Refuse to start if a call is active on either SIM, and abort a running comparison if a call starts.
 - Ignore repeated taps while a comparison is running.
 - Always restore the starting network or automatic mode at the end, including after an error or if the app is closed mid-test (use a foreground service so the restore step is not killed).
-- Each hop is roughly 30 seconds or more, so comparing three networks may take two minutes or longer. Show a time estimate before starting.
+- Each swap is roughly 30 seconds or more, so comparing three networks may take two minutes or longer. Show a time estimate before starting.
 
 ## Part C: wider operator support
 
@@ -136,13 +136,13 @@ SwOp is only tested on one phone with one multi-network SIM. Other UK multi-netw
 - Add a "Tested with" table in the README, filled in from user reports (SIM, phone, Android and One UI version, result).
 - Add a short in-app "Report a result" screen that copies a ready-made summary to the clipboard for pasting into a GitHub issue. Nothing is sent automatically.
 
-## Part D: hopping without Shizuku (future scope, not planned yet)
+## Part D: swapping without Shizuku (future scope, not planned yet)
 
-Shizuku on an unrooted phone has to be started over Wi-Fi or from a computer, and it stops when the phone restarts (see [Keeping Shizuku running](SHIZUKU.md)). If that proves too unreliable away from Wi-Fi, an optional fallback could hop without Shizuku:
+Shizuku on an unrooted phone has to be started over Wi-Fi or from a computer, and it stops when the phone restarts (see [Keeping Shizuku running](SHIZUKU.md)). If that proves too unreliable away from Wi-Fi, an optional fallback could swap without Shizuku:
 
 - An opt-in accessibility service that does the manual steps for the user: open Network operators for the chosen SIM, turn off Select automatically, wait for the scan, tap the target network, then turn automatic back on.
 - Works with no Wi-Fi, computer or Shizuku.
-- Downsides: much slower than a direct hop (it waits for a full network scan), may break whenever Samsung or Google change the menu wording or layout (needs per-language and per-One UI text matching), and accessibility apps draw extra scrutiny from Play Protect and Google Play. F-Droid allows them, but the listing must explain why it is needed.
+- Downsides: much slower than a direct swap (it waits for a full network scan), may break whenever Samsung or Google change the menu wording or layout (needs per-language and per-One UI text matching), and accessibility apps draw extra scrutiny from Play Protect and Google Play. F-Droid allows them, but the listing must explain why it is needed.
 - It must stay off by default, only act on Settings screens, never read other apps, and say all this in `docs/PERMISSIONS.md`.
 
 Decide after the maintainer has lived with a computer (USB adb) start for a while and the Shizuku start and stop history in Report a problem shows how often it still drops out.

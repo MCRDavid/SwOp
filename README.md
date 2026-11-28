@@ -25,26 +25,23 @@
 
 ## What it does
 
-Multi-network SIMs (for example Flexifone in the UK) can use several networks, such as EE, O2 and Three. In practice the phone is "sticky": it stays on whichever network it registered on first, and usually only moves when the signal is lost completely. It will not move just because another network nearby has a better signal or faster data. Changing network by hand means a slow trip through Settings: turn off "Select automatically", wait for a network scan, pick a network, then turn automatic back on.
+Multi-network SIMs (such as Flexifone in the UK) can use several networks, but the phone sticks to whichever one it joined first, even when another is better. Changing by hand means a slow trip through Settings.
 
-**Switch quickly.** At its simplest, SwOp moves your SIM to another network you choose in one tap, from the app, a Quick Settings tile or a home screen widget, without going through the phone's network settings. It selects the network directly by its code (MCC+MNC, for example `23410` for O2 UK), so no network scan is needed. Once the phone has registered, SwOp hands control back to automatic selection, so the phone can still fall back if coverage drops. A "Back to automatic" button is always one tap away.
+SwOp swaps network in one tap. It picks the network by its code (for example `23410` for O2 UK), so there is no scan, then hands back to automatic selection so the phone can still fall back if coverage drops.
 
-**Find the best network.** SwOp can also test the networks your SIM can use and tell you which is best where you are. It checks the current network, or hops through each of your chosen networks in turn and compares signal strength, ping and download speed, then moves to the best one. Signal only is the default and uses no data. Ping and speed tests are optional, small and capped, go to a test server you choose, and only work on the SIM that carries your mobile data.
+## Features
 
-### Planned features
-
-- Pick which SIM to control on a dual SIM phone. SwOp suggests a SIM whose name contains "Flexi", and you can override it.
-- An operator list with tick boxes and drag to reorder. UK defaults: EE (`23430`), O2 (`23410`) and Three (`23420`) ticked, Vodafone (`23415`) listed but unticked. You can add your own codes with a name, which is useful abroad.
-- "Discover networks": asks the phone to search for every network it can see, so you can add the ones you want. This needs Location switched on (see [docs/PERMISSIONS.md](docs/PERMISSIONS.md)).
-- "Add networks by country": pick a country (the UK by default) and tick its networks to add. The UK list is SwOp's own; other countries come from Android's open source carrier list (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
-- A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped.
-- Safety checks: no hop while a call is active on either SIM, a configurable registration timeout (30 seconds by default), and a return to automatic selection if registration fails.
-- Network tests (in testing): from the main screen, "Check this network" checks whether the network you are on is good enough, and "Find and switch to the best network" compares every ticked network and moves to the best. What to measure, and whether to favour speed or signal when picking, is set in Settings. Each network shows a score for signal, ping and speed plus a final score, coloured green or red against the other networks. Signal only by default, which uses no data. Optional ping and small capped speed tests to a test server you choose; SwOp has no default server. Ping and speed only work on the SIM that carries mobile data, whichever provider that is.
-- Later: launcher shortcuts such as "Hop to O2", a widget and a hop log.
+- **Swap to next** from the app, a Quick Settings tile or a home screen widget.
+- **Network list** with tick boxes, drag to reorder and a Swap button per network. UK defaults: EE, O2 and Three ticked, Vodafone unticked. Add your own codes for use abroad.
+- **Discover** the networks your SIM can see, or add them **by country** (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
+- **Find the best network** by signal, ping and speed, then swap to it. Signal only by default, which uses no data. Ping and speed use a test server you choose, on the SIM that carries mobile data.
+- **Dual SIM aware.** Suggests your mobile data SIM, which you can change.
+- **Safe.** No swap during a call, a 30 second registration timeout you can change, and back to automatic if a swap fails.
+- **Swap history** and **Report a problem**, both kept on the phone until you choose to share.
 
 ## Status
 
-Early development. Milestone 1 is a single test screen used to confirm the approach works on Samsung One UI. See [PROGRESS.md](PROGRESS.md).
+Working on the maintainer's phone. See [PROGRESS.md](PROGRESS.md).
 
 ## Why Shizuku is needed
 
@@ -77,22 +74,18 @@ Download the APK (see "Latest test build" above), open it on your phone and allo
 
 ### If Google Play Protect blocks it
 
-Play Protect may show a warning such as "Harmful app blocked" or "Unsafe app blocked" when you install SwOp. We do not know exactly why it flags SwOp. It may be because SwOp is a sideloaded debug build that is not on Google Play, uses Shizuku and calls hidden Android telephony APIs, and those things can look suspicious to automated checks.
-
-If you want to go ahead:
+Play Protect may warn "Harmful app blocked" or "Unsafe app blocked". Sideloaded apps that use Shizuku and hidden telephony APIs can look suspicious to automated checks. To go ahead:
 
 1. On the warning, tap **More details** (or the small arrow) to see what Play Protect says.
 2. Tap **Install anyway**.
 
-Only do this if you trust the APK. It is built in public by GitHub Actions from the source code in this repository, which you can read before you install. If you would rather not trust a prebuilt APK, build it yourself (see below). See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for exactly what SwOp can do.
-
-Play Protect may also offer to send the app to Google for scanning. That is your choice and is not needed for SwOp to work.
+Only do this if you trust the APK. It is built in public by GitHub Actions from this repository, or you can build it yourself (see below). See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for what SwOp can do.
 
 ## Privacy
 
 SwOp has no analytics, no ads and no tracking. Settings and test results stay on your phone. It has the internet permission only for the optional ping and speed tests: these go to a test server you enter yourself (there is no default), only when you tap a test, and that server sees your IP address and network. The default test level, Signal only, uses no data at all. If you turn on update checks (Settings > Updates, off by default), SwOp asks GitHub for its own releases when you open it, on Wi-Fi only if you choose, and installs an update only after you confirm. See [docs/UPDATES.md](docs/UPDATES.md).
 
-SwOp keeps a short history of recent hops and the last crash on the phone, only so they can go into a problem report if you choose to make one. Nothing is sent automatically.
+SwOp keeps a short history of recent swaps and the last crash on the phone, only so they can go into a problem report if you choose to make one. Nothing is sent automatically.
 
 ## Building
 
@@ -108,7 +101,7 @@ SwOp is written in Kotlin. Its libraries are the Shizuku API and HiddenApiBypass
 
 Bug reports are welcome, especially from phones other than Samsung. As above, there is no support and replies may take a long time or never come.
 
-To report a problem, open SwOp and tap **Report a problem**. SwOp shows you the full report first. It contains the app version, phone model, Android and One UI build, Shizuku state, your SIMs' slots, subscription IDs, carrier names and network codes, SwOp's settings, recent hops, the last crash and SwOp's own recent log lines. It never contains phone numbers, IMEI, IMSI or SIM serial (ICCID) numbers, and anything shaped like one is removed as a safety net. Tap **Open GitHub issue** to open a new issue in your browser with the report filled in, or **Copy** to paste it yourself. You need a GitHub account to post it, and you decide whether to submit it. If SwOp will not open, please give your phone model, Android version and what happened instead.
+To report a problem, open SwOp and tap **Report a problem**. SwOp shows you the full report first. It contains the app version, phone model, Android and One UI build, Shizuku state, your SIMs' slots, subscription IDs, carrier names and network codes, SwOp's settings, recent swaps, the last crash and SwOp's own recent log lines. It never contains phone numbers, IMEI, IMSI or SIM serial (ICCID) numbers, and anything shaped like one is removed as a safety net. Tap **Open GitHub issue** to open a new issue in your browser with the report filled in, or **Copy** to paste it yourself. You need a GitHub account to post it, and you decide whether to submit it. If SwOp will not open, please give your phone model, Android version and what happened instead.
 
 ## Security
 

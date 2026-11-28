@@ -114,7 +114,7 @@ object Diagnostics {
             }
         }
 
-        section("Recent hops (oldest first)")
+        section("Recent swaps (oldest first)")
         safely("Hops") {
             val hops = HopLog.recent(app)
             if (hops.isEmpty()) line("None recorded.")

@@ -11,7 +11,6 @@ object ScoreHelp {
         val text = context.getString(
             R.string.score_help_text,
             Assess.FULL_SPEED_MBPS.toInt(),
-            Probes.SLOW_START_MS / 1000,
         )
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.score_help_title)

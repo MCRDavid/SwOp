@@ -5,52 +5,52 @@
     <string name="main_menu_test_networks">Settings</string>
     <string name="main_test_networks">Settings</string>
     <string name="settings_screen_title">Settings</string>
-    <string name="main_find_best">Find and switch to the best network</string>
+    <string name="main_find_best">Find the best network</string>
     <string name="main_check_current">Check this network</string>
     <string name="main_test_heading">Network test</string>
     <string name="main_test_level">Measuring: %1$s</string>
 
-    <string name="quality_sim_heading">What SwOp can measure</string>
-    <string name="quality_sim_is_data">%1$s is your mobile data SIM, so SwOp can measure signal, ping and speed on it.</string>
-    <string name="quality_sim_not_data">Mobile data is on %2$s, not %1$s. SwOp can only read signal for %1$s. To measure ping and speed too, make %1$s the mobile data SIM in Settings (on Samsung: Connections, SIM manager, Mobile data), then come back.</string>
-    <string name="quality_sim_data_off">Mobile data is switched off for %1$s, so only signal can be measured.</string>
+    <string name="quality_sim_heading">What can be measured</string>
+    <string name="quality_sim_is_data">%1$s is your mobile data SIM, so signal, ping and speed can all be measured.</string>
+    <string name="quality_sim_not_data">Mobile data is on %2$s, so only signal can be measured on %1$s. To test ping and speed, make %1$s your mobile data SIM (on Samsung: Connections, SIM manager, Mobile data).</string>
+    <string name="quality_sim_data_off">Mobile data is off for %1$s, so only signal can be measured.</string>
     <string name="quality_sim_none">No SIM chosen. Pick one on the main screen.</string>
     <string name="quality_open_sim_settings">Open connection settings</string>
 
     <string name="quality_level_heading">How much to measure</string>
     <string name="quality_level_signal">Signal only (no data)</string>
     <string name="quality_level_ping">Signal and ping (about 3 KB per network)</string>
-    <string name="quality_level_light">Quick speed test (up to about 0.5 MB per network)</string>
-    <string name="quality_level_standard">Fuller speed test (up to about 2 MB per network)</string>
-    <string name="quality_level_note">Ping and speed tests run over mobile data only, never Wi-Fi. Speeds from small downloads are quick estimates and usually read low on fast connections.</string>
+    <string name="quality_level_light">Quick speed test (up to 0.5 MB per network)</string>
+    <string name="quality_level_standard">Full speed test (up to 2 MB per network)</string>
+    <string name="quality_level_note">Tests use mobile data, never Wi-Fi. Small downloads can read low on fast connections.</string>
 
     <string name="quality_server_heading">Test server</string>
-    <string name="quality_server_none">No test server set. SwOp has no built-in server, so choose your own to measure ping and speed.</string>
+    <string name="quality_server_none">No test server set. Choose one to measure ping and speed.</string>
     <string name="quality_server_set">Set server</string>
     <string name="quality_server_change">Change</string>
     <string name="quality_server_dialog_title">Test server</string>
     <string name="quality_server_hint">Link, for example https://…/file.bin</string>
-    <string name="quality_server_presets">Or pick a public LibreSpeed server. LibreSpeed is open source; these servers are run by hosting companies, not by SwOp. London is the only UK one.</string>
+    <string name="quality_server_presets">Or pick a public LibreSpeed server. These are run by hosting companies, not SwOp. London is the only UK one.</string>
     <string name="quality_preset_librespeed">Pick a public LibreSpeed server</string>
     <string name="quality_pick_librespeed_title">LibreSpeed servers</string>
-    <string name="quality_server_help">Any http or https link to a file of at least 2 MB, such as a file on your own server, or the garbage.php link of a LibreSpeed server. Ping times the connection to the same server. The server sees your IP address and which network you are on.</string>
+    <string name="quality_server_help">Any http or https link to a file of at least 2 MB, or a LibreSpeed garbage.php link. The server sees your IP address and network.</string>
     <string name="quality_server_save">Save</string>
     <string name="quality_server_clear">Clear</string>
     <string name="quality_server_bad_empty">Enter a link.</string>
     <string name="quality_server_bad_link">That is not a valid link.</string>
     <string name="quality_server_bad_scheme">The link must start with http:// or https://.</string>
-    <string name="quality_server_http_warning">Plain http is fine for a home server, but some networks may alter or cache it.</string>
+    <string name="quality_server_http_warning">Plain http works, but some networks may alter or cache it.</string>
 
-    <string name="quality_switch_best">Move to the best network when done</string>
-    <string name="quality_switch_best_off">Off: go back to the network you started on.</string>
-    <string name="quality_usage">Data used by these checks this month: %1$s</string>
+    <string name="quality_switch_best">Swap to the best network when done</string>
+    <string name="quality_switch_best_off">Off: go back to the starting network.</string>
+    <string name="quality_usage">Data used by tests this month: %1$s</string>
 
     <string name="quality_check_current">Check this network</string>
     <string name="quality_compare">Compare networks</string>
     <string name="quality_stop">Stop</string>
-    <string name="quality_compare_note">Find the best network switches to each ticked network in turn (about %1$d s each) and needs Shizuku. Check this network works without Shizuku.</string>
-    <string name="quality_need_server_first">Set a test server in Settings first, or choose Signal only there.</string>
-    <string name="quality_busy">A hop or test is already running.</string>
+    <string name="quality_compare_note">Find the best network tries each ticked network in turn (about %1$d s each) and needs Shizuku. Check this network does not.</string>
+    <string name="quality_need_server_first">Set a test server in Settings first, or choose Signal only.</string>
+    <string name="quality_busy">A swap or test is already running.</string>
 
     <string name="quality_results_heading">Results</string>
     <string name="quality_results_none">No results yet.</string>
@@ -70,29 +70,29 @@
     <string name="quality_ping_value">%1$d ms, %2$s</string>
     <string name="quality_ping_failed">no answer, poor</string>
     <string name="quality_ping_partial">%1$d of %2$d connects failed</string>
-    <string name="quality_speed_value">about %1$s Mbit/s, %2$s (quick estimate from %3$s)</string>
+    <string name="quality_speed_value">about %1$s Mbit/s, %2$s (%3$s download)</string>
     <string name="quality_speed_failed">did not finish, poor</string>
-    <string name="quality_wifi_bypassed">Measured over mobile data. Wi-Fi was on but not used.</string>
-    <string name="quality_hop_failed_row">Could not switch to this network.</string>
+    <string name="quality_wifi_bypassed">Measured over mobile data, not Wi-Fi.</string>
+    <string name="quality_hop_failed_row">Could not swap to this network.</string>
 
     <string name="quality_step_testing_current">Testing the current network…</string>
-    <string name="quality_step_hopping">Switching to %1$s…</string>
+    <string name="quality_step_hopping">Swapping to %1$s…</string>
     <string name="quality_step_testing">Testing %1$s…</string>
-    <string name="quality_step_moving">Moving to %1$s…</string>
+    <string name="quality_step_moving">Swapping to %1$s…</string>
 
-    <string name="quality_verdict_good">No need to hop: %1$s looks good here.</string>
-    <string name="quality_verdict_fair">%1$s is usable here. Comparing may find something better.</string>
-    <string name="quality_verdict_poor">%1$s looks poor here. Try Compare networks to find a better one.</string>
+    <string name="quality_verdict_good">%1$s looks good here. No need to swap.</string>
+    <string name="quality_verdict_fair">%1$s is usable here. Another network may be better.</string>
+    <string name="quality_verdict_poor">%1$s looks poor here. Try Find the best network.</string>
     <string name="quality_verdict_unknown">Not enough was measured to judge this network.</string>
     <string name="quality_no_best">No network could be measured.</string>
     <string name="quality_now_on">Now on %1$s.</string>
-    <string name="quality_move_failed">Could not move to %1$s.</string>
+    <string name="quality_move_failed">Could not swap to %1$s.</string>
     <string name="quality_stopped_early">Stopped early.</string>
     <string name="quality_stopped_call">Stopped because a call is in progress.</string>
-    <string name="quality_needs_shizuku">Comparing needs Shizuku to switch networks. Check this network still works without it.</string>
+    <string name="quality_needs_shizuku">Finding the best network needs Shizuku. Check this network works without it.</string>
     <string name="quality_no_sim">No active SIM.</string>
-    <string name="quality_nothing_to_compare">There is no other ticked network to compare with.</string>
-    <string name="quality_hop_busy">Another hop is already running.</string>
+    <string name="quality_nothing_to_compare">No other ticked network to compare.</string>
+    <string name="quality_hop_busy">Another swap is already running.</string>
     <string name="quality_failed">Test failed: %1$s</string>
     <string name="quality_unknown_network">Unknown network</string>
     <string name="quality_another_sim">another SIM</string>
@@ -100,17 +100,17 @@
     <string name="quality_note_no_server">No test server set, so only signal was measured.</string>
     <string name="quality_note_not_data_sim">Mobile data is on %1$s, so only signal was measured.</string>
     <string name="quality_note_data_off">Mobile data is off, so only signal was measured.</string>
-    <string name="quality_note_no_link">Mobile data did not come up within %1$d s, so only signal was measured.</string>
+    <string name="quality_note_no_link">Mobile data did not connect within %1$d s, so only signal was measured.</string>
     <string name="quality_note_download_failed">Speed test failed: %1$s</string>
 
-    <string name="rank_heading">How to pick the best network</string>
+    <string name="rank_heading">What matters most</string>
     <string name="rank_speed_first">Speed first</string>
     <string name="rank_balanced">Balanced</string>
     <string name="rank_signal_first">Signal first</string>
-    <string name="rank_speed_first_help">Speed first: download speed counts four times as much as signal or ping.</string>
-    <string name="rank_balanced_help">Balanced: signal, ping and speed count the same.</string>
-    <string name="rank_signal_first_help">Signal first: signal strength counts four times as much as ping or speed. A strong signal is less likely to drop.</string>
-    <string name="rank_note">The main screen shows each part\'s score and the final score for every network, so you can see what decided it.</string>
+    <string name="rank_speed_first_help">Speed first: download speed counts most.</string>
+    <string name="rank_balanced_help">Balanced: signal, ping and speed count equally.</string>
+    <string name="rank_signal_first_help">Signal first: signal strength counts most. A strong signal is less likely to drop.</string>
+    <string name="rank_note">The main screen shows each network\'s scores, so you can see why it won.</string>
 
     <string name="quality_best_scored">Best here: %1$s, score %2$d against %3$s %4$d (%5$s).</string>
     <string name="quality_best_alone">Best here: %1$s, score %2$d (%3$s).</string>
@@ -126,8 +126,8 @@
     <string name="score_spoken_behind">%1$s %2$d, behind another network</string>
     <string name="score_spoken_alone">%1$s %2$d, nothing to compare yet</string>
 
-    <string name="quality_retried">Speed needed a second try (the first failed or was slow to start). The better try is shown.</string>
+    <string name="quality_retried">Speed was tested twice because the first try failed or was slow. The better result is shown.</string>
     <string name="score_help_button">How scores work</string>
     <string name="score_help_title">How scores work</string>
-    <string name="score_help_text">Each network gets a score out of 100 for each part, then a final score.\n\nSignal: how strong the 4G or 5G signal is (RSRP). -125 dBm or weaker scores 0, -80 dBm or stronger scores 100, in a straight line between. On 2G and 3G the phone\'s bars are used (4 bars is 100).\n\nPing: the middle of 5 connection times to your test server. 30 ms or less scores 100, 500 ms or more scores 0. If some connections fail, the score is cut by that share (2 of 5 failed keeps 60%%).\n\nSpeed: the download speed, worked out from the second half of the download because connections start slowly. %1$d Mbit/s or faster scores 100, in a straight line down to 0. The clock starts at the first byte, so a slow start does not count against the network. If the first byte takes over %2$d s or the download fails, SwOp tries once more and keeps the better try. A download that fails twice scores 0.\n\nScore: the average of the parts that were measured, weighted by your choice in Settings. Speed first counts speed four times. Balanced counts all three the same. Signal first counts signal four times. The highest score wins.\n\nColours: green means the best so far for that part, red means another network did better, grey means there is nothing to compare with yet.\n\nOne test is a snapshot. Speeds change from minute to minute, so run it again if two networks are close.</string>
+    <string name="score_help_text">Each network gets a score out of 100 for signal, ping and speed. These make one overall score, and the highest wins.\n\nSignal: stronger is better. -80 dBm or stronger scores 100, -125 dBm or weaker scores 0.\n\nPing: how fast the test server answers. 30 ms or less scores 100, 500 ms or more scores 0.\n\nSpeed: how fast the download is. %1$d Mbit/s or more scores 100.\n\nWhat matters most in Settings decides how the three are weighted.\n\nGreen is the best so far, red means another network did better, grey means nothing to compare yet.\n\nSpeeds change from minute to minute, so if two networks are close, test again.</string>
 </resources>

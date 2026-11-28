@@ -2,20 +2,20 @@
 <!-- Quick Settings tile and hop notification. Kept apart from strings.xml so parallel
      work on the main screen does not clash. -->
 <resources>
-    <string name="tile_label">SwOp hop</string>
-    <string name="tile_hopping">Hopping</string>
+    <string name="tile_label">Swap network</string>
+    <string name="tile_hopping">Swapping</string>
     <string name="tile_hopping_to">to %1$s</string>
-    <string name="tile_tap_to_hop">Tap to hop</string>
+    <string name="tile_tap_to_hop">Tap to swap</string>
     <string name="tile_next">Next: %1$s</string>
     <string name="tile_toast_hopped_from">Now on %1$s (was %2$s)</string>
     <string name="tile_toast_hopped">Now on %1$s</string>
-    <string name="tile_failed">Hop failed</string>
+    <string name="tile_failed">Swap failed</string>
     <string name="tile_shizuku_off">Shizuku off</string>
     <string name="tile_needs_permission">Open SwOp</string>
     <string name="tile_no_sim">No SIM</string>
     <string name="tile_description">%1$s, %2$s</string>
     <string name="tile_toast_open_failed">Could not open SwOp.</string>
-    <string name="hop_channel_name">Network hop</string>
-    <string name="hop_channel_description">Shown briefly while SwOp changes network.</string>
+    <string name="hop_channel_name">Network swap</string>
+    <string name="hop_channel_description">Shown while SwOp changes network.</string>
     <string name="hop_notification_title">Changing network</string>
 </resources>

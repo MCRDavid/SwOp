@@ -2,11 +2,11 @@
 <!-- Main screen strings. Kept apart from strings.xml so the tile and widget work can
      add their own strings without clashing. -->
 <resources>
-    <string name="shizuku_not_running">Open the Shizuku app and start it with wireless debugging (Shizuku, Pairing, then Start), then come back here. Until then you can change network by hand in Mobile networks.</string>
-    <string name="shizuku_too_old">This Shizuku version is too old. Please update Shizuku.</string>
-    <string name="shizuku_no_permission">Running, but SwOp does not have permission yet.</string>
+    <string name="shizuku_not_running">Open Shizuku and start it with wireless debugging. Until then you can change network by hand in Mobile networks.</string>
+    <string name="shizuku_too_old">Shizuku is too old. Please update it.</string>
+    <string name="shizuku_no_permission">Shizuku is running, but SwOp needs its permission.</string>
     <string name="open_shizuku">Open Shizuku</string>
-    <string name="shizuku_tip">Tip: Shizuku stops when wireless debugging turns off, which can happen when your phone changes or loses Wi-Fi. Samsung phones may also close it in the background. In Settings, Apps, Shizuku, Battery, choosing Unrestricted can help. If it stops, open Shizuku and tap Start again.</string>
+    <string name="shizuku_tip">Shizuku stops if wireless debugging turns off, for example when Wi-Fi changes. Setting its battery to Unrestricted helps. If it stops, open Shizuku and tap Start.</string>
     <string name="mobile_networks">Mobile networks</string>
     <string name="main_menu_mobile_networks">Mobile network settings</string>
     <string name="mobile_networks_failed">Could not open the phone\'s network settings.</string>
@@ -14,7 +14,7 @@
     <string name="shizuku_cannot_open">Could not open Shizuku or its download page.</string>
     <string name="shizuku_ready">Running as %1$s, permission granted.</string>
 
-    <string name="sim_picker_description">SIM to hop</string>
+    <string name="sim_picker_description">SIM to swap</string>
     <string name="sim_suggested">%1$s, suggested</string>
     <string name="sim_none">No active SIM found.</string>
     <string name="sim_needs_permission">Allow SwOp to see your SIMs first.</string>
@@ -30,46 +30,46 @@
     <string name="mode_needs_shizuku">needs Shizuku</string>
     <string name="mode_error">error, see log</string>
 
-    <string name="main_hop_next">Hop to next</string>
+    <string name="main_hop_next">Swap to next</string>
 
-    <string name="operators_heading">Networks to hop between</string>
-    <string name="operators_help">Ticked networks are used by Hop to next and the tile, in this order. Drag the handle to reorder. Test hops straight to one network.</string>
+    <string name="operators_heading">Networks to swap between</string>
+    <string name="operators_help">Swap to next, the tile and the widget use the ticked networks in this order. Drag to reorder.</string>
     <string name="operator_code">%1$s</string>
     <string name="operator_code_current">%1$s, current network</string>
-    <string name="operator_test">Switch</string>
-    <string name="operator_switch_to">Switch to %1$s</string>
-    <string name="operator_testing">Switching</string>
+    <string name="operator_test">Swap</string>
+    <string name="operator_switch_to">Swap to %1$s</string>
+    <string name="operator_testing">Swapping</string>
     <string name="operator_drag">Drag to reorder %1$s</string>
     <string name="operator_move_up">Move up</string>
     <string name="operator_move_down">Move down</string>
     <string name="operator_remove">Remove %1$s</string>
     <string name="operator_remove_title">Remove %1$s?</string>
-    <string name="operator_remove_message">This removes the custom network %1$s (%2$s) from the list.</string>
+    <string name="operator_remove_message">Remove %1$s (%2$s) from the list.</string>
     <string name="operator_remove_confirm">Remove</string>
     <string name="operator_add">Add a network</string>
     <string name="operator_add_title">Add a network</string>
     <string name="operator_add_name_hint">Name, for example Orange FR</string>
     <string name="operator_add_code_hint">Network code (MCC and MNC), for example 20801</string>
-    <string name="operator_add_help">The network code is 5 or 6 digits: the 3 digit country code followed by the network code. Your SIM must be allowed to use the network.</string>
+    <string name="operator_add_help">5 or 6 digits: the 3 digit country code, then the network code. Your SIM must be allowed on the network.</string>
     <string name="operator_add_confirm">Add</string>
     <string name="operators_reset_title">Reset the network list?</string>
-    <string name="operators_reset_message">This puts back EE, O2, Three and Vodafone in the default order and ticks, and removes any networks you added.</string>
+    <string name="operators_reset_message">Puts EE, O2, Three and Vodafone back in the default order and removes networks you added.</string>
     <string name="operators_reset_confirm">Reset</string>
     <string name="cancel">Cancel</string>
 
-    <string name="settings_heading">Hop settings</string>
+    <string name="settings_heading">Swap settings</string>
     <string name="settings_timeout">Wait up to %1$d seconds for the new network</string>
     <string name="settings_timeout_state">%1$d seconds</string>
-    <string name="settings_return_auto">Return to automatic after a hop</string>
-    <string name="settings_return_auto_help">Recommended. The phone stays on the network you hopped to, but can still move to another one if coverage drops. After a failed hop SwOp always returns to automatic.</string>
+    <string name="settings_return_auto">Return to automatic after a swap</string>
+    <string name="settings_return_auto_help">Recommended. You stay on the new network, but the phone can still move if coverage drops. After a failed swap SwOp always returns to automatic.</string>
 
     <!-- Redesigned main screen -->
     <string name="main_tagline">Swap mobile networks in one tap</string>
     <string name="main_now_on">NOW ON</string>
     <string name="main_network_detail">%1$s  ·  Signal %2$s</string>
     <string name="main_network_summary">Now on %1$s, code %2$s. Signal %3$s. Selection mode %4$s.</string>
-    <string name="main_hopping_to">Hopping to %1$s</string>
-    <string name="main_hopping">Hopping</string>
+    <string name="main_hopping_to">Swapping to %1$s</string>
+    <string name="main_hopping">Swapping</string>
     <string name="main_discover_short">Discover</string>
     <string name="main_country_short">By country</string>
     <string name="main_menu_refresh">Refresh</string>
