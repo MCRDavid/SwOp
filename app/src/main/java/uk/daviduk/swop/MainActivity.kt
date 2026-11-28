@@ -151,11 +151,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
-<<<<<<< HEAD
                 R.id.menu_choose_network -> openNetworkPicker(fromTile = false)
-=======
                 R.id.menu_clear_hops -> confirmClearHops()
->>>>>>> origin/main
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
@@ -720,19 +717,9 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
     }
 
-<<<<<<< HEAD
     private companion object {
         /** TileService.ACTION_QS_TILE_PREFERENCES, sent by a long press on the tile. */
-        private const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
-        private const val REQUEST_SHIZUKU = 1
-        private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
-        private const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
-        private const val REQUEST_PHONE = 2
-        private const val TIMEOUT_STEP = 5
-        private const val STATE_LOG_OPEN = "logOpen"
-        private val SIGNAL_ICONS = intArrayOf(
-=======
-    private companion object {
+        const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
         const val REQUEST_SHIZUKU = 1
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
@@ -741,7 +728,6 @@ class MainActivity : AppCompatActivity() {
         const val DAY_MS = 24L * 60 * 60 * 1000
         const val STATE_LOG_OPEN = "logOpen"
         val SIGNAL_ICONS = intArrayOf(
->>>>>>> origin/main
             R.drawable.ic_widget_signal_0,
             R.drawable.ic_widget_signal_1,
             R.drawable.ic_widget_signal_2,
