@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Saved hops section of the main screen's log card (core.HopLog). -->
+<!-- Swap history section of the main screen log card (core.HopLog). Ids keep the old "saved_hops" names. -->
 <resources>
     <string name="saved_hops_heading">Recent swaps (last 20, newest first)</string>
     <string name="session_log_heading">Since SwOp opened</string>
