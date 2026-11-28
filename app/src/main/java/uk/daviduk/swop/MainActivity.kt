@@ -49,6 +49,7 @@ import uk.daviduk.swop.history.HopHistoryText
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
 import uk.daviduk.swop.ui.ShizukuHelp
+import uk.daviduk.swop.ui.UpdateController
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -91,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var savedHopsView: TextView
     private lateinit var operatorList: OperatorListController
     private lateinit var discover: DiscoverController
+    private lateinit var updates: UpdateController
 
     private var sims: List<SubscriptionInfo> = emptyList()
     /** Index into [sims] shown in the SIM dropdown. */
@@ -189,6 +191,7 @@ class MainActivity : AppCompatActivity() {
             onAdded = { operatorList.reload() },
             onLog = { log(it) },
         )
+        updates = UpdateController(activity = this, root = findViewById(R.id.root), onLog = { log(it) })
         findViewById<Button>(R.id.discoverNetworks).setOnClickListener { discover.startScan() }
         findViewById<Button>(R.id.countryNetworks).setOnClickListener { discover.showCountries() }
 
@@ -237,6 +240,7 @@ class MainActivity : AppCompatActivity() {
         // The list may have changed elsewhere (a future settings import, for example).
         operatorList.reload()
         refreshAll()
+        updates.onResume()
         // Hops from the tile or widget may have run while SwOp was in the background.
         showSavedHops()
     }
@@ -247,6 +251,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        updates.onDestroy()
         Shizuku.removeBinderReceivedListener(binderReceived)
         Shizuku.removeBinderDeadListener(binderDead)
         Shizuku.removeRequestPermissionResultListener(permissionResult)

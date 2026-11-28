@@ -4,6 +4,12 @@
     <!-- Needed to list active SIMs and check for calls in progress. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
+    <!-- Only for the opt-in updater (docs/UPDATES.md): asks api.github.com for
+         SwOp's releases and downloads the APK. Off until the user turns it on.
+         No REQUEST_INSTALL_PACKAGES: updates install through Shizuku, or the
+         browser handles the download. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Keeps the app alive for the few seconds a hop takes (HopService). The
          shortService type needs no extra permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -81,6 +87,11 @@
                 android:resource="@xml/widget_hop_info" />
         </receiver>
 
+
+        <!-- Result of an update installed through Shizuku. Not exported. -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

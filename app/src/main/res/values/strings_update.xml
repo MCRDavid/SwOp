@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_heading">Updates</string>
+    <string name="update_enable">Check GitHub for updates</string>
+    <string name="update_enable_help">Off by default. When on, SwOp asks GitHub for new releases when you open it, and only installs one when you tap Install.</string>
+    <string name="update_consent_title">Check GitHub for updates?</string>
+    <string name="update_consent_body">SwOp will contact api.github.com each time you open it (at most every few hours) to look for a newer version of SwOp. GitHub sees your IP address, as with any website. Nothing else is sent: no account, no identifiers, no usage data.\n\nUpdates come straight from the SwOp GitHub releases page. If you installed SwOp from F-Droid, updating this way skips F-Droid\'s own checks and build, so only turn this on if you are happy with that.\n\nYou can turn it off again at any time.</string>
+    <string name="update_consent_yes">Turn on</string>
+    <string name="update_consent_no">Not now</string>
+    <string name="update_channel_hint">Get updates from</string>
+    <string name="update_channel_stable">Stable releases</string>
+    <string name="update_channel_main">Latest test build (main)</string>
+    <string name="update_channel_pr">Test build for pull request #%d</string>
+    <string name="update_this_build_release">This build: version %s (stable release key)</string>
+    <string name="update_this_build_test">This build: version %1$s, test build from %2$s at %3$s</string>
+    <string name="update_this_build_test_unknown">This build: version %1$s, test build from %2$s</string>
+    <string name="update_check">Check now</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_up_to_date">You have the latest version.</string>
+    <string name="update_up_to_date_none">No release found on this channel yet.</string>
+    <string name="update_available_stable">Version %1$s is available, published %2$s.</string>
+    <string name="update_available_test">A newer test build is available: %1$s at %2$s, published %3$s.</string>
+    <string name="update_channel_gone">The test build for pull request #%d is no longer on GitHub (the pull request has probably closed). Choose another channel.</string>
+    <string name="update_failed">Could not check for updates: %s</string>
+    <string name="update_last_checked">Last checked %s.</string>
+    <string name="update_install">Install update</string>
+    <string name="update_downloading">Downloading… %d%%</string>
+    <string name="update_installing">Installing with Shizuku. SwOp closes when the update is in place; open it again to carry on.</string>
+    <string name="update_problem">Not installed: %s</string>
+    <string name="update_browser">Shizuku is not running, so the update has opened in your browser. Download it there and open the file to install it.</string>
+    <string name="update_browser_failed">Could not open the browser. The download link is %s</string>
+    <string name="update_shizuku_failed">Shizuku could not install the update (%s). Opening it in your browser instead.</string>
+    <string name="update_install_failed">Update not installed: %s</string>
+</resources>
