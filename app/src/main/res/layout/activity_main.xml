@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Main screen (Material 3). A top bar with the overflow menu, then cards in one
      scrolling column: Shizuku status, the SIM's current network with the hop buttons,
-     the networks to hop between, hop settings, and a collapsed activity log.
+     the networks to hop between, and a collapsed activity log. Settings are on their own screen (SettingsActivity).
      System bar insets are applied in MainActivity (edge to edge). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -301,6 +301,102 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:text="@string/back_auto" />
+
+                    <Button
+                        android:id="@+id/findBest"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/main_find_best" />
+
+                    <Button
+                        android:id="@+id/checkCurrent"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/main_check_current" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Network test: status, results and the link to its settings -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:text="@string/main_test_heading" />
+
+                    <TextView
+                        android:id="@+id/testLevel"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <TextView
+                        android:id="@+id/testNote"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/testProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:trackCornerRadius="2dp" />
+
+                    <TextView
+                        android:id="@+id/testStatus"
+                        style="@style/SwOp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/testResults"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <Button
+                        android:id="@+id/testStop"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/quality_stop"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/scoreHelp"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/score_help_button" />
+
+                    <Button
+                        android:id="@+id/testNetworks"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/main_test_networks" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -377,49 +473,6 @@
                         android:paddingStart="8dp"
                         android:paddingEnd="8dp"
                         android:text="@string/discover_help" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Hop settings -->
-
-            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
-
-                <LinearLayout style="@style/SwOp.CardBody">
-
-                    <TextView
-                        style="@style/SwOp.Heading"
-                        android:text="@string/settings_heading" />
-
-                    <TextView
-                        android:id="@+id/timeoutLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:labelFor="@+id/timeoutSlider"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/timeoutSlider"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="5"
-                        android:valueFrom="5"
-                        android:valueTo="120"
-                        app:labelBehavior="floating" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/returnAuto"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/settings_return_auto"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <TextView
-                        style="@style/SwOp.Small"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/settings_return_auto_help" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

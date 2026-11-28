@@ -39,6 +39,7 @@ Multi-network SIMs (for example Flexifone in the UK) can use several networks, s
 - "Add networks by country": pick a country (the UK by default) and tick its networks to add. The UK list is SwOp's own; other countries come from Android's open source carrier list (see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)).
 - A Quick Settings tile that shows the current network and hops to the next ticked operator when tapped.
 - Safety checks: no hop while a call is active on either SIM, a configurable registration timeout (30 seconds by default), and a return to automatic selection if registration fails.
+- Network tests (in testing): from the main screen, "Check this network" checks whether the network you are on is good enough, and "Find and switch to the best network" compares every ticked network and moves to the best. What to measure, and whether to favour speed or signal when picking, is set in Settings. Each network shows a score for signal, ping and speed plus a final score, coloured green or red against the other networks. Signal only by default, which uses no data. Optional ping and small capped speed tests to a test server you choose; SwOp has no default server. Ping and speed only work on the SIM that carries mobile data, whichever provider that is.
 - Later: launcher shortcuts such as "Hop to O2", a widget and a hop log.
 
 ## Status
@@ -49,7 +50,7 @@ Early development. Milestone 1 is a single test screen used to confirm the appro
 
 Changing network selection needs the `MODIFY_PHONE_STATE` permission, which normal apps cannot hold. The ADB shell user does have it. [Shizuku](https://shizuku.rikka.app/) lets an app make system calls as the shell user, started over wireless debugging, with no root needed.
 
-SwOp uses Shizuku only to call the phone service's network selection methods. It does not need internet access and contains no analytics or tracking.
+SwOp uses Shizuku only to call the phone service's network selection methods. It contains no analytics or tracking. The only internet use is the optional ping and speed test from the main screen, to a test server you choose.
 
 See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for every permission SwOp asks for and why.
 
@@ -89,7 +90,7 @@ Play Protect may also offer to send the app to Google for scanning. That is your
 
 ## Privacy
 
-SwOp has no internet permission, no analytics, no ads and no tracking. Settings stay on your phone.
+SwOp has no analytics, no ads and no tracking. Settings and test results stay on your phone. It has the internet permission only for the optional ping and speed tests: these go to a test server you enter yourself (there is no default), only when you tap a test, and that server sees your IP address and network. The default test level, Signal only, uses no data at all.
 
 SwOp keeps a short history of recent hops and the last crash on the phone, only so they can go into a problem report if you choose to make one. Nothing is sent automatically.
 

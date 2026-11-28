@@ -30,12 +30,16 @@ import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import rikka.shizuku.Shizuku
+import android.view.WindowManager
 import uk.daviduk.swop.core.HopEngine
+import uk.daviduk.swop.quality.NetworkTests
+import uk.daviduk.swop.quality.QualityPrefs
+import uk.daviduk.swop.quality.ResultText
+import uk.daviduk.swop.quality.ServerUrl
+import uk.daviduk.swop.quality.TestLevel
 import uk.daviduk.swop.core.HopState
 import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.Operator
@@ -84,12 +88,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logChevron: ImageView
     private lateinit var hopNext: Button
     private lateinit var backAuto: Button
-    private lateinit var timeoutLabel: TextView
-    private lateinit var timeoutSlider: Slider
-    private lateinit var returnAuto: MaterialSwitch
     private lateinit var logView: TextView
     private lateinit var savedHopsView: TextView
     private lateinit var operatorList: OperatorListController
+    private lateinit var findBest: Button
+    private lateinit var checkCurrent: Button
+    private lateinit var testLevel: TextView
+    private lateinit var testNote: TextView
+    private lateinit var testProgress: LinearProgressIndicator
+    private lateinit var testStatus: TextView
+    private lateinit var testResults: LinearLayout
+    private lateinit var testStop: Button
+    private val resultText by lazy { ResultText(this) }
     private lateinit var discover: DiscoverController
 
     private var sims: List<SubscriptionInfo> = emptyList()
@@ -141,6 +151,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+                R.id.menu_test_networks -> openNetworkTests()
                 R.id.menu_clear_hops -> confirmClearHops()
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
@@ -171,10 +182,15 @@ class MainActivity : AppCompatActivity() {
         logChevron = findViewById(R.id.logChevron)
         hopNext = findViewById(R.id.hopNext)
         backAuto = findViewById(R.id.backAuto)
-        timeoutLabel = findViewById(R.id.timeoutLabel)
-        timeoutSlider = findViewById(R.id.timeoutSlider)
-        returnAuto = findViewById(R.id.returnAuto)
         logView = findViewById(R.id.log)
+        findBest = findViewById(R.id.findBest)
+        checkCurrent = findViewById(R.id.checkCurrent)
+        testLevel = findViewById(R.id.testLevel)
+        testNote = findViewById(R.id.testNote)
+        testProgress = findViewById(R.id.testProgress)
+        testStatus = findViewById(R.id.testStatus)
+        testResults = findViewById(R.id.testResults)
+        testStop = findViewById(R.id.testStop)
         savedHopsView = findViewById(R.id.savedHops)
 
         operatorList = OperatorListController(
@@ -208,13 +224,21 @@ class MainActivity : AppCompatActivity() {
         }
         hopNext.setOnClickListener { hop(null) }
         backAuto.setOnClickListener { backToAutomatic() }
+        findViewById<Button>(R.id.testNetworks).setOnClickListener { openNetworkTests() }
+        findBest.setOnClickListener { startTest(compareAll = true) }
+        findViewById<Button>(R.id.scoreHelp).setOnClickListener { uk.daviduk.swop.quality.ScoreHelp.show(this) }
+        checkCurrent.setOnClickListener { startTest(compareAll = false) }
+        testStop.setOnClickListener {
+            NetworkTests.stop()
+            testStop.isEnabled = false
+        }
+        testNote.text = getString(R.string.quality_compare_note, prefs.registrationTimeoutSeconds.coerceAtMost(30) / 3 + 10)
         findViewById<Button>(R.id.addOperator).setOnClickListener { operatorList.showAddDialog() }
         findViewById<Button>(R.id.copyLog).setOnClickListener { copyLog() }
         findViewById<Button>(R.id.reportProblem).setOnClickListener { ReportProblem.show(this) }
         findViewById<View>(R.id.logToggle).setOnClickListener { setLogOpen(logSection.visibility != View.VISIBLE) }
         setLogOpen(savedInstanceState?.getBoolean(STATE_LOG_OPEN) ?: false)
 
-        setUpSettings()
 
         simPicker.setOnItemClickListener { _, _, position, _ -> onSimChosen(position) }
 
@@ -224,6 +248,7 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addBinderDeadListener(binderDead)
         Shizuku.addRequestPermissionResultListener(permissionResult)
         HopEngine.addListener(hopListener)
+        NetworkTests.addListener(testListener)
         (HopEngine.state as? HopState.Running)?.takeIf { HopEngine.isRunning }?.let { runningTo = it.target.numeric }
         busy = HopEngine.isRunning
     }
@@ -238,6 +263,7 @@ class MainActivity : AppCompatActivity() {
         // The list may have changed elsewhere (a future settings import, for example).
         operatorList.reload()
         refreshAll()
+        showTest(NetworkTests.state)
         // Hops from the tile or widget may have run while SwOp was in the background.
         showSavedHops()
     }
@@ -252,6 +278,7 @@ class MainActivity : AppCompatActivity() {
         Shizuku.removeBinderDeadListener(binderDead)
         Shizuku.removeRequestPermissionResultListener(permissionResult)
         HopEngine.removeListener(hopListener)
+        NetworkTests.removeListener(testListener)
         io.shutdown()
         discover.shutdown()
         super.onDestroy()
@@ -277,35 +304,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Settings
-
-    private fun setUpSettings() {
-        // The slider moves in 5 second steps from the minimum to the maximum timeout.
-        timeoutSlider.valueFrom = Prefs.MIN_TIMEOUT_SECONDS.toFloat()
-        timeoutSlider.valueTo = Prefs.MAX_TIMEOUT_SECONDS.toFloat()
-        timeoutSlider.stepSize = TIMEOUT_STEP.toFloat()
-        val saved = prefs.registrationTimeoutSeconds
-            .coerceIn(Prefs.MIN_TIMEOUT_SECONDS, Prefs.MAX_TIMEOUT_SECONDS)
-        timeoutSlider.value = (Prefs.MIN_TIMEOUT_SECONDS +
-            (saved - Prefs.MIN_TIMEOUT_SECONDS) / TIMEOUT_STEP * TIMEOUT_STEP).toFloat()
-        timeoutSlider.setLabelFormatter { getString(R.string.settings_timeout_state, it.toInt()) }
-        showTimeout(timeoutSlider.value.toInt())
-        timeoutSlider.addOnChangeListener { _, value, fromUser ->
-            val seconds = value.toInt()
-            showTimeout(seconds)
-            if (fromUser) prefs.registrationTimeoutSeconds = seconds
-        }
-
-        returnAuto.isChecked = prefs.returnToAutomatic
-        returnAuto.setOnCheckedChangeListener { _, checked ->
-            prefs.returnToAutomatic = checked
-            log(if (checked) "Will return to automatic after a hop" else "Will stay in manual mode after a successful hop")
-        }
-    }
-
-    private fun showTimeout(seconds: Int) {
-        val text = getString(R.string.settings_timeout, seconds)
-        timeoutLabel.text = text
-    }
 
     // Status
 
@@ -408,6 +406,10 @@ class MainActivity : AppCompatActivity() {
      * Opens the phone's own Mobile networks screen, so the network can be changed by
      * hand when Shizuku is not running.
      */
+    private fun openNetworkTests() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
     private fun openMobileNetworks() {
         val opened = MobileNetworks.open(this)
         if (opened != null) {
@@ -533,9 +535,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateButtons() {
-        val ready = ShizukuState.current() == ShizukuState.READY && selectedSim() != null && !busy
+        val testing = NetworkTests.isRunning
+        val ready = ShizukuState.current() == ShizukuState.READY && selectedSim() != null && !busy && !testing
         hopNext.isEnabled = ready
         backAuto.isEnabled = ready
+        findBest.isEnabled = ready
+        // Checking the current network needs no Shizuku, only a SIM.
+        checkCurrent.isEnabled = selectedSim() != null && !busy && !testing
         hopProgress.visibility = if (busy) View.VISIBLE else View.INVISIBLE
         val target = runningTo?.let { numeric -> operatorList.nameOf(numeric) ?: numeric }
         hopNext.text = when {
@@ -545,6 +551,63 @@ class MainActivity : AppCompatActivity() {
         }
         operatorList.setHopState(canTest = ready, runningTo = if (busy) runningTo else null)
     }
+
+    // Network test
+
+    private val testListener = NetworkTests.Listener { state ->
+        showTest(state)
+        if (state is NetworkTests.State.Done) {
+            log("Network test: ${state.summary}")
+            state.results.forEach { log("  ${it.name} (${it.numeric}): ${resultText.describe(it).replace('\n', ';')}") }
+            refreshNetwork()
+        }
+    }
+
+    private fun startTest(compareAll: Boolean) {
+        val q = QualityPrefs(this)
+        if (q.level.needsServer && ServerUrl.parse(q.serverUrl) !is ServerUrl.Parsed.Ok) {
+            Toast.makeText(this, R.string.quality_need_server_first, Toast.LENGTH_LONG).show()
+            openNetworkTests()
+            return
+        }
+        val started = if (compareAll) NetworkTests.compare(this) else NetworkTests.checkCurrent(this)
+        if (!started) Toast.makeText(this, R.string.quality_busy, Toast.LENGTH_SHORT).show()
+        updateButtons()
+    }
+
+    private fun showTest(state: NetworkTests.State) {
+        val running = state is NetworkTests.State.Running
+        testLevel.text = getString(R.string.main_test_level, levelLabel(QualityPrefs(this).level))
+        testProgress.visibility = if (running) View.VISIBLE else View.GONE
+        testStop.visibility = if (running) View.VISIBLE else View.GONE
+        if (!running) testStop.isEnabled = true
+        // Keep the screen on while a test runs, so the phone does not sleep mid-comparison.
+        if (running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val (text, results, best) = when (state) {
+            NetworkTests.State.Idle -> Triple("", emptyList(), null)
+            is NetworkTests.State.Running -> Triple(state.step, state.results, null)
+            is NetworkTests.State.Done -> Triple(state.summary, state.results, state.best)
+        }
+        val mode = when (state) {
+            is NetworkTests.State.Running -> state.mode
+            is NetworkTests.State.Done -> state.mode
+            NetworkTests.State.Idle -> QualityPrefs(this).rankMode
+        }
+        testStatus.text = text
+        testStatus.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+        resultText.fill(testResults, results, best, mode)
+        updateButtons()
+    }
+
+    private fun levelLabel(level: TestLevel): String = getString(
+        when (level) {
+            TestLevel.SIGNAL -> R.string.quality_level_signal
+            TestLevel.PING -> R.string.quality_level_ping
+            TestLevel.LIGHT -> R.string.quality_level_light
+            TestLevel.STANDARD -> R.string.quality_level_standard
+        },
+    )
 
     // Actions
 
@@ -687,7 +750,6 @@ class MainActivity : AppCompatActivity() {
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
         const val REQUEST_PHONE = 2
-        const val TIMEOUT_STEP = 5
         const val DAY_MS = 24L * 60 * 60 * 1000
         const val STATE_LOG_OPEN = "logOpen"
         val SIGNAL_ICONS = intArrayOf(
