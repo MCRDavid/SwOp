@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Main screen (Material 3). A top bar with the overflow menu, then cards in one
      scrolling column: Shizuku status, the SIM's current network with the hop buttons,
-     the networks to hop between, hop settings, and a collapsed activity log.
+     the networks to hop between, and a collapsed activity log. Settings are on their own screen (SettingsActivity).
      System bar insets are applied in MainActivity (edge to edge). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -42,6 +42,48 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
+
+            <!-- Shown only when an update was found or is installing (UpdateBanner). -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/updateBanner"
+                style="@style/SwOp.Card"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorTertiaryContainer">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        android:id="@+id/updateBannerText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnTertiaryContainer" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/updateBannerProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/updateBannerInstall"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/update_banner_install" />
+
+                    <Button
+                        android:id="@+id/updateBannerLater"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/update_not_now" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Shizuku: a small chip when ready, a warning card otherwise. -->
 
@@ -301,6 +343,102 @@
                         android:layout_height="wrap_content"
                         android:minHeight="48dp"
                         android:text="@string/back_auto" />
+
+                    <Button
+                        android:id="@+id/findBest"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/main_find_best" />
+
+                    <Button
+                        android:id="@+id/checkCurrent"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/main_check_current" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Network test: status, results and the link to its settings -->
+
+            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        style="@style/SwOp.Heading"
+                        android:text="@string/main_test_heading" />
+
+                    <TextView
+                        android:id="@+id/testLevel"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <TextView
+                        android:id="@+id/testNote"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/testProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:trackCornerRadius="2dp" />
+
+                    <TextView
+                        android:id="@+id/testStatus"
+                        style="@style/SwOp.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnSurface"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/testResults"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <Button
+                        android:id="@+id/testStop"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/quality_stop"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/scoreHelp"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/score_help_button" />
+
+                    <Button
+                        android:id="@+id/testNetworks"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/main_test_networks" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -377,142 +515,6 @@
                         android:paddingStart="8dp"
                         android:paddingEnd="8dp"
                         android:text="@string/discover_help" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Hop settings -->
-
-            <com.google.android.material.card.MaterialCardView style="@style/SwOp.Card">
-
-                <LinearLayout style="@style/SwOp.CardBody">
-
-                    <TextView
-                        style="@style/SwOp.Heading"
-                        android:text="@string/settings_heading" />
-
-                    <TextView
-                        android:id="@+id/timeoutLabel"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:labelFor="@+id/timeoutSlider"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/timeoutSlider"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:stepSize="5"
-                        android:valueFrom="5"
-                        android:valueTo="120"
-                        app:labelBehavior="floating" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/returnAuto"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/settings_return_auto"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <TextView
-                        style="@style/SwOp.Small"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/settings_return_auto_help" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Updates from GitHub, off until the user opts in (docs/UPDATES.md).
-                 Hidden entirely in builds made with -Pswop.updater=false. -->
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/updateCard"
-                style="@style/SwOp.Card">
-
-                <LinearLayout style="@style/SwOp.CardBody">
-
-                    <TextView
-                        style="@style/SwOp.Heading"
-                        android:text="@string/update_heading" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/updateEnabled"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:minHeight="48dp"
-                        android:text="@string/update_enable"
-                        android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-                    <TextView
-                        style="@style/SwOp.Small"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/update_enable_help" />
-
-                    <LinearLayout
-                        android:id="@+id/updateDetails"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/updateChannelLayout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:hint="@string/update_channel_hint">
-
-                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                                android:id="@+id/updateChannel"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none"
-                                android:minHeight="48dp" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <TextView
-                            android:id="@+id/updateThisBuild"
-                            style="@style/SwOp.Small"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp" />
-
-                        <TextView
-                            android:id="@+id/updateStatus"
-                            style="@style/SwOp.Body"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:accessibilityLiveRegion="polite" />
-
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/updateProgress"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:visibility="gone" />
-
-                        <Button
-                            android:id="@+id/updateInstall"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:minHeight="48dp"
-                            android:text="@string/update_install"
-                            android:visibility="gone" />
-
-                        <Button
-                            android:id="@+id/updateCheck"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:text="@string/update_check" />
-                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

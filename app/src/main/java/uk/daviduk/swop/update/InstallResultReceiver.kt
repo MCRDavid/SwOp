@@ -38,6 +38,7 @@ class InstallResultReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_SUCCESS -> AppLog.i(TAG, "Update installed")
             else -> {
                 AppLog.w(TAG, "Update install failed: status $status ${message.orEmpty()}")
+                UpdateManager.installFailed(context.getString(R.string.update_install_failed, message ?: status.toString()))
                 Toast.makeText(
                     context,
                     context.getString(R.string.update_install_failed, message ?: status.toString()),
