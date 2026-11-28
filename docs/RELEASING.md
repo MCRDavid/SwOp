@@ -63,7 +63,7 @@ The draft metadata is [docs/fdroid/uk.daviduk.swop.yml](fdroid/uk.daviduk.swop.y
 
 1. Create a GitLab account and fork https://gitlab.com/fdroid/fdroiddata.
 2. In the fork, create a branch named `uk.daviduk.swop` and add the draft as `metadata/uk.daviduk.swop.yml`, filling in the commit hash of the tag and the release key fingerprint (lower case, no colons).
-3. Open a merge request using the "App inclusion" template. Mention that SwOp needs Shizuku, uses hidden telephony APIs through it, and has no internet permission.
+3. Open a merge request using the "App inclusion" template. Mention that SwOp needs Shizuku, uses hidden telephony APIs through it, and has the internet permission only for optional network tests and an opt-in update check that is off by default (docs/UPDATES.md). Ask whether they want the updater left in or a `-Pswop.updater=false` build.
 4. Answer reviewer questions. Reviews can take weeks.
 
 ### Reproducible builds

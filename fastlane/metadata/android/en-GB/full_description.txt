@@ -29,7 +29,7 @@
 <li>Phone: to list your active SIMs and check whether a call is in progress. SwOp cannot make or answer calls.</li>
 <li>Foreground service: keeps a hop running until the SIM is back on automatic, with a small notification.</li>
 <li>Shizuku: to switch network and return to automatic selection on the SIM you choose. Nothing else.</li>
-<li>No location, contacts, SMS or storage access. Internet is used only for optional ping and speed tests to a server you choose.</li>
+<li>No location, contacts, SMS or storage access. Internet is used only for optional ping and speed tests to a server you choose, and an opt-in check for new SwOp versions on GitHub (off by default, never installs without asking).</li>
 </ul>
 
 <p><b>Please note</b></p>

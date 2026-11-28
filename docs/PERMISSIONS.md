@@ -9,9 +9,9 @@ This page lists everything SwOp asks for and why. It is written from the app's `
 | Phone (`READ_PHONE_STATE`) | Android runtime permission | You tap "Allow SwOp to see your SIMs" | To list your active SIMs and check whether a call is in progress |
 | Shizuku | Permission inside the Shizuku app | You tap "Grant Shizuku permission" | To change network selection, which normal apps are not allowed to do |
 | Foreground service (`FOREGROUND_SERVICE`) | Granted automatically at install | Never asked | So a hop started from the tile or widget can finish (a few seconds) without Android stopping it |
-| Internet (`INTERNET`), network state (`ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`) | Granted automatically at install | Never asked | Only for the optional ping and speed tests (main screen, "Check this network" and "Find and switch to the best network"), to the test server you choose |
+| Internet (`INTERNET`), network state (`ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`) | Granted automatically at install | Never asked | For the optional ping and speed tests (main screen, "Check this network" and "Find and switch to the best network"), to the test server you choose, and for the optional update check (off by default, see "Updates" below) |
 
-SwOp does **not** ask for location (see "Discover networks" below for how the network search relates to Location), contacts, SMS, storage, notifications or anything else. It only connects to the internet when you set your own test server and tap a ping or speed test (see "Network tests" below).
+SwOp does **not** ask for location (see "Discover networks" below for how the network search relates to Location), contacts, SMS, storage, notifications or anything else. It only connects to the internet when you set your own test server and tap a ping or speed test (see "Network tests" below), or when you have turned on update checks (see "Updates" below). It does not ask for "Install unknown apps" (`REQUEST_INSTALL_PACKAGES`).
 
 ## Phone (`READ_PHONE_STATE`)
 
@@ -44,6 +44,12 @@ Please be aware that Shizuku access is powerful. While it is granted, an app cou
 
 - "Discover networks" uses the search calls above. The results stay on the phone; only the networks you tick are saved to your list.
 - "Add networks by country" reads a list built into the app (`assets/country_networks.tsv`, from the Android Open Source Project under Apache 2.0, see [DATA_SOURCES.md](DATA_SOURCES.md)). It needs no permission. To suggest a country it reads the country of the network your chosen SIM is on (`TelephonyManager.getNetworkCountryIso`), which needs no extra permission either.
+
+## Updates (`INTERNET`, `ACCESS_NETWORK_STATE`)
+
+Off by default. In Settings > Updates you can choose Never (default), On Wi-Fi only, or On Wi-Fi and mobile data, and SwOp asks you to confirm before turning it on. When on, opening SwOp's main screen asks `api.github.com` for SwOp's own releases (at most every 12 hours for stable releases, every 15 minutes for test builds). `ACCESS_NETWORK_STATE` is used to tell Wi-Fi from mobile data. Nothing is sent except an ordinary anonymous request; GitHub sees your IP address.
+
+An update is downloaded only after you tap Install and confirm in a dialog that shows its size. It is installed through Shizuku as the shell user (Android's package installer service, the same path as `adb install`), which is why SwOp needs no "Install unknown apps" permission. If Shizuku is not running, SwOp opens the download link in your browser instead. Full details: [UPDATES.md](UPDATES.md).
 
 ## Network tests (`INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`)
 
