@@ -94,31 +94,40 @@ object NetworkPicker {
     }
 
     /**
-     * Logs the network selection screens the phone has, with whether each is exported
-     * and which permission guards it, so a failed open can be diagnosed from the log
-     * or a problem report. Phones differ: One UI may move or guard these screens.
+     * Logs screens other apps may open in Settings and Samsung's telephony app, so a
+     * different route to the network list can be found from a problem report. The
+     * phone test on 28 November 2026 showed Settings$NetworkSelectActivity is not
+     * exported on One UI 9, so not even shell can open it. Only exported screens are
+     * listed (others are out of reach): every one in Samsung's telephony app, and those
+     * in Settings whose name suggests networks or SIMs. "(perm X)" marks a screen
+     * guarded by permission X, which shell may or may not hold.
      */
     private fun logCandidates(context: Context) {
-        for (pkg in listOf(CHOOSE_NETWORK.packageName, "com.samsung.android.app.telephonyui")) {
+        for ((pkg, filter) in listOf(
+            CHOOSE_NETWORK.packageName to SETTINGS_KEYWORDS,
+            "com.samsung.android.app.telephonyui" to null,
+        )) {
             try {
                 @Suppress("DEPRECATION")
                 val info = context.packageManager.getPackageInfo(
                     pkg, android.content.pm.PackageManager.GET_ACTIVITIES or android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS,
                 )
-                val found = info.activities.orEmpty().filter { a ->
-                    KEYWORDS.any { a.name.contains(it, ignoreCase = true) }
+                val all = info.activities.orEmpty()
+                val shown = all.filter { a ->
+                    a.exported && (filter == null || filter.any { a.name.contains(it, ignoreCase = true) })
+                }.map { a ->
+                    val short = a.name.removePrefix(pkg)
+                    if (a.permission != null) "$short (perm ${a.permission.substringAfterLast('.')})" else short
                 }
-                if (found.isEmpty()) Log.i(TAG, "$pkg: no network selection screens found")
-                for (a in found) {
-                    Log.i(TAG, "$pkg: ${a.name} exported=${a.exported} permission=${a.permission ?: "none"} enabled=${a.enabled}")
-                }
+                Log.i(TAG, "$pkg: ${all.size} screens, ${all.count { it.exported }} exported, ${shown.size} listed")
+                shown.chunked(6).forEach { Log.i(TAG, "$pkg: ${it.joinToString(", ")}") }
             } catch (e: Exception) {
                 Log.i(TAG, "$pkg: cannot list screens (${e.javaClass.simpleName})")
             }
         }
     }
 
-    private val KEYWORDS = listOf("NetworkSelect", "NetworkOperator", "ChooseNetwork", "NetworkSearch", "ManualSelect")
+    private val SETTINGS_KEYWORDS = listOf("Network", "Operator", "Mobile", "Sim", "Plmn", "Carrier", "Telephony")
 
     /** Android user id of this process (UserHandle.myUserId is hidden). */
     private fun currentUserId(): Int = Process.myUid() / 100_000
