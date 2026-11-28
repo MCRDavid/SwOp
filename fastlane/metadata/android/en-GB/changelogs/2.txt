@@ -1,6 +1,6 @@
 First public release.
-- Quick Settings tile and home screen widget: one tap hops to the next ticked network.
-- Network list with tick boxes, drag to reorder, custom codes and a Test button per network.
+- Quick Settings tile and home screen widget: one tap swaps to the next ticked network.
+- Network list with tick boxes, drag to reorder, custom codes and a Swap button per network.
 - Discover nearby networks or add networks by country.
 - Waits for registration, then returns to automatic selection.
 - Report a problem builds a redacted diagnostics report.

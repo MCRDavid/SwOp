@@ -51,7 +51,7 @@ There is no reliable way to start the official Shizuku on an unrooted phone with
 - The widget says Shizuku is not running and a tap opens SwOp.
 - SwOp's main screen shows when Shizuku was last seen running, how many times it has stopped in the last day, and whether its battery setting is Unrestricted.
 - You can still change network by hand: tap Mobile networks in SwOp, then Network operators.
-- If Shizuku stopped in the middle of a hop, the SIM may be left on manual network selection. SwOp says so in its message. Open Mobile networks, Network operators and turn Select automatically back on.
+- If Shizuku stopped in the middle of a swap, the SIM may be left on manual network selection. SwOp says so in its message. Open Mobile networks, Network operators and turn Select automatically back on.
 
 ## What SwOp records
 
