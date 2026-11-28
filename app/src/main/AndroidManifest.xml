@@ -12,7 +12,12 @@
          user's own test server over mobile data. Nothing is sent unless the user
          sets a server and taps a test button. CHANGE_NETWORK_STATE lets SwOp ask for
          the mobile data network so tests skip Wi-Fi. All three are normal permissions,
-         granted at install. -->
+         granted at install.
+         INTERNET and ACCESS_NETWORK_STATE are also used by the opt-in updater
+         (docs/UPDATES.md): it asks api.github.com for SwOp's releases, downloads an
+         APK only after the user confirms, and checks for Wi-Fi when set to Wi-Fi
+         only. No REQUEST_INSTALL_PACKAGES: updates install through Shizuku, or the
+         browser handles the download. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
@@ -96,6 +101,11 @@
                 android:resource="@xml/widget_hop_info" />
         </receiver>
 
+
+        <!-- Result of an update installed through Shizuku. Not exported. -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

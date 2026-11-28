@@ -87,9 +87,15 @@ jobs:
       # --console=plain prints one line per Gradle task as it runs, so progress
       # shows live in the log. --stacktrace and --warning-mode all give enough
       # detail to troubleshoot a failure without re-running.
+      # Tells the in-app updater which commit and channel this build is, so it can
+      # spot a newer test build (docs/UPDATES.md). For a pull request this is the
+      # head commit, which is what the pr-N pre-release points at.
       - name: Build debug APK
         if: steps.wrapper.outputs.present == 'true'
         timeout-minutes: 15
+        env:
+          SWOP_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          SWOP_BUILD_SOURCE: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || (github.ref == 'refs/heads/main' && 'main' || 'branch') }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all testDebugUnitTest assembleDebug

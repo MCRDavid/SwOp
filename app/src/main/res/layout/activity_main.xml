@@ -43,6 +43,48 @@
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
+            <!-- Shown only when an update was found or is installing (UpdateBanner). -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/updateBanner"
+                style="@style/SwOp.Card"
+                android:visibility="gone"
+                app:cardBackgroundColor="?attr/colorTertiaryContainer">
+
+                <LinearLayout style="@style/SwOp.CardBody">
+
+                    <TextView
+                        android:id="@+id/updateBannerText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        android:textColor="?attr/colorOnTertiaryContainer" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/updateBannerProgress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/updateBannerInstall"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/update_banner_install" />
+
+                    <Button
+                        android:id="@+id/updateBannerLater"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/update_not_now" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Shizuku: a small chip when ready, a warning card otherwise. -->
 
             <com.google.android.material.chip.Chip

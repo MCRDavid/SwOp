@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_heading">Updates</string>
+    <string name="update_mode_label">Check GitHub for new versions</string>
+    <string name="update_off">Never (default)</string>
+    <string name="update_wifi">On Wi-Fi only</string>
+    <string name="update_any">On Wi-Fi and mobile data</string>
+    <string name="update_mode_help">SwOp checks when you open it, at most every few hours. A check is one small request. Nothing is downloaded or installed until you tap Install and confirm.</string>
+    <string name="update_consent_title">Check GitHub for updates?</string>
+    <string name="update_consent_body">SwOp will contact api.github.com when you open it (at most every few hours) to look for a newer version of SwOp. GitHub sees your IP address, as with any website. Nothing else is sent: no account, no identifiers, no usage data.\n\nUpdates come straight from the SwOp releases on GitHub. If you installed SwOp from F-Droid, updating this way skips F-Droid\'s own checks and build, so only turn this on if you are happy with that.\n\nYou can turn it off again here at any time.</string>
+    <string name="update_consent_yes">Turn on</string>
+    <string name="update_consent_no">Not now</string>
+    <string name="update_channel_hint">Get updates from</string>
+    <string name="update_channel_stable">Stable releases</string>
+    <string name="update_channel_main">Latest test build (main)</string>
+    <string name="update_channel_pr">Test build for pull request #%d</string>
+    <string name="update_source_pr">pull request #%d</string>
+    <string name="update_this_build_release">This build: version %s, stable release.</string>
+    <string name="update_this_build_test">This build: version %1$s, test build from %2$s at %3$s. Test builds can only update to other test builds (they use a different signing key from stable releases).</string>
+    <string name="update_this_build_test_unknown">This build: version %1$s, test build from %2$s. Test builds can only update to other test builds (they use a different signing key from stable releases).</string>
+    <string name="update_check">Check now</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_up_to_date">You have the latest version.</string>
+    <string name="update_up_to_date_none">No release found on this channel yet.</string>
+    <string name="update_what_stable">SwOp %s</string>
+    <string name="update_what_test">the test build at %1$s (published %2$s)</string>
+    <string name="update_found">Update available: %s.</string>
+    <string name="update_banner">Update available: %s.</string>
+    <string name="update_channel_gone">The test build for pull request #%d is no longer on GitHub (the pull request has probably closed). Choose another source above.</string>
+    <string name="update_failed">Could not check for updates: %s</string>
+    <string name="update_last_checked">Last checked %s.</string>
+    <string name="update_install">Install update…</string>
+    <string name="update_banner_install">Install…</string>
+    <string name="update_not_now">Not now</string>
+    <string name="update_confirm_title">Install update?</string>
+    <string name="update_confirm_body">This downloads %1$s (%2$s) from GitHub and installs it with Shizuku. SwOp checks the download is the same app, signed with the same key, before installing.\n\nSwOp closes while it updates. Open it again afterwards.</string>
+    <string name="update_confirm_mobile">You are not on Wi-Fi: this uses about %s of mobile data.</string>
+    <string name="update_confirm_yes">Download and install</string>
+    <string name="update_no_shizuku">Shizuku is not running, so SwOp cannot install %1$s (%2$s) itself. You can start Shizuku and try again, or download it in your browser and open the file to install it.</string>
+    <string name="update_open_browser">Open in browser</string>
+    <string name="update_downloading">Downloading update… %d%%</string>
+    <string name="update_installing">Installing with Shizuku. SwOp closes when the update is in place; open it again to carry on.</string>
+    <string name="update_problem">Not installed: %s</string>
+    <string name="update_browser_failed">Could not open the browser. The download link is %s</string>
+    <string name="update_install_failed">Update not installed: %s</string>
+</resources>

@@ -50,7 +50,7 @@ Early development. Milestone 1 is a single test screen used to confirm the appro
 
 Changing network selection needs the `MODIFY_PHONE_STATE` permission, which normal apps cannot hold. The ADB shell user does have it. [Shizuku](https://shizuku.rikka.app/) lets an app make system calls as the shell user, started over wireless debugging, with no root needed.
 
-SwOp uses Shizuku only to call the phone service's network selection methods. It contains no analytics or tracking. The only internet use is the optional ping and speed test from the main screen, to a test server you choose.
+SwOp uses Shizuku only to call the phone service's network selection methods. It contains no analytics or tracking. The only internet use is the optional ping and speed test from the main screen, to a test server you choose, and an optional update check against SwOp's own GitHub releases (off by default, see [docs/UPDATES.md](docs/UPDATES.md)).
 
 See [docs/PERMISSIONS.md](docs/PERMISSIONS.md) for every permission SwOp asks for and why.
 
@@ -90,7 +90,7 @@ Play Protect may also offer to send the app to Google for scanning. That is your
 
 ## Privacy
 
-SwOp has no analytics, no ads and no tracking. Settings and test results stay on your phone. It has the internet permission only for the optional ping and speed tests: these go to a test server you enter yourself (there is no default), only when you tap a test, and that server sees your IP address and network. The default test level, Signal only, uses no data at all.
+SwOp has no analytics, no ads and no tracking. Settings and test results stay on your phone. It has the internet permission only for the optional ping and speed tests: these go to a test server you enter yourself (there is no default), only when you tap a test, and that server sees your IP address and network. The default test level, Signal only, uses no data at all. If you turn on update checks (Settings > Updates, off by default), SwOp asks GitHub for its own releases when you open it, on Wi-Fi only if you choose, and installs an update only after you confirm. See [docs/UPDATES.md](docs/UPDATES.md).
 
 SwOp keeps a short history of recent hops and the last crash on the phone, only so they can go into a problem report if you choose to make one. Nothing is sent automatically.
 

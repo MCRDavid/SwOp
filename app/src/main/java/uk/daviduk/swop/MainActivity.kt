@@ -53,6 +53,7 @@ import uk.daviduk.swop.history.HopHistoryText
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
 import uk.daviduk.swop.ui.ShizukuHelp
+import uk.daviduk.swop.ui.UpdateBanner
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -101,6 +102,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var testStop: Button
     private val resultText by lazy { ResultText(this) }
     private lateinit var discover: DiscoverController
+
+    private lateinit var updateBanner: UpdateBanner
 
     private var sims: List<SubscriptionInfo> = emptyList()
     /** Index into [sims] shown in the SIM dropdown. */
@@ -249,6 +252,7 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addRequestPermissionResultListener(permissionResult)
         HopEngine.addListener(hopListener)
         NetworkTests.addListener(testListener)
+        updateBanner = UpdateBanner(this, findViewById(R.id.root)) { log(it) }
         (HopEngine.state as? HopState.Running)?.takeIf { HopEngine.isRunning }?.let { runningTo = it.target.numeric }
         busy = HopEngine.isRunning
     }
@@ -260,6 +264,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateBanner.onResume()
         // The list may have changed elsewhere (a future settings import, for example).
         operatorList.reload()
         refreshAll()
@@ -269,6 +274,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        updateBanner.onPause()
         watchSim(-1)
         super.onPause()
     }

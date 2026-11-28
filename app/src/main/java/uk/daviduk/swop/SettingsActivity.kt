@@ -32,6 +32,7 @@ import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.AppLog as Log
 import uk.daviduk.swop.core.MobileNetworks
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.ui.UpdateSettings
 
 /**
  * Every SwOp setting on one screen: hop settings, the data SIM check, and network
@@ -55,6 +56,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var timeoutSlider: Slider
     private lateinit var returnAuto: MaterialSwitch
     private val hopPrefs by lazy { Prefs(this) }
+    private lateinit var updateSettings: UpdateSettings
 
     private val listener = NetworkTests.Listener { show(it) }
 
@@ -116,12 +118,19 @@ class SettingsActivity : AppCompatActivity() {
         setServer.setOnClickListener { showServerDialog() }
         openSimSettings.setOnClickListener { openConnectionSettings() }
         NetworkTests.addListener(listener)
+        updateSettings = UpdateSettings(this, findViewById(R.id.root))
     }
 
     override fun onResume() {
         super.onResume()
+        updateSettings.onResume()
         refreshSetup()
         show(NetworkTests.state)
+    }
+
+    override fun onPause() {
+        updateSettings.onPause()
+        super.onPause()
     }
 
     override fun onDestroy() {

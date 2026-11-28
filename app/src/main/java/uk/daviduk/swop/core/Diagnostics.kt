@@ -46,6 +46,8 @@ object Diagnostics {
 
         section("App")
         line("Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${BuildConfig.BUILD_TYPE}")
+        if (BuildConfig.BUILD_SHA.isNotEmpty()) line("Built from: ${BuildConfig.BUILD_SOURCE} at ${BuildConfig.BUILD_SHA.take(7)}")
+        line("Update checks: ${uk.daviduk.swop.core.Prefs(context).updateMode}, channel ${uk.daviduk.swop.update.UpdateManager.channel(context)}")
         safely("Installed by") { line("Installed by: ${installer(app)}") }
 
         section("Device")
