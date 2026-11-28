@@ -162,7 +162,7 @@ class OperatorListController(
         val running = runningNumeric == op.numeric
         test.setText(if (running) R.string.operator_testing else R.string.operator_test)
         test.isEnabled = testsEnabled && runningNumeric == null
-        test.contentDescription = "${context.getString(R.string.operator_test)} ${op.name}"
+        test.contentDescription = context.getString(R.string.operator_switch_to, op.name)
         test.setOnClickListener { onTest(op) }
 
         if (op.builtIn) {

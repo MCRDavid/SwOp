@@ -139,28 +139,46 @@ object HopEngine {
         return true
     }
 
+    /**
+     * Hops the chosen SIM to [target] on the calling thread and returns the result,
+     * for the network comparison, which runs its own background thread. Never call
+     * it on the main thread. Returns null if a hop is already running.
+     */
+    fun hopToNow(context: Context, target: Operator): HopResult? {
+        val app = context.applicationContext
+        if (!busy.compareAndSet(false, true)) {
+            Log.i(TAG, "Hop ignored: one is already running")
+            return null
+        }
+        return runAndFinish(app) { target }
+    }
+
     private fun start(app: Context, pickTarget: () -> Operator?): Boolean {
         if (!busy.compareAndSet(false, true)) {
             Log.i(TAG, "Hop ignored: one is already running")
             return false
         }
-        executor.execute {
-            val result = try {
-                run(app, pickTarget)
-            } catch (e: Throwable) {
-                Log.e(TAG, "Hop crashed", e)
-                failed(null, -1, "", "", System.currentTimeMillis(), SystemClock.elapsedRealtime(), HopFailure.ERROR, "Hop failed: ${e.message}", e.toString(), false)
-            }
-            Log.i(TAG, "Hop result: $result")
-            try {
-                HopLog.record(app, result)
-            } catch (e: Throwable) {
-                Log.w(TAG, "Could not record the hop", e)
-            }
-            busy.set(false)
-            publish(HopState.Done(result))
-        }
+        executor.execute { runAndFinish(app, pickTarget) }
         return true
+    }
+
+    /** Runs one hop, records it and clears [busy]. The caller must have set [busy]. */
+    private fun runAndFinish(app: Context, pickTarget: () -> Operator?): HopResult {
+        val result = try {
+            run(app, pickTarget)
+        } catch (e: Throwable) {
+            Log.e(TAG, "Hop crashed", e)
+            failed(null, -1, "", "", System.currentTimeMillis(), SystemClock.elapsedRealtime(), HopFailure.ERROR, "Hop failed: ${e.message}", e.toString(), false)
+        }
+        Log.i(TAG, "Hop result: $result")
+        try {
+            HopLog.record(app, result)
+        } catch (e: Throwable) {
+            Log.w(TAG, "Could not record the hop", e)
+        }
+        busy.set(false)
+        publish(HopState.Done(result))
+        return result
     }
 
     private fun run(app: Context, pickTarget: () -> Operator?): HopResult {

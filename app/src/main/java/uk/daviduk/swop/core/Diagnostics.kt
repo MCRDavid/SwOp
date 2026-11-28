@@ -94,6 +94,7 @@ object Diagnostics {
             val sims = Sims.active(app)
             val chosen = Sims.chosen(app)?.subscriptionId
             line("Active SIMs: ${sims.size}")
+            line("Default data subId: ${android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()}")
             sims.forEach { sim(app, it, it.subscriptionId == chosen, ::line) }
         }
 
@@ -103,6 +104,9 @@ object Diagnostics {
             line("Saved subId: ${prefs.subId}")
             line("Registration timeout: ${prefs.registrationTimeoutSeconds} s")
             line("Return to automatic: ${prefs.returnToAutomatic}")
+            val q = uk.daviduk.swop.quality.QualityPrefs(app)
+            // Whether a server is set, never the link itself (it may be a private address).
+            line("Network tests: level ${q.level}, server ${if (q.serverUrl.isEmpty()) "not set" else "set"}, switch to best ${q.switchToBest}, used this month ${q.usage().bytes} bytes")
             OperatorStore(app).load().forEach {
                 line("Operator: ${it.name} ${it.numeric} ${if (it.enabled) "ticked" else "unticked"}${if (it.builtIn) "" else ", custom"}")
             }
