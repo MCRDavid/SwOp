@@ -225,6 +225,7 @@ class MainActivity : AppCompatActivity() {
         backAuto.setOnClickListener { backToAutomatic() }
         findViewById<Button>(R.id.testNetworks).setOnClickListener { openNetworkTests() }
         findBest.setOnClickListener { startTest(compareAll = true) }
+        findViewById<Button>(R.id.scoreHelp).setOnClickListener { uk.daviduk.swop.quality.ScoreHelp.show(this) }
         checkCurrent.setOnClickListener { startTest(compareAll = false) }
         testStop.setOnClickListener {
             NetworkTests.stop()

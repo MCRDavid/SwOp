@@ -98,6 +98,7 @@ class ResultText(private val context: Context) {
                 ),
             )
         }
+        if (r.speed?.retried == true) add(context.getString(R.string.quality_retried))
         if (r.dataBytes > 0) add(context.getString(R.string.quality_row_data, Formatter.formatShortFileSize(context, r.dataBytes)))
         if (r.wifiBypassed) add(context.getString(R.string.quality_wifi_bypassed))
         r.note?.let { add(it) }

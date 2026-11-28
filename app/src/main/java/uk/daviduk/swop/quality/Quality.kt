@@ -59,6 +59,8 @@ data class SpeedResult(
     val timeToFirstByteMs: Long?,
     /** The download did not finish (timeout or error). Counts as 0 Mbit/s when ranking. */
     val failed: Boolean = false,
+    /** A second try was needed (the first failed or was slow to start). The better try is kept. */
+    val retried: Boolean = false,
 ) {
     companion object {
         fun failed(millis: Long) = SpeedResult(0, millis, 0.0, null, failed = true)

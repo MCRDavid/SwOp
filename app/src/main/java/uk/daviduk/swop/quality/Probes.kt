@@ -61,6 +61,12 @@ object Probes {
 
     class DownloadError(message: String) : Exception(message)
 
+    /** Longest wait for the server to start sending, and for any later read. */
+    const val FIRST_BYTE_TIMEOUT_MS = 10_000
+
+    /** A first byte slower than this suggests a connection still settling after a hop, so the download is tried again. */
+    const val SLOW_START_MS = 2_000L
+
     /**
      * Downloads from [url] until [capBytes] or [capMillis] is reached, whichever is
      * first, and works out the speed. Bytes are counted as they are read. Asks the
@@ -70,7 +76,9 @@ object Probes {
     fun download(network: Network, url: String, capBytes: Long, capMillis: Long, cancel: AtomicBoolean): SpeedResult {
         val conn = network.openConnection(URL(url)) as HttpURLConnection
         conn.connectTimeout = CONNECT_TIMEOUT_MS
-        conn.readTimeout = capMillis.toInt().coerceAtLeast(1_000)
+        // Waiting for the first byte gets its own allowance, so a slow start (common just
+        // after a hop) does not eat into the measuring time.
+        conn.readTimeout = FIRST_BYTE_TIMEOUT_MS
         conn.useCaches = false
         conn.instanceFollowRedirects = true
         conn.setRequestProperty("Accept-Encoding", "identity")
@@ -96,7 +104,9 @@ object Probes {
                     }
                     total += n
                     samples += (now - firstByteAt) to total
-                    if (now - start >= capMillis) break
+                    // The time cap runs from the first byte, so every network gets the same
+                    // measuring window however long its connection took to open.
+                    if (now - firstByteAt >= capMillis) break
                 }
             }
         } finally {

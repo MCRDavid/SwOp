@@ -246,17 +246,34 @@ object NetworkTests {
             onPartial(base.copy(signal = withEstimate, latency = latency))
             val wifi = CellularLink.wifiIsMain(app)
             val speed = if (level.downloadCapBytes > 0 && !cancel.get()) {
-                val started = android.os.SystemClock.elapsedRealtime()
-                try {
-                    Probes.download(link.network, server.url, level.downloadCapBytes, level.downloadCapMillis, cancel)
-                        .also { bytes += it.bytes + Probes.REQUEST_OVERHEAD_BYTES }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Download failed", e)
-                    bytes += Probes.REQUEST_OVERHEAD_BYTES
-                    note = app.getString(R.string.quality_note_download_failed, e.message ?: e.javaClass.simpleName)
-                    // A failed download must rank below a slow one, not be left out.
-                    SpeedResult.failed(android.os.SystemClock.elapsedRealtime() - started)
+                // Unstable connections may need a second try, and that may still be the best
+                // network in the area, so try once more and keep the better result.
+                var best: SpeedResult? = null
+                var lastError: Exception? = null
+                for (attempt in 1..2) {
+                    if (cancel.get()) break
+                    val started = android.os.SystemClock.elapsedRealtime()
+                    val r = try {
+                        Probes.download(link.network, server.url, level.downloadCapBytes, level.downloadCapMillis, cancel)
+                            .also { bytes += it.bytes + Probes.REQUEST_OVERHEAD_BYTES }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Download try $attempt failed", e)
+                        bytes += Probes.REQUEST_OVERHEAD_BYTES
+                        lastError = e
+                        SpeedResult.failed(android.os.SystemClock.elapsedRealtime() - started)
+                    }
+                    val previous = best
+                    best = if (previous == null || r.estimateMbps > previous.estimateMbps) r else previous
+                    val slowStart = (r.timeToFirstByteMs ?: 0) >= Probes.SLOW_START_MS
+                    if (!r.failed && !slowStart) break
+                    if (attempt == 1) Log.i(TAG, if (r.failed) "Retrying the download" else "Slow start (${r.timeToFirstByteMs} ms), retrying the download")
+                    if (attempt == 2) best = best?.copy(retried = true)
                 }
+                val error = lastError
+                if (best?.failed == true && error != null) {
+                    note = app.getString(R.string.quality_note_download_failed, error.message ?: error.javaClass.simpleName)
+                }
+                best
             } else {
                 null
             }

@@ -125,4 +125,9 @@
     <string name="score_spoken_best">%1$s %2$d, best so far</string>
     <string name="score_spoken_behind">%1$s %2$d, behind another network</string>
     <string name="score_spoken_alone">%1$s %2$d, nothing to compare yet</string>
+
+    <string name="quality_retried">Speed needed a second try (the first failed or was slow to start). The better try is shown.</string>
+    <string name="score_help_button">How scores work</string>
+    <string name="score_help_title">How scores work</string>
+    <string name="score_help_text">Each network gets a score out of 100 for each part, then a final score.\n\nSignal: how strong the 4G or 5G signal is (RSRP). -125 dBm or weaker scores 0, -80 dBm or stronger scores 100, in a straight line between. On 2G and 3G the phone\'s bars are used (4 bars is 100).\n\nPing: the middle of 5 connection times to your test server. 30 ms or less scores 100, 500 ms or more scores 0. If some connections fail, the score is cut by that share (2 of 5 failed keeps 60%%).\n\nSpeed: the download speed, worked out from the second half of the download because connections start slowly. %1$d Mbit/s or faster scores 100, in a straight line down to 0. The clock starts at the first byte, so a slow start does not count against the network. If the first byte takes over %2$d s or the download fails, SwOp tries once more and keeps the better try. A download that fails twice scores 0.\n\nScore: the average of the parts that were measured, weighted by your choice in Settings. Speed first counts speed four times. Balanced counts all three the same. Signal first counts signal four times. The highest score wins.\n\nColours: green means the best so far for that part, red means another network did better, grey means there is nothing to compare with yet.\n\nOne test is a snapshot. Speeds change from minute to minute, so run it again if two networks are close.</string>
 </resources>

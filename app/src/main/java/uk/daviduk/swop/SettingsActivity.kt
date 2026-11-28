@@ -89,6 +89,7 @@ class SettingsActivity : AppCompatActivity() {
         timeoutSlider = findViewById(R.id.timeoutSlider)
         returnAuto = findViewById(R.id.returnAuto)
         setUpHopSettings()
+        findViewById<Button>(R.id.scoreHelpSettings).setOnClickListener { uk.daviduk.swop.quality.ScoreHelp.show(this) }
         rankGroup.check(
             when (prefs.rankMode) {
                 RankMode.SPEED_FIRST -> R.id.rankSpeed
