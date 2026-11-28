@@ -136,6 +136,17 @@ SwOp is only tested on one phone with one multi-network SIM. Other UK multi-netw
 - Add a "Tested with" table in the README, filled in from user reports (SIM, phone, Android and One UI version, result).
 - Add a short in-app "Report a result" screen that copies a ready-made summary to the clipboard for pasting into a GitHub issue. Nothing is sent automatically.
 
+## Part D: hopping without Shizuku (future scope, not planned yet)
+
+Shizuku on an unrooted phone has to be started over Wi-Fi or from a computer, and it stops when the phone restarts (see [Keeping Shizuku running](SHIZUKU.md)). If that proves too unreliable away from Wi-Fi, an optional fallback could hop without Shizuku:
+
+- An opt-in accessibility service that does the manual steps for the user: open Network operators for the chosen SIM, turn off Select automatically, wait for the scan, tap the target network, then turn automatic back on.
+- Works with no Wi-Fi, computer or Shizuku.
+- Downsides: much slower than a direct hop (it waits for a full network scan), may break whenever Samsung or Google change the menu wording or layout (needs per-language and per-One UI text matching), and accessibility apps draw extra scrutiny from Play Protect and Google Play. F-Droid allows them, but the listing must explain why it is needed.
+- It must stay off by default, only act on Settings screens, never read other apps, and say all this in `docs/PERMISSIONS.md`.
+
+Decide after the maintainer has lived with a computer (USB adb) start for a while and the Shizuku start and stop history in Report a problem shows how often it still drops out.
+
 ## Open questions to settle by testing
 
 1. Can SwOp bring up mobile data on a non-default SIM on One UI, either via `requestNetwork` or a Shizuku data SIM switch?

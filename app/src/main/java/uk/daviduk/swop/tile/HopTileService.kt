@@ -22,6 +22,7 @@ import uk.daviduk.swop.core.NetworkStatus
 import uk.daviduk.swop.core.OperatorStore
 import uk.daviduk.swop.core.Operators
 import uk.daviduk.swop.core.ShizukuState
+import uk.daviduk.swop.core.ShizukuWatch
 import uk.daviduk.swop.service.HopService
 
 /**
@@ -177,6 +178,7 @@ class HopTileService : TileService() {
         if (!listening) return
         val tile = qsTile ?: return
         val shizuku = ShizukuState.current()
+        ShizukuWatch.note(this, shizuku)
         val status = try {
             NetworkStatus.current(this)
         } catch (e: Exception) {
