@@ -25,6 +25,9 @@ object HopLog {
         val failure: String?,
         val message: String,
         val detail: String?,
+        /** SIM name and 1-based slot when the hop ran; blank and 0 for hops saved before these were kept. */
+        val simName: String = "",
+        val simSlot: Int = 0,
     )
 
     const val MAX_ENTRIES = 20
@@ -33,6 +36,13 @@ object HopLog {
     private val lock = Any()
 
     fun record(context: Context, result: HopResult) {
+        // Keep the SIM's name with the hop: subscription IDs can change (an eSIM
+        // re-download gives a new one), and then the old ID matches no SIM.
+        val sim = try {
+            Sims.active(context).firstOrNull { it.subscriptionId == result.subId }
+        } catch (e: Exception) {
+            null
+        }
         val entry = Entry(
             startedAtMillis = result.startedAtMillis,
             subId = result.subId,
@@ -47,6 +57,8 @@ object HopLog {
             failure = result.failure?.name,
             message = result.message,
             detail = result.detail,
+            simName = sim?.displayName?.toString().orEmpty(),
+            simSlot = sim?.let { Sims.slotLabel(it) } ?: 0,
         )
         synchronized(lock) {
             val updated = (recent(context) + entry).takeLast(MAX_ENTRIES)
@@ -86,6 +98,8 @@ object HopLog {
                     .put("failure", it.failure ?: JSONObject.NULL)
                     .put("message", it.message)
                     .put("detail", it.detail ?: JSONObject.NULL)
+                    .put("simName", it.simName)
+                    .put("simSlot", it.simSlot)
             )
         }
         return array.toString()
@@ -109,6 +123,8 @@ object HopLog {
                 failure = if (o.isNull("failure")) null else o.optString("failure"),
                 message = o.optString("message"),
                 detail = if (o.isNull("detail")) null else o.optString("detail"),
+                simName = o.optString("simName"),
+                simSlot = o.optInt("simSlot"),
             )
         }
     }

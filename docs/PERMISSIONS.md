@@ -41,7 +41,7 @@ SwOp also makes one call to Android's activity manager (`IActivityManager`) thro
 
 | Call | What it does |
 | --- | --- |
-| `startActivityAsUser` | Only when you tap the "Choose network" Quick Settings tile or launcher shortcut, long press the hop tile (stock Android), or pick "Choose network (Android list)" in the menu: opens Android's own Choose network screen (`com.android.settings/.Settings$NetworkSelectActivity`) for the SIM you picked, the same as `adb shell am start` would. Ordinary apps are not allowed to open that screen. SwOp passes `com.android.shell` as the calling package and nothing else is started this way. If it fails, SwOp opens Mobile networks normally instead. |
+| `startActivityAsUser` | Only when you long press the Quick Settings tile (stock Android; One UI uses long press to edit tiles) or pick "Choose network (Android list)" in the menu: opens Android's own Choose network screen (`com.android.settings/.Settings$NetworkSelectActivity`) for the SIM you picked, the same as `adb shell am start` would. Ordinary apps are not allowed to open that screen. SwOp passes `com.android.shell` as the calling package and nothing else is started this way. If it fails, SwOp opens Mobile networks normally instead. |
 
 Please be aware that Shizuku access is powerful. While it is granted, an app could in principle do anything the ADB shell can do, such as installing apps or changing settings. SwOp only makes the calls listed here, and its source code is public so you can check. You can revoke SwOp's access at any time in the Shizuku app, and Shizuku stops completely when you restart your phone.
 
@@ -62,7 +62,7 @@ The manifest also contains a `ShizukuProvider` component. This is part of the Sh
 
 These are not permissions, but they are listed for completeness.
 
-- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it, which network selection screens Settings and Samsung's telephony app have (`com.android.settings`, listed in the log when the Choose network list cannot be opened) from the "Mobile networks" button on the main screen, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. SwOp cannot see any other installed apps.
+- **Package visibility (`<queries>`)**: lets SwOp check whether Samsung's Mobile networks screen (`com.samsung.android.app.telephonyui`) or Android's network operator settings screen exists before opening it from the "Mobile networks" button on the main screen, and whether the Shizuku app (`moe.shizuku.privileged.api`) is installed so the "Open Shizuku" button can open it. The same entry lets SwOp ask Android whether Shizuku is exempt from battery optimisation (`PowerManager.isIgnoringBatteryOptimizations`, no permission needed), so it can warn that the phone may close Shizuku. It also lets SwOp list which network selection screens Settings (`com.android.settings`) and Samsung's telephony app have, written to the log when the Choose network list cannot be opened. SwOp cannot see any other installed apps.
 - **Quick Settings tile (`HopTileService`)**: protected by `BIND_QUICK_SETTINGS_TILE`, so only the system can bind it.
 - **Home screen widget (`HopWidget`)**: exported so your launcher can show it. Hop and refresh taps arrive only through SwOp's own pending intents.
 - **`HopReceiver` and `HopService`**: not exported, so other apps cannot start them.

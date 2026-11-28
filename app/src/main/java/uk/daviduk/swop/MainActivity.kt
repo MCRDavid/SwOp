@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.slider.Slider
@@ -42,9 +43,13 @@ import uk.daviduk.swop.core.Operator
 import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.ShizukuState
+import uk.daviduk.swop.core.ShizukuWatch
 import uk.daviduk.swop.core.Sims
+import uk.daviduk.swop.core.HopLog
+import uk.daviduk.swop.history.HopHistoryText
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
+import uk.daviduk.swop.ui.ShizukuHelp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -84,6 +89,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var timeoutSlider: Slider
     private lateinit var returnAuto: MaterialSwitch
     private lateinit var logView: TextView
+    private lateinit var savedHopsView: TextView
     private lateinit var operatorList: OperatorListController
     private lateinit var discover: DiscoverController
 
@@ -122,8 +128,7 @@ class MainActivity : AppCompatActivity() {
         // Long press on the Quick Settings tile: open the network picker for the chosen
         // SIM and close again without showing SwOp. Only on a fresh start, not when
         // Android recreates this screen.
-        // The "Choose network" tile and launcher shortcut do the same.
-        if (savedInstanceState == null && intent?.action?.let { it in PICKER_ACTIONS } == true) {
+        if (savedInstanceState == null && intent?.action == ACTION_QS_TILE_PREFERENCES) {
             if (openNetworkPicker(fromTile = true)) {
                 finish()
                 return
@@ -146,7 +151,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.menu_refresh -> refreshAll()
+<<<<<<< HEAD
                 R.id.menu_choose_network -> openNetworkPicker(fromTile = false)
+=======
+                R.id.menu_clear_hops -> confirmClearHops()
+>>>>>>> origin/main
                 R.id.menu_mobile_networks -> openMobileNetworks()
                 R.id.menu_reset -> operatorList.confirmReset()
                 R.id.menu_copy_log -> copyLog()
@@ -179,6 +188,7 @@ class MainActivity : AppCompatActivity() {
         timeoutSlider = findViewById(R.id.timeoutSlider)
         returnAuto = findViewById(R.id.returnAuto)
         logView = findViewById(R.id.log)
+        savedHopsView = findViewById(R.id.savedHops)
 
         operatorList = OperatorListController(
             context = this,
@@ -198,6 +208,13 @@ class MainActivity : AppCompatActivity() {
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
         openShizuku.setOnClickListener { openShizukuApp() }
+        findViewById<View>(R.id.shizukuHelp).setOnClickListener { ShizukuHelp.showGuide(this) { log(it) } }
+        findViewById<View>(R.id.shizukuWireless).setOnClickListener { ShizukuHelp.openWirelessDebugging(this) { log(it) } }
+        findViewById<View>(R.id.shizukuBattery).setOnClickListener { ShizukuHelp.openShizukuAppInfo(this) { log(it) } }
+        // The "ready" chip opens the same tips, so they can be read before Shizuku stops.
+        shizukuOk.isClickable = true
+        shizukuOk.isFocusable = true
+        shizukuOk.setOnClickListener { ShizukuHelp.showGuide(this) { log(it) } }
         findViewById<Button>(R.id.mobileNetworks).setOnClickListener { openMobileNetworks() }
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
@@ -234,6 +251,8 @@ class MainActivity : AppCompatActivity() {
         // The list may have changed elsewhere (a future settings import, for example).
         operatorList.reload()
         refreshAll()
+        // Hops from the tile or widget may have run while SwOp was in the background.
+        showSavedHops()
     }
 
     override fun onPause() {
@@ -321,6 +340,8 @@ class MainActivity : AppCompatActivity() {
         openShizuku.visibility = if (stopped) View.VISIBLE else View.GONE
         findViewById<View>(R.id.mobileNetworks).visibility = if (stopped) View.VISIBLE else View.GONE
         shizukuTip.visibility = if (state == ShizukuState.NOT_RUNNING) View.VISIBLE else View.GONE
+        ShizukuWatch.note(this, state)
+        refreshShizukuHistory(state == ShizukuState.NOT_RUNNING)
         when (state) {
             ShizukuState.NOT_RUNNING -> {
                 shizukuTitle.setText(R.string.shizuku_title_not_running)
@@ -344,6 +365,32 @@ class MainActivity : AppCompatActivity() {
                 shizukuStatus.text = getString(R.string.shizuku_ready, who)
             }
         }
+    }
+
+    /**
+     * While Shizuku is stopped: when it was last seen running, how often it stopped
+     * in the last day, and a warning if its battery setting lets the phone close it.
+     */
+    private fun refreshShizukuHistory(stopped: Boolean) {
+        val history = findViewById<TextView>(R.id.shizukuHistory)
+        findViewById<View>(R.id.shizukuHelpRow).visibility = if (stopped) View.VISIBLE else View.GONE
+        val battery = ShizukuWatch.shizukuBatteryUnrestricted(this)
+        findViewById<View>(R.id.shizukuBattery).visibility = if (battery == false) View.VISIBLE else View.GONE
+        if (!stopped) {
+            history.visibility = View.GONE
+            return
+        }
+        val lines = mutableListOf<String>()
+        val last = ShizukuWatch.lastRunningMillis(this)
+        if (last > 0) {
+            val format = if (System.currentTimeMillis() - last < DAY_MS) "HH:mm" else "d MMM, HH:mm"
+            lines += getString(R.string.shizuku_last_running, SimpleDateFormat(format, Locale.UK).format(Date(last)))
+        }
+        val stops = ShizukuWatch.stopsSince(this, DAY_MS)
+        if (stops > 1) lines += getString(R.string.shizuku_stops_today, stops)
+        if (battery == false) lines += getString(R.string.shizuku_battery_warning)
+        history.text = lines.joinToString("\n")
+        history.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /**
@@ -560,6 +607,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 )
                 Toast.makeText(this, r.message, Toast.LENGTH_SHORT).show()
+                showSavedHops()
                 runningTo = null
                 setBusy(false)
                 refreshNetwork()
@@ -615,19 +663,67 @@ class MainActivity : AppCompatActivity() {
             getString(if (open) R.string.main_log_collapse else R.string.main_log_expand)
     }
 
+    /** Fills the "Saved hops" part of the log card from HopLog, newest first. */
+    private fun showSavedHops() {
+        val hops = HopHistoryText.newestFirst(HopLog.recent(this))
+        if (hops.isEmpty()) {
+            savedHopsView.setText(R.string.saved_hops_none)
+            return
+        }
+        val words = HopHistoryText.Words(
+            noNetwork = getString(R.string.saved_hops_no_network),
+            unknownTarget = getString(R.string.saved_hops_unknown_target),
+            success = getString(R.string.saved_hops_success),
+            failures = mapOf(
+                "SHIZUKU_NOT_RUNNING" to getString(R.string.saved_hops_failed_shizuku_not_running),
+                "SHIZUKU_NO_PERMISSION" to getString(R.string.saved_hops_failed_shizuku_no_permission),
+                "NO_PHONE_PERMISSION" to getString(R.string.saved_hops_failed_no_phone_permission),
+                "NO_SIM" to getString(R.string.saved_hops_failed_no_sim),
+                "IN_CALL" to getString(R.string.saved_hops_failed_in_call),
+                "NO_TARGET" to getString(R.string.saved_hops_failed_no_target),
+                "REJECTED" to getString(R.string.saved_hops_failed_rejected),
+                "TIMEOUT" to getString(R.string.saved_hops_failed_timeout),
+                "ERROR" to getString(R.string.saved_hops_failed_error),
+            ),
+            failedOther = getString(R.string.saved_hops_failed_other),
+            simFormat = getString(R.string.saved_hops_sim),
+            unknownSim = getString(R.string.saved_hops_unknown_sim),
+            routeFormat = getString(R.string.saved_hops_route),
+            backToAutomatic = getString(R.string.saved_hops_auto_yes),
+            leftManual = getString(R.string.saved_hops_auto_no),
+        )
+        val simNames = sims.associate { it.subscriptionId to (it.displayName?.toString().orEmpty() to Sims.slotLabel(it)) }
+        val time = SimpleDateFormat("d MMM HH:mm", Locale.UK)
+        savedHopsView.text = hops.joinToString("\n\n") { e ->
+            HopHistoryText.line(e, time.format(Date(e.startedAtMillis)), simNames[e.subId], words)
+        }
+    }
+
+    private fun confirmClearHops() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.saved_hops_clear_title)
+            .setMessage(R.string.saved_hops_clear_message)
+            .setNegativeButton(R.string.saved_hops_clear_cancel, null)
+            .setPositiveButton(R.string.saved_hops_clear_confirm) { _, _ ->
+                HopLog.clear(this)
+                log("Saved hops cleared")
+                showSavedHops()
+            }
+            .show()
+    }
+
     private fun copyLog() {
+        val text = "${getString(R.string.saved_hops_heading)}\n${savedHopsView.text}\n\n" +
+            "${getString(R.string.session_log_heading)}\n${logView.text}"
         getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText("SwOp log", logView.text))
+            .setPrimaryClip(ClipData.newPlainText("SwOp log", text))
         Toast.makeText(this, R.string.log_copied, Toast.LENGTH_SHORT).show()
     }
 
-    companion object {
-        /** Sent by the "Choose network" tile and launcher shortcut (res/xml/shortcuts.xml). */
-        const val ACTION_CHOOSE_NETWORK = "uk.daviduk.swop.action.CHOOSE_NETWORK"
-
+<<<<<<< HEAD
+    private companion object {
         /** TileService.ACTION_QS_TILE_PREFERENCES, sent by a long press on the tile. */
         private const val ACTION_QS_TILE_PREFERENCES = "android.service.quicksettings.action.QS_TILE_PREFERENCES"
-        private val PICKER_ACTIONS = setOf(ACTION_CHOOSE_NETWORK, ACTION_QS_TILE_PREFERENCES)
         private const val REQUEST_SHIZUKU = 1
         private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         private const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
@@ -635,6 +731,17 @@ class MainActivity : AppCompatActivity() {
         private const val TIMEOUT_STEP = 5
         private const val STATE_LOG_OPEN = "logOpen"
         private val SIGNAL_ICONS = intArrayOf(
+=======
+    private companion object {
+        const val REQUEST_SHIZUKU = 1
+        const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
+        const val REQUEST_PHONE = 2
+        const val TIMEOUT_STEP = 5
+        const val DAY_MS = 24L * 60 * 60 * 1000
+        const val STATE_LOG_OPEN = "logOpen"
+        val SIGNAL_ICONS = intArrayOf(
+>>>>>>> origin/main
             R.drawable.ic_widget_signal_0,
             R.drawable.ic_widget_signal_1,
             R.drawable.ic_widget_signal_2,

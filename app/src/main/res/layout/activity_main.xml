@@ -135,6 +135,46 @@
                             android:layout_marginStart="8dp"
                             android:text="@string/grant_shizuku" />
                     </LinearLayout>
+
+                    <!-- Last sighting, stop count and battery warning while Shizuku is stopped. -->
+                    <TextView
+                        android:id="@+id/shizukuHistory"
+                        style="@style/SwOp.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="?attr/colorOnErrorContainer"
+                        android:visibility="gone" />
+
+                    <!-- Help for keeping Shizuku running and restarting it. -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/shizukuHelpRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/shizukuHelp"
+                            style="@style/Widget.Material3.Chip.Assist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/shizuku_help" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/shizukuWireless"
+                            style="@style/Widget.Material3.Chip.Assist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/shizuku_wireless_debugging" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/shizukuBattery"
+                            style="@style/Widget.Material3.Chip.Assist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/shizuku_battery" />
+                    </com.google.android.material.chip.ChipGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -439,11 +479,39 @@
                             android:layout_height="wrap_content"
                             android:text="@string/report_problem" />
 
+                        <!-- Saved hops (core.HopLog, kept between launches and including
+                             tile and widget hops), then this session's lines. -->
+                        <TextView
+                            style="@style/SwOp.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:accessibilityHeading="true"
+                            android:text="@string/saved_hops_heading" />
+
+                        <TextView
+                            android:id="@+id/savedHops"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textIsSelectable="true"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            style="@style/SwOp.Label"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:accessibilityHeading="true"
+                            android:text="@string/session_log_heading" />
+
                         <TextView
                             android:id="@+id/log"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="monospace"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textIsSelectable="true"

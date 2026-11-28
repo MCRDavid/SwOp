@@ -20,8 +20,4 @@
     <string name="hop_notification_title">Changing network</string>
     <string name="main_menu_choose_network">Choose network (Android list)</string>
     <string name="picker_fallback">Could not open the network list, so opened Mobile networks instead. If Shizuku is off, start it in the Shizuku app.</string>
-    <string name="picker_tile_label">Choose network</string>
-    <string name="picker_tile_subtitle">Network list</string>
-    <string name="shortcut_choose_network_short">Choose network</string>
-    <string name="shortcut_choose_network_long">Choose a network for the SIM</string>
 </resources>
