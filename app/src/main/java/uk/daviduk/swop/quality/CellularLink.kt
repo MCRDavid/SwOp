@@ -44,6 +44,17 @@ class CellularLink private constructor(
     companion object {
         private const val TAG = "SwOpLink"
 
+        /**
+         * True when Wi-Fi is the phone's main connection. Tests still go over mobile
+         * data, because every probe socket is bound to the [CellularLink] network.
+         */
+        fun wifiIsMain(context: Context): Boolean = try {
+            val cm = context.getSystemService(ConnectivityManager::class.java)
+            cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        } catch (e: SecurityException) {
+            false
+        }
+
         /** Blocks for up to [timeoutMs]. Returns null when no mobile data network came up. */
         fun open(context: Context, subId: Int, timeoutMs: Long): CellularLink? {
             val cm = context.getSystemService(ConnectivityManager::class.java)
@@ -82,7 +93,8 @@ class CellularLink private constructor(
                 }
                 return null
             }
-            Log.i(TAG, "Mobile data network $network for subId $subId")
+            val caps = try { cm.getNetworkCapabilities(network) } catch (e: SecurityException) { null }
+            Log.i(TAG, "Mobile data network $network for subId $subId, cellular ${caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)}, Wi-Fi is main ${wifiIsMain(context)}")
             return CellularLink(cm, callback, network)
         }
     }

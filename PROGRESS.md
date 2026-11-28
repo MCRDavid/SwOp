@@ -251,4 +251,11 @@ Network test plan (on the phone):
 6. Pick the SIM that is not the data SIM and run Check this network with Quick speed: it should measure signal only and explain why.
 7. Copy the log (main screen) and paste it into the report.
 
-Open questions: does `requestNetwork` for the data SIM work while on Wi-Fi on One UI; is the phone's own speed estimate meaningful; how close is the 500 KB estimate to a full speed test; how long after a hop does data come back.
+Phone test, 28 November 2026 (FlexiFone3 eSIM, now subId 11 and the data SIM; level Fuller speed, LibreSpeed London; runs on and off Wi-Fi):
+
+- Data SIM detection worked: chosen subId 11 is data subId 11. The saved subId is still the old 10, so `Sims.chosen` falls back to the Flexi suggestion, which is correct.
+- Compare runs hopped O2 to EE and back in 6.7 to 9 s each. Ping 47 to 80 ms on both, downloads 11 to 21 Mbit/s.
+- Wi-Fi worry (maintainer): tests should not go over Wi-Fi. They are designed not to (every probe socket is bound to the `requestNetwork` cellular network), and the one logged socket error shows a source address of 10.87.44.191, a mobile style private address rather than a typical home Wi-Fi one. Not proven for every run, so the log now prints each probe's local address and whether Wi-Fi was the main connection, and the result row says "Measured over mobile data. Wi-Fi was on but not used." when that happens.
+- Bug found and fixed: in one run O2's download timed out and one connect failed, yet O2 was picked as best over EE at 21 Mbit/s, because a missing speed was left out of the score. A failed download now counts as 0 Mbit/s (rated poor) and failed connects lower the ping score. Unit test `failedDownloadRanksBelowASlowOne` uses the logged numbers.
+
+Open questions: does `requestNetwork` for the data SIM work while on Wi-Fi on One UI (likely yes, see above); is the phone's own speed estimate meaningful; how close is the 500 KB estimate to a full speed test; how long after a hop does data come back.

@@ -72,6 +72,8 @@
     <string name="quality_ping_failed">no answer, poor</string>
     <string name="quality_ping_partial">%1$d of %2$d connects failed</string>
     <string name="quality_speed_value">about %1$s Mbit/s, %2$s (quick estimate from %3$s)</string>
+    <string name="quality_speed_failed">did not finish, poor</string>
+    <string name="quality_wifi_bypassed">Measured over mobile data. Wi-Fi was on but not used.</string>
     <string name="quality_hop_failed_row">Could not switch to this network.</string>
 
     <string name="quality_step_testing_current">Testing the current network…</string>

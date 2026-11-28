@@ -210,7 +210,9 @@ object NetworkTests {
             } else {
                 null
             }
+            val wifi = CellularLink.wifiIsMain(app)
             val speed = if (level.downloadCapBytes > 0 && !cancel.get()) {
+                val started = android.os.SystemClock.elapsedRealtime()
                 try {
                     Probes.download(link.network, server.url, level.downloadCapBytes, level.downloadCapMillis, cancel)
                         .also { bytes += it.bytes + Probes.REQUEST_OVERHEAD_BYTES }
@@ -218,13 +220,14 @@ object NetworkTests {
                     Log.w(TAG, "Download failed", e)
                     bytes += Probes.REQUEST_OVERHEAD_BYTES
                     note = app.getString(R.string.quality_note_download_failed, e.message ?: e.javaClass.simpleName)
-                    null
+                    // A failed download must rank below a slow one, not be left out.
+                    SpeedResult.failed(android.os.SystemClock.elapsedRealtime() - started)
                 }
             } else {
                 null
             }
             prefs.addUsage(bytes)
-            return QualityResult(numeric, name, withEstimate, latency, speed, bytes, note)
+            return QualityResult(numeric, name, withEstimate, latency, speed, bytes, note, wifiBypassed = wifi)
         }
     }
 

@@ -54,6 +54,17 @@ class QualityTest {
         assertNull(Assess.best(listOf(failed)))
     }
 
+    @Test fun failedDownloadRanksBelowASlowOne() {
+        // Phone log, 28 November 2026: O2 download timed out, EE gave 21 Mbit/s, yet O2 won
+        // because the missing speed was left out of its score.
+        val o2 = QualityResult("23410", "O2", signal = sig(-80), latency = LatencyResult(listOf(203, 60, 349, 47), 1),
+            speed = SpeedResult.failed(6000))
+        val ee = QualityResult("23430", "EE", signal = sig(-100), latency = LatencyResult(listOf(58, 58, 57, 50, 67), 0),
+            speed = SpeedResult(2_000_000, 1312, 21.0, 309))
+        assertEquals("23430", Assess.best(listOf(o2, ee))?.numeric)
+        assertEquals(Rating.POOR, Assess.speed(o2.speed))
+    }
+
     @Test fun bestOnSignalOnly() {
         val a = QualityResult("1", "A", signal = sig(-112))
         val b = QualityResult("2", "B", signal = sig(-92))

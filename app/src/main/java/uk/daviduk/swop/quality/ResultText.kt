@@ -40,7 +40,8 @@ class ResultText(private val context: Context) {
                 add(context.getString(R.string.quality_ping_partial, l.failures, l.failures + l.samplesMs.size))
             }
         }
-        r.speed?.let { s ->
+        r.speed?.takeIf { it.failed }?.let { add(context.getString(R.string.quality_row_speed, context.getString(R.string.quality_speed_failed))) }
+        r.speed?.takeIf { !it.failed }?.let { s ->
             add(
                 context.getString(
                     R.string.quality_row_speed,
@@ -54,6 +55,7 @@ class ResultText(private val context: Context) {
             )
         }
         if (r.dataBytes > 0) add(context.getString(R.string.quality_row_data, Formatter.formatShortFileSize(context, r.dataBytes)))
+        if (r.wifiBypassed) add(context.getString(R.string.quality_wifi_bypassed))
         r.note?.let { add(it) }
     }.joinToString("\n")
 

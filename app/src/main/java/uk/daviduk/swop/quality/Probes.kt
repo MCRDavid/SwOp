@@ -47,6 +47,8 @@ object Probes {
                     val t0 = SystemClock.elapsedRealtimeNanos()
                     socket.connect(InetSocketAddress(address, port), CONNECT_TIMEOUT_MS)
                     samples += (SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000
+                    // Shows which link the probe used: mobile data addresses differ from home Wi-Fi ones.
+                    if (samples.size == 1) Log.i(TAG, "Probe socket ${socket.localAddress?.hostAddress} to ${address.hostAddress}")
                 }
             } catch (e: IOException) {
                 failures++

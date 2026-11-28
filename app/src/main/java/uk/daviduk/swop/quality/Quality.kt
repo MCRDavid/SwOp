@@ -57,7 +57,13 @@ data class SpeedResult(
     val millis: Long,
     val estimateMbps: Double,
     val timeToFirstByteMs: Long?,
-)
+    /** The download did not finish (timeout or error). Counts as 0 Mbit/s when ranking. */
+    val failed: Boolean = false,
+) {
+    companion object {
+        fun failed(millis: Long) = SpeedResult(0, millis, 0.0, null, failed = true)
+    }
+}
 
 /** Result of testing one network. */
 data class QualityResult(
@@ -72,6 +78,8 @@ data class QualityResult(
     val note: String? = null,
     /** True when SwOp could not get onto this network, so nothing was measured. */
     val hopFailed: Boolean = false,
+    /** Wi-Fi was the phone's main connection, and the probes went over mobile data anyway. */
+    val wifiBypassed: Boolean = false,
     val measuredAtMillis: Long = System.currentTimeMillis(),
 )
 
@@ -109,7 +117,9 @@ object Assess {
     }
 
     fun speed(s: SpeedResult?): Rating {
-        val mbps = s?.estimateMbps ?: return Rating.UNKNOWN
+        if (s == null) return Rating.UNKNOWN
+        if (s.failed) return Rating.POOR
+        val mbps = s.estimateMbps
         return when {
             mbps >= 10.0 -> Rating.GOOD
             mbps >= 2.0 -> Rating.FAIR
@@ -138,10 +148,13 @@ object Assess {
         r.latency?.let { l ->
             val ms = l.medianMs
             val s = if (ms == null) 0.0 else (1.0 - (ms - 30).toDouble() / 470.0).coerceIn(0.0, 1.0)
-            total += s; weight += 1.0
+            // Connects that failed count against the network, not just the slow ones.
+            val tries = l.samplesMs.size + l.failures
+            val reliability = if (tries == 0) 1.0 else l.samplesMs.size.toDouble() / tries
+            total += s * reliability; weight += 1.0
         }
         r.speed?.let { sp ->
-            val s = (log10(sp.estimateMbps + 1.0) / log10(101.0)).coerceIn(0.0, 1.0)
+            val s = if (sp.failed) 0.0 else (log10(sp.estimateMbps + 1.0) / log10(101.0)).coerceIn(0.0, 1.0)
             total += 2 * s; weight += 2.0
         }
         return if (weight == 0.0) null else total / weight
