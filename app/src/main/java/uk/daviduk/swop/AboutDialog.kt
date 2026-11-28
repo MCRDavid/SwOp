@@ -10,7 +10,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 /**
  * "About SwOp": the stacked wordmark, the tagline, the version and the licence.
  * The wordmark is decorative branding, so it carries a full spoken label for
- * screen readers ("SwOp, switch or swap operator").
+ * screen readers ("SwOp, swap operators").
  */
 object AboutDialog {
 

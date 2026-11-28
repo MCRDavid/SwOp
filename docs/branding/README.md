@@ -1,12 +1,12 @@
 # SwOp branding
 
-SwOp stands for **switch or swap operator**, and is said like "swap". The tagline is **Swap mobile networks in one tap**.
+SwOp is short for **Swap Operators**, and is said like "swap". The tagline is **Swap mobile networks in one tap**.
 
 ## Wordmark
 
 ![SwOp wordmark](wordmark-light.svg)
 
-"Sw", then "itch" over a line over "ap", then "Operator". "Sw" and "Op" are the strong colour, so the name SwOp stands out. The stacked part and "erator" are a softer colour, and the line is an amber accent.
+"Swap Operators", with **Sw** and **Op** in a heavy weight and the strong colour, and the rest in a light weight and a pale colour, so the name SwOp jumps out of the two words.
 
 | File | Use |
 | --- | --- |
@@ -19,14 +19,12 @@ All three wordmark files come from `tools/gen_wordmark.py` (needs `pip install f
 
 ## Where to use what
 
-- The stacked wordmark is for large branding only: the README header, the About dialog and the F-Droid feature graphic.
-- Everywhere small (top bar, Quick Settings tile, launcher label, widget) uses plain **SwOp**, because the stacked letters become unreadable at small sizes.
-- Anything showing the wordmark as an image needs the spoken label "SwOp, switch or swap operator" for screen readers.
+- The full wordmark is for large branding only: the README header, the About dialog and the F-Droid feature graphic.
+- Everywhere small (top bar, Quick Settings tile, launcher label, widget) uses plain **SwOp**.
+- Anything showing the wordmark as an image needs the spoken label "SwOp, swap operators" for screen readers.
 
-## Ideas kept for later
+## Ideas tried or kept for later
 
-These were considered and can be picked up if the branding changes:
-
+- A stacked "Sw" + "itch" over "ap" + "Operator" wordmark (switch or swap operator) was tried first and dropped: the maintainer preferred plain "Swap" and a stronger colour contrast.
 - Other taglines: "Hop between mobile networks in one tap" and "Your SIM, your network".
-- Dropping "Switch" and keeping only "Swap", which makes the name obvious when said aloud.
 - Different colours. The first mockup used yellow lettering with a green line on black.

@@ -1,7 +1,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/branding/wordmark-dark.svg">
-    <img src="docs/branding/wordmark-light.svg" alt="SwOp, switch or swap operator" width="480">
+    <img src="docs/branding/wordmark-light.svg" alt="SwOp, swap operators" width="480">
   </picture>
 </h1>
 

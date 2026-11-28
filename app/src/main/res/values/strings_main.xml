@@ -76,7 +76,7 @@
     <string name="main_menu_copy_log">Copy log</string>
     <string name="main_menu_report">Report a problem</string>
     <string name="main_menu_about">About SwOp</string>
-    <string name="about_logo_description">SwOp, switch or swap operator</string>
+    <string name="about_logo_description">SwOp, swap operators</string>
     <string name="about_body">%1$s\n\nVersion %2$s\n\nFree software under the GNU GPL version 3. Not affiliated with any mobile network or SIM provider. Provided as is, with no warranty.</string>
     <string name="main_log_expand">Show activity log</string>
     <string name="main_log_collapse">Hide activity log</string>
