@@ -42,11 +42,13 @@ import uk.daviduk.swop.core.Operator
 import uk.daviduk.swop.core.PhoneService
 import uk.daviduk.swop.core.Prefs
 import uk.daviduk.swop.core.ShizukuState
+import uk.daviduk.swop.core.ShizukuWatch
 import uk.daviduk.swop.core.Sims
 import uk.daviduk.swop.core.HopLog
 import uk.daviduk.swop.history.HopHistoryText
 import uk.daviduk.swop.ui.DiscoverController
 import uk.daviduk.swop.ui.OperatorListController
+import uk.daviduk.swop.ui.ShizukuHelp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -192,6 +194,13 @@ class MainActivity : AppCompatActivity() {
 
         grantShizuku.setOnClickListener { Shizuku.requestPermission(REQUEST_SHIZUKU) }
         openShizuku.setOnClickListener { openShizukuApp() }
+        findViewById<View>(R.id.shizukuHelp).setOnClickListener { ShizukuHelp.showGuide(this) { log(it) } }
+        findViewById<View>(R.id.shizukuWireless).setOnClickListener { ShizukuHelp.openWirelessDebugging(this) { log(it) } }
+        findViewById<View>(R.id.shizukuBattery).setOnClickListener { ShizukuHelp.openShizukuAppInfo(this) { log(it) } }
+        // The "ready" chip opens the same tips, so they can be read before Shizuku stops.
+        shizukuOk.isClickable = true
+        shizukuOk.isFocusable = true
+        shizukuOk.setOnClickListener { ShizukuHelp.showGuide(this) { log(it) } }
         findViewById<Button>(R.id.mobileNetworks).setOnClickListener { openMobileNetworks() }
         grantPhone.setOnClickListener {
             requestPermissions(arrayOf(Manifest.permission.READ_PHONE_STATE), REQUEST_PHONE)
@@ -316,6 +325,8 @@ class MainActivity : AppCompatActivity() {
         openShizuku.visibility = if (stopped) View.VISIBLE else View.GONE
         findViewById<View>(R.id.mobileNetworks).visibility = if (stopped) View.VISIBLE else View.GONE
         shizukuTip.visibility = if (state == ShizukuState.NOT_RUNNING) View.VISIBLE else View.GONE
+        ShizukuWatch.note(this, state)
+        refreshShizukuHistory(state == ShizukuState.NOT_RUNNING)
         when (state) {
             ShizukuState.NOT_RUNNING -> {
                 shizukuTitle.setText(R.string.shizuku_title_not_running)
@@ -339,6 +350,32 @@ class MainActivity : AppCompatActivity() {
                 shizukuStatus.text = getString(R.string.shizuku_ready, who)
             }
         }
+    }
+
+    /**
+     * While Shizuku is stopped: when it was last seen running, how often it stopped
+     * in the last day, and a warning if its battery setting lets the phone close it.
+     */
+    private fun refreshShizukuHistory(stopped: Boolean) {
+        val history = findViewById<TextView>(R.id.shizukuHistory)
+        findViewById<View>(R.id.shizukuHelpRow).visibility = if (stopped) View.VISIBLE else View.GONE
+        val battery = ShizukuWatch.shizukuBatteryUnrestricted(this)
+        findViewById<View>(R.id.shizukuBattery).visibility = if (battery == false) View.VISIBLE else View.GONE
+        if (!stopped) {
+            history.visibility = View.GONE
+            return
+        }
+        val lines = mutableListOf<String>()
+        val last = ShizukuWatch.lastRunningMillis(this)
+        if (last > 0) {
+            val format = if (System.currentTimeMillis() - last < DAY_MS) "HH:mm" else "d MMM, HH:mm"
+            lines += getString(R.string.shizuku_last_running, SimpleDateFormat(format, Locale.UK).format(Date(last)))
+        }
+        val stops = ShizukuWatch.stopsSince(this, DAY_MS)
+        if (stops > 1) lines += getString(R.string.shizuku_stops_today, stops)
+        if (battery == false) lines += getString(R.string.shizuku_battery_warning)
+        history.text = lines.joinToString("\n")
+        history.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
     }
 
     /**
@@ -650,6 +687,7 @@ class MainActivity : AppCompatActivity() {
         const val SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/"
         const val REQUEST_PHONE = 2
         const val TIMEOUT_STEP = 5
+        const val DAY_MS = 24L * 60 * 60 * 1000
         const val STATE_LOG_OPEN = "logOpen"
         val SIGNAL_ICONS = intArrayOf(
             R.drawable.ic_widget_signal_0,
