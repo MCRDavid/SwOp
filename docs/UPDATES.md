@@ -104,11 +104,18 @@ Shizuku as the shell user. The updater adds no new permission beyond `INTERNET` 
 Protect reacts to an app that both has internet access and can install packages through
 Shizuku. Check the pull request's test build installs without a warning.
 
-## Unverified on the phone
+## Tested on the phone
 
-- The Shizuku install path (hidden `PackageInstaller` constructors, Shizuku-wrapped
-  install session) follows Shizuku's own sample, but has not been tried on One UI.
-  If it fails, SwOp offers the browser instead and logs the reason in "Report a problem".
+28 November 2026, S23 Ultra, One UI 9 (Android 17): a PR #52 test build (9ed035b) found
+the newer pr-52 build (2190533), downloaded it and installed it through Shizuku after the
+confirm dialog. SwOp closed, reopened on the new build, and the next check said up to
+date. Android records the installer as `com.android.shell`. The install result
+receiver runs in the new version, which logs "Update installed".
+
+## Still unverified
+
+- The browser fallback when Shizuku is not running.
+- The Stable channel (no release key or `v*` release exists yet).
 - Whether Samsung's Auto Blocker affects installs started through Shizuku. Auto Blocker
   must already be off for wireless debugging and Shizuku to work, so probably not.
 - Whether an F-Droid install (Android 14+ "update ownership") would let a shell install
