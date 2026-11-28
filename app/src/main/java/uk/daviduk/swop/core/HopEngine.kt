@@ -168,7 +168,7 @@ object HopEngine {
             run(app, pickTarget)
         } catch (e: Throwable) {
             Log.e(TAG, "Hop crashed", e)
-            failed(null, -1, "", "", System.currentTimeMillis(), SystemClock.elapsedRealtime(), HopFailure.ERROR, "Hop failed: ${e.message}", e.toString(), false)
+            failed(null, -1, "", "", System.currentTimeMillis(), SystemClock.elapsedRealtime(), HopFailure.ERROR, "Swap failed: ${e.message}", e.toString(), false)
         }
         Log.i(TAG, "Hop result: $result")
         try {
@@ -203,10 +203,10 @@ object HopEngine {
         val beforeName = tm.networkOperatorName.orEmpty()
 
         if (inCall(app)) {
-            return failed(null, subId, beforeNumeric, beforeName, wallStart, start, HopFailure.IN_CALL, "Not hopping during a call.")
+            return failed(null, subId, beforeNumeric, beforeName, wallStart, start, HopFailure.IN_CALL, "Not swapping during a call.")
         }
         val target = pickTarget()
-            ?: return failed(null, subId, beforeNumeric, beforeName, wallStart, start, HopFailure.NO_TARGET, "No other ticked network to hop to.")
+            ?: return failed(null, subId, beforeNumeric, beforeName, wallStart, start, HopFailure.NO_TARGET, "No other ticked network to swap to.")
 
         publish(HopState.Running(target, subId))
         Log.i(TAG, "Hop to ${target.name} (${target.numeric}) on subId $subId, slot ${Sims.slotLabel(sub)}, from $beforeName ($beforeNumeric)")

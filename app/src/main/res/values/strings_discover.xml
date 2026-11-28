@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings for "Discover networks" and "Add networks by country". -->
 <resources>
-    <string name="discover_help">Discover networks asks the phone to search for every network it can see on the chosen SIM. Add networks by country lists known network codes, which helps abroad.</string>
+    <string name="discover_help">Discover searches for the networks your SIM can see. By country lists known network codes, handy abroad.</string>
 
-    <string name="discover_needs_shizuku">Start Shizuku and grant SwOp permission first.</string>
+    <string name="discover_needs_shizuku">Start Shizuku and allow SwOp first.</string>
     <string name="discover_needs_sim">Choose a SIM first.</string>
-    <string name="discover_hop_running">Wait for the hop to finish first.</string>
+    <string name="discover_hop_running">Wait for the swap to finish first.</string>
     <string name="discover_already_running">A search is already running.</string>
 
     <string name="discover_progress_title">Searching for networks</string>
-    <string name="discover_progress_message">Searching on %1$s. This can take up to a minute or two. Mobile data on this SIM may pause while the phone searches.</string>
+    <string name="discover_progress_message">Searching on %1$s. This can take a minute or two, and mobile data on this SIM may pause.</string>
     <string name="discover_hide">Hide</string>
     <string name="discover_stop">Stop and show</string>
     <string name="discover_status_none_yet">%1$d s. No networks found yet.</string>
@@ -17,17 +17,17 @@
         <item quantity="one">%1$d s. Found %2$d so far: %3$s</item>
         <item quantity="other">%1$d s. Found %2$d so far: %3$s</item>
     </plurals>
-    <string name="discover_status_blocking">%1$d s. This phone lists networks only when the search finishes.</string>
+    <string name="discover_status_blocking">%1$d s. This phone shows networks only when the search ends.</string>
 
     <string name="discover_results_title">Networks found</string>
-    <string name="discover_results_intro">Found %1$d networks in %2$d seconds. Tick the ones to add to your list.</string>
+    <string name="discover_results_intro">Found %1$d networks in %2$d s. Tick the ones to add.</string>
     <string name="discover_none_title">No networks found</string>
-    <string name="discover_none_message">The search finished but the phone did not report any networks. Try again somewhere with better coverage.</string>
+    <string name="discover_none_message">The phone found no networks. Try again where coverage is better.</string>
 
     <string name="discover_failed_title">Search failed</string>
-    <string name="discover_failed_location">The phone needs Location switched on to search for networks. Turn on Location in Quick Settings and try again.</string>
-    <string name="discover_failed_radio_off">The SIM\'s radio is not available. Check the SIM is switched on and Airplane mode is off.</string>
-    <string name="discover_failed_radio_error">The modem could not finish the search. This can happen during a call or while another search is running. Try again in a minute.</string>
+    <string name="discover_failed_location">Searching for networks needs Location. Turn it on and try again.</string>
+    <string name="discover_failed_radio_off">The SIM\'s radio is off. Check the SIM is on and Airplane mode is off.</string>
+    <string name="discover_failed_radio_error">The search did not finish. This can happen during a call or another search. Try again in a minute.</string>
     <string name="discover_failed_refused">The phone refused the search. Details are in the log.</string>
     <string name="discover_failed_unsupported">This phone does not support this kind of search. Details are in the log.</string>
     <string name="discover_failed_error">Something went wrong. Details are in the log.</string>
@@ -35,9 +35,9 @@
 
     <string name="country_title">Add networks by country</string>
     <string name="country_picker_description">Country</string>
-    <string name="country_intro_uk">SwOp\'s checked list of the four UK networks.</string>
-    <string name="country_intro_other">From Android\'s carrier list. It can include private, test or closed networks, and names may be out of date. Discover networks shows what is really around you.</string>
-    <string name="country_intro_here">Picked because your SIM is on a network in this country now.</string>
+    <string name="country_intro_uk">The four UK networks, checked by SwOp.</string>
+    <string name="country_intro_other">From Android\'s carrier list, which can include closed or test networks and old names. Discover shows what is really around you.</string>
+    <string name="country_intro_here">Your SIM is on a network in this country now.</string>
     <string name="country_none">No networks listed for this country.</string>
 
     <string name="pick_add">Add ticked</string>
@@ -46,8 +46,8 @@
     <string name="pick_state_current">%1$s, current network</string>
     <string name="pick_state_forbidden">%1$s, forbidden for this SIM</string>
     <plurals name="pick_added">
-        <item quantity="one">Added %d network. It is ticked, so hops will include it.</item>
-        <item quantity="other">Added %d networks. They are ticked, so hops will include them.</item>
+        <item quantity="one">Added %d network and ticked it.</item>
+        <item quantity="other">Added %d networks and ticked them.</item>
     </plurals>
     <string name="pick_added_none">Nothing new to add.</string>
 </resources>

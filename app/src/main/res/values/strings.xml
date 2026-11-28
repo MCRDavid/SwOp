@@ -10,10 +10,10 @@
     <string name="report_problem">Report a problem</string>
     <string name="report_building">Gathering diagnostics…</string>
     <string name="report_title">Report a problem</string>
-    <string name="report_explainer">This is everything that would be shared. It has no phone numbers, IMEI, IMSI or SIM serial numbers. SwOp sends nothing itself: you choose whether to post it.</string>
+    <string name="report_explainer">This is everything that would be shared. It has no phone numbers, IMEI or SIM serial numbers. SwOp sends nothing itself: you decide whether to post it.</string>
     <string name="report_copy">Copy</string>
     <string name="report_copied">Diagnostics copied</string>
     <string name="report_open_issue">Open GitHub issue</string>
-    <string name="report_paste">Diagnostics copied. The report is too long for the link, so paste it into the Diagnostics box.</string>
-    <string name="report_no_browser">No browser found. The diagnostics are copied; open %1$s to report the problem.</string>
+    <string name="report_paste">Copied. The report is too long for the link, so paste it into the Diagnostics box.</string>
+    <string name="report_no_browser">No browser found. The diagnostics are copied. Open %1$s to report the problem.</string>
 </resources>

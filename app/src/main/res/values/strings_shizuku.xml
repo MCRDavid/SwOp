@@ -7,11 +7,11 @@
     <string name="shizuku_help">Keep it running</string>
     <string name="shizuku_wireless_debugging">Wireless debugging</string>
     <string name="shizuku_battery">Shizuku battery</string>
-    <string name="shizuku_dev_options_failed">Could not open Developer options. Turn them on in Settings, About phone, Software information, by tapping Build number seven times.</string>
+    <string name="shizuku_dev_options_failed">Could not open Developer options. To turn them on, tap Build number seven times in Settings, About phone, Software information.</string>
     <string name="shizuku_app_info_failed">Could not open Shizuku\'s app settings.</string>
 
     <string name="shizuku_help_title">Keep Shizuku running</string>
-    <string name="shizuku_help_body">Shizuku started with wireless debugging stops when the phone restarts, and often when wireless debugging turns off, for example when Wi-Fi drops or you move to another network.\n\nTo make it last longer:\n\n1. Shizuku battery: set it to Unrestricted (Settings, Apps, Shizuku, Battery).\n2. Add Shizuku to Never sleeping apps (Settings, Battery, Background usage limits).\n3. In Developer options, turn on Disable adb authorization timeout, and leave Developer options and USB debugging on.\n4. Leave Wi-Fi on. A phone hotspot from another phone also counts as Wi-Fi for pairing.\n\nTo restart without Wi-Fi you need a computer once: connect by USB and run the start command from the Shizuku app. A start from a computer is not tied to wireless debugging, so Wi-Fi changes should not stop it, but a restart still does.\n\nUntil Shizuku is back, you can change network by hand in Mobile networks.</string>
+    <string name="shizuku_help_body">Shizuku stops when the phone restarts, and often when wireless debugging turns off, such as when Wi-Fi drops.\n\nTo keep it running:\n\n1. Set Shizuku\'s battery to Unrestricted (Settings, Apps, Shizuku, Battery).\n2. Add Shizuku to Never sleeping apps (Settings, Battery, Background usage limits).\n3. In Developer options, turn on Disable adb authorization timeout.\n4. Keep Wi-Fi on. Another phone\'s hotspot works too.\n\nWithout Wi-Fi, you can start Shizuku from a computer over USB. That start survives Wi-Fi changes, but not a restart.\n\nUntil Shizuku is back, change network by hand in Mobile networks.</string>
     <string name="shizuku_help_guide">Full guide</string>
     <string name="shizuku_help_close">Close</string>
 </resources>

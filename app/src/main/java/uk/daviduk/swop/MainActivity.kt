@@ -622,13 +622,13 @@ class MainActivity : AppCompatActivity() {
             is HopState.Running -> {
                 runningTo = state.target.numeric
                 setBusy(true)
-                log("Hopping to ${state.target.name} (${state.target.numeric}) on subId ${state.subId}...")
+                log("Swapping to ${state.target.name} (${state.target.numeric}) on subId ${state.subId}...")
             }
             is HopState.Done -> {
                 val r = state.result
                 log(
                     buildString {
-                        append(if (r.success) "Hop succeeded" else "Hop failed (${r.failure})")
+                        append(if (r.success) "Swap succeeded" else "Swap failed (${r.failure})")
                         append(": ${r.message} ")
                         append("Before ${r.beforeName.ifBlank { "no name" }} (${r.beforeNumeric.ifEmpty { "none" }}), ")
                         append("after ${r.afterName.ifBlank { "no name" }} (${r.afterNumeric.ifEmpty { "none" }}), ")
@@ -657,7 +657,7 @@ class MainActivity : AppCompatActivity() {
             runningTo = target?.numeric
             setBusy(true)
         } else {
-            log("Ignored: a hop is already running.")
+            log("Ignored: a swap is already running.")
         }
     }
 
@@ -670,7 +670,7 @@ class MainActivity : AppCompatActivity() {
             setBusy(false)
             refreshNetwork()
         }
-        if (started) setBusy(true) else log("Ignored: a hop is already running.")
+        if (started) setBusy(true) else log("Ignored: a swap is already running.")
     }
 
     // Helpers
@@ -737,7 +737,7 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton(R.string.saved_hops_clear_cancel, null)
             .setPositiveButton(R.string.saved_hops_clear_confirm) { _, _ ->
                 HopLog.clear(this)
-                log("Saved hops cleared")
+                log("Swap history cleared")
                 showSavedHops()
             }
             .show()
