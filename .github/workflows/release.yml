@@ -2,8 +2,8 @@ name: Release
 
 # Builds a signed release APK when a version tag such as v0.1.0 is pushed,
 # and attaches it to a GitHub Release. F-Droid builds from source itself;
-# this APK is for direct installs and, later, for F-Droid's reproducible
-# build check if we choose to ship our own signature there.
+# this APK is for direct installs and for F-Droid's reproducible build
+# check, which lets F-Droid ship this same signature (docs/RELEASING.md).
 #
 # Needs these repository secrets (Settings > Secrets and variables > Actions):
 #   RELEASE_KEYSTORE_BASE64   base64 of the release keystore file
@@ -76,6 +76,28 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain --stacktrace --warning-mode all assembleRelease
 
+      # Same check as the debug workflow: Play Protect blocks APKs that bundle
+      # stub copies of android.* framework classes (docs/PLAY_PROTECT.md).
+      - name: Check for bundled Android framework classes
+        run: |
+          dexdump=$(ls "$ANDROID_HOME"/build-tools/*/dexdump | sort -V | tail -1)
+          tmp=$(mktemp -d)
+          unzip -q -o app/build/outputs/apk/release/app-release-unsigned.apk 'classes*.dex' -d "$tmp"
+          found=$(for d in "$tmp"/classes*.dex; do "$dexdump" "$d" | grep "Class descriptor" ; done | grep "'Landroid/" | grep -vc "'Landroid/support/" || true)
+          echo "Bundled android.* classes: $found"
+          if [ "$found" -ne 0 ]; then
+            echo "::error::The release APK defines $found android.* classes. See docs/PLAY_PROTECT.md."
+            exit 1
+          fi
+
+      # F-Droid's reproducible build check copies our signature onto its own
+      # unsigned build. Its docs say apksigner from build-tools 35 or later makes
+      # APKs it cannot verify, so pin build-tools 34.0.0 for zipalign and apksigner.
+      - name: Install build-tools 34.0.0 for signing
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" > /dev/null
+          ls "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+
       - name: Align and sign
         env:
           KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -83,7 +105,7 @@ jobs:
           ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          bt="$ANDROID_HOME/build-tools/34.0.0"
           echo "Using build tools: $bt"
           ks="$RUNNER_TEMP/release.keystore"
           echo "$KS" | base64 -d > "$ks"
@@ -92,6 +114,7 @@ jobs:
           "$bt/zipalign" -p -f 4 "$in" aligned.apk
           "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$ALIAS" \
             --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --v4-signing-enabled false \
             --out "$out" aligned.apk
           rm -f "$ks" aligned.apk
           "$bt/apksigner" verify --verbose --print-certs "$out"
